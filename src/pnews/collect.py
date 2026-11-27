@@ -434,6 +434,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"keeping items published on/after {args.since.isoformat()}")
     reports = run(args.feeds, args.out, None if args.no_raw else args.raw_dir, args.since)
     print_reports(reports)
+    # Distinct item ids in the output file after this run (items are deduplicated by id).
+    print(f"total items in {args.out}: {len(load_existing_ids(args.out))}")
     return 1 if all(r.error for r in reports) else 0
 
 

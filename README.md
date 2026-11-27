@@ -23,7 +23,7 @@ uv run python -m pnews.collect --since 2026  # keep only items published on/afte
 ```
 - Input: `config/feeds.yml`
 - Output: new items appended to `data/items.jsonl` (committed). Raw XML goes to `data/raw/feeds/<feed_id>/<timestamp>.xml` (git-ignored)
-- Safe to re-run: items already stored are skipped. Prints a per-feed table (status, entries, new, duplicates, skipped)
+- Safe to re-run: items already stored are skipped. Prints a per-feed table (status, entries, new, duplicates, skipped), then the new-item count and the total number of distinct items in the output file
 - `--since DATE` (`YYYY`, `YYYY-MM` or `YYYY-MM-DD`, UTC): skip items published before DATE and items with no date. Skipped items are not stored, but stay in the raw XML snapshot
 - Options: `--feeds`, `--out`, `--raw-dir` override the default paths
 - Each row starts with `item_id`, a 16-character hash of the normalized URL. It is the key that every later stage (content, enrichment, ratings, graph) uses to refer to an item

@@ -208,3 +208,22 @@ Origin is one of: LLM-generated, handwritten, mixed.
   > I was referring to the manual test set. And yes, I'll write the persona.
 - **Choices made by the model (not specified in the prompts):** launchd agent instead of a server, every 6 hours (calendar slots, so missed runs happen on wake); persona labels for train/validation and reader ratings for test only; a hand-written topic list with finer tech topics (a general-only list would be too coarse for mostly tech sources); per-source time split proposed as an open question
 - **Files produced/changed:** `src/pnews/schedule.py` (new), `tests/test_schedule.py` (new), `.gitignore` (`logs/`), `PROJECT_PLAN.md` (midterm feedback, labelling strategy, topics, revised timeline), `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file
+
+### 2026-11-27 · Feeds, total count, topic list, enrichment v2 (topics)
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) via Claude Code
+- **Prompts (verbatim):**
+  > add your recommended feeds, do not add a cap yet, we'll discuss that later. what about feeds that are not about tech? we have a lot of tech feeds now.
+
+  > you can add these. are there any history, philosophy, social science feeds? You do not have to match them to our current version, I do not want to leak that kind of information. A reader's interests might be diverse.
+
+  > add all 11. so these are all rss feeds huh?
+
+  > make pnews.collect print out the total number of items as well (not just new items, total num of de-duplicated items)
+
+  > you can update the plan. what was post types about? also, give me a topics list draft. what do you think about the number of topics?
+
+  > yeah we can drop post types. for this project simple is better, we'll only classify user preferences for now. stop the background download, I'll run it manually.
+
+  > topics look fine, write the enrichment prompt. are we updating it?
+- **Choices made by the model (not specified in the prompts):** which feeds to probe and recommend (28 added after the author's approval); 29 topics and their descriptions; new prompt file `enrich_v2.md` instead of editing `entities_v1.md`, with the entity instructions kept unchanged; topics in the system message via a `{topics}` placeholder; main topic first; an unknown topic id is a schema error (retry, then fallback) rather than silently dropped; `--per-source` pilot option
+- **Files produced/changed:** `config/feeds.yml` (28 feeds), `src/pnews/collect.py` (total line), `config/topics.yml` (new), `prompts/enrich_v2.md` (new), `src/pnews/enrich.py`, `tests/test_enrich.py`, `config/enrich.yml`, `PROJECT_PLAN.md`, `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file. The `enrich.py` topic changes and `enrich_v2.md` were reverted in the next entry

@@ -1,4 +1,6 @@
-# RSS/Atom feeds for the course project (5–10, chosen by hand).
+# RSS/Atom feeds for the course project, chosen by hand. The first 9 were used for the midterm;
+# the tech/AI feeds added Nov 27 overlap in topic with them so items share more entities;
+# the non-tech feeds (added Nov 27) cover other interests, grouped 2+ feeds per topic.
 # id: short slug, used as the source node key in the graph. Never change it after collection starts.
 # name: display name shown in the rating form.
 # url: feed URL (must return 200 and parse with feedparser).
@@ -12,3 +14,38 @@ feeds:
   - {id: coding_horror, name: Coding Horror, url: "https://blog.codinghorror.com/rss/"}
   - {id: nature, name: Nature, url: "https://www.nature.com/nature.rss"}
   - {id: hackernoon, name: HackerNoon, url: "https://hackernoon.com/feed"}
+  - {id: huggingface, name: Hugging Face Blog, url: "https://huggingface.co/blog/feed.xml"}
+  - {id: google_ai, name: Google AI Blog, url: "https://blog.google/technology/ai/rss/"}
+  - {id: simon_willison, name: Simon Willison's Weblog, url: "https://simonwillison.net/atom/everything/"}
+  - {id: techcrunch_ai, name: TechCrunch AI, url: "https://techcrunch.com/category/artificial-intelligence/feed/"}
+  - {id: verge_ai, name: The Verge AI, url: "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"}
+  - {id: nvidia, name: NVIDIA Blog, url: "https://blogs.nvidia.com/feed/"}
+  # business / economy
+  - {id: bbc_business, name: BBC News Business, url: "https://feeds.bbci.co.uk/news/business/rss.xml"}
+  - {id: guardian_business, name: The Guardian Business, url: "https://www.theguardian.com/business/rss"}
+  # science / environment
+  - {id: bbc_science, name: BBC News Science & Environment, url: "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml"}
+  - {id: guardian_environment, name: The Guardian Environment, url: "https://www.theguardian.com/environment/rss"}
+  - {id: sciencedaily, name: ScienceDaily, url: "https://www.sciencedaily.com/rss/all.xml"}
+  - {id: carbon_brief, name: Carbon Brief, url: "https://www.carbonbrief.org/feed/"}
+  # world news
+  - {id: bbc_world, name: BBC News World, url: "https://feeds.bbci.co.uk/news/world/rss.xml"}
+  - {id: guardian_world, name: The Guardian World, url: "https://www.theguardian.com/world/rss"}
+  - {id: aljazeera, name: Al Jazeera, url: "https://www.aljazeera.com/xml/rss/all.xml"}
+  # health
+  - {id: npr_health, name: NPR Health, url: "https://feeds.npr.org/1128/rss.xml"}
+  - {id: stat_news, name: STAT News, url: "https://www.statnews.com/feed/"}
+  # history
+  - {id: smithsonian_history, name: Smithsonian Magazine History, url: "https://www.smithsonianmag.com/rss/history/"}
+  - {id: guardian_history, name: The Guardian History, url: "https://www.theguardian.com/books/history/rss"}
+  - {id: historyextra, name: HistoryExtra, url: "https://www.historyextra.com/feed/"}
+  - {id: jstor_daily, name: JSTOR Daily, url: "https://daily.jstor.org/feed/"}
+  # philosophy
+  - {id: aeon, name: Aeon, url: "https://aeon.co/feed.rss"}
+  - {id: guardian_philosophy, name: The Guardian Philosophy, url: "https://www.theguardian.com/world/philosophy/rss"}
+  - {id: phil_1000_word, name: 1000-Word Philosophy, url: "https://1000wordphilosophy.com/feed/"}
+  # social science
+  - {id: conversation_us, name: The Conversation US, url: "https://theconversation.com/us/articles.atom"}
+  - {id: pew, name: Pew Research Center, url: "https://www.pewresearch.org/feed/"}
+  - {id: lse_politics, name: LSE British Politics and Policy, url: "https://blogs.lse.ac.uk/politicsandpolicy/feed/"}
+  - {id: noahpinion, name: Noahpinion, url: "https://www.noahpinion.blog/feed"}
