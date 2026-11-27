@@ -1,35 +1,46 @@
 # Project plan: EM 626 course project
 
-A smaller, course-sized version of personal-news that tests the **recommendation** part of the product: can a graph model learn what one reader finds relevant from their ratings alone?
+A smaller, course-sized version of personal-news that tests the **recommendation** part of the product: can a graph model learn what one reader finds relevant?
 
 Course: EM 626 AI/ML for Systems (Stevens). Author: Engin Deniz Dogu (solo). Proposal: `docs/Project Proposal.docx`.
 
 ## Research question
-Does graph structure improve relevance prediction over item text alone, using only the reader's ratings (no profile or personal information)?
+Does graph structure improve relevance prediction over item text alone? Models train on labels from an LLM that rates items as a written reader persona; they are **tested only on the reader's own ratings** (decided Nov 27, after the midterm feedback). How well the persona agrees with the reader is reported as a result of its own.
+
+## Midterm feedback (Nov 9, 91/100)
+> The 9-point deduction reflects limited validation of entity extraction, insufficient interpretation of the sparse shared-entity finding and ambiguity between reader ratings and agent-generated labels in the evaluation plan. For the final, audit normalization, explain the sparsity implications and reserve genuine reader ratings for testing.
+
+| Point | Response |
+|---|---|
+| Audit normalization | Framed with the course's "verification ≠ validation" (Week 6): the midterm had verification only (schema, grounding, aliases). Validation in three steps (decided Nov 27): (1) expert check of a seeded ~50-item sample: precision, type accuracy, recall on ~20 short items; (2) spaCy NER as an independent reference: agreement on all items, its own precision/recall on the hand sample; (3) rule checks over all items (type conflicts, near-duplicate names, high-degree entities), with merges approved by hand, giving a raw and a vetted entity graph (Week 6, "Validated System Model Creation"). Results in `VALIDATION_LOG.md` and the report |
+| Explain sparsity | Share of items with no item neighbor, before and after: topic-overlapping sources, better alias merging, `about` and `similar` edges. Report model results separately for connected and isolated items. Sparse links mean a GNN has little to pass to many items and behaves like the text-only model there |
+| Reader vs. agent labels | Persona labels train and validate; reader ratings are the test set only. Persona–reader agreement (Cohen's κ) on the test items |
 
 ## Scope
 | In scope | Out of scope (stays in `docs/notes/` for the product) |
 |---|---|
-| 5–10 RSS/Atom feeds, chosen by hand | Websites without feeds, sitemap diffing, HTML listings, browser fallback |
-| Historical backfill plus a daily re-fetch | Admission gate, probing, recipes, check intervals, health checks |
+| RSS/Atom feeds chosen by hand (9 at the midterm; more added that overlap in topic) | Websites without feeds, sitemap diffing, HTML listings, browser fallback |
+| Historical backfill plus a scheduled re-fetch (launchd, every 6 h) | Admission gate, probing, recipes, check intervals, health checks |
 | LLM enrichment with code checks | Self-healing |
-| Manual ratings in a small web form | Accounts, multiple users, email delivery |
+| LLM persona labels for training; the reader's ratings in a small web form for testing | Accounts, multiple users, email delivery |
 | Graph models vs. non-graph baselines | Most of the security baseline (we only fetch feeds we picked) |
 | A digest note grounded in model output | |
 
 ## Pipeline
 `sources → collection → LLM enrichment → relevance model (graph) → digest`, with the reader's ratings closing the loop.
 
-1. **Set sources:** 5–10 RSS/Atom feeds in `config/feeds.yml`.
-2. **Collect (code):** fetch and parse with `feedparser`; normalize URLs; dedupe; append to `data/items.jsonl`.
-3. **Enrich (LLM + code checks):**
-   1. Free-form tags on all items → group into ~30 topics → freeze `config/topics.yml`.
-   2. Per item: entities and 1–3 topics from the frozen list, plus post type, as JSON.
-   3. Code checks: schema valid, topics in the list, entities appear in the item text, aliases merged. Invalid output: one retry, then fall back to no labels. Cache every output by input hash.
-4. **Label (manual, runs alongside 3 and 5):** rating form with *more like this / neutral / show less*. Shows title, source and summary only (not LLM labels). Random order; timestamp every rating.
+1. **Set sources:** RSS/Atom feeds in `config/feeds.yml`. New feeds are picked to overlap in topic with the existing ones (AI labs, tech news), so items share more entities. Items per source capped (seeded sample) so no source dominates (OpenAI had 560 of 824 items on Nov 27).
+2. **Collect (code):** fetch and parse with `feedparser`; normalize URLs; dedupe; append to `data/items.jsonl`. Scheduled every 6 h with `pnews.schedule` (launchd).
+3. **Enrich (LLM for entities, decision model for topics, code checks):** decided Nov 27: the chat LLM extracts entities (free text); decision models, which can only answer the questions they are given, assign topics and persona labels.
+   1. Topic list written by hand (decided Nov 27; replaces free-form tagging): general news sections plus finer tech topics, ~25–30 in total, frozen in `config/topics.yml`. A general-only list would put most items under "Technology" and make that topic node uninformative.
+   2. Per item: entities from the chat LLM (`pnews.enrich`, prompt `entities_v1`, unchanged since the midterm). Topics from a decision model (`pnews.topics`, `typesafe/jev-1.14`): one yes/no question per topic, P(yes) for every topic; rule: P ≥ 0.5, at most 3, at least the most likely one. The probabilities can serve as `about` edge weights. No post types (dropped Nov 27).
+   3. Code checks: entity schema valid, entities appear in the item text, aliases merged (invalid output: one retry, then no entities); topic answers must be probabilities for known topic ids, refusals count as not answered. Cache every output by input hash.
+4. **Label:**
+   1. **Persona labels (decision model):** the reader writes a persona once (`prompts/persona_v1.md`), before seeing any labels. A decision model (`perplexity/pplx-decider-v1.2`, a different vendor from the entity LLM and the topic model) answers one choice question per item, with a probability for each class, rating every item *more like this / neutral / show less* from title, source and summary. Cached by input hash with model and prompt version. These labels train and validate the models.
+   2. **Reader ratings (manual):** the reader rates the test items in a small form, same three classes, same fields shown (not LLM labels or persona labels). Random order; timestamp every rating. Target 500–1,000 items. These ratings are used only for testing and for the agreement check.
 5. **Embed:** title + summary with a local `sentence-transformers` model. These vectors are the item features.
 6. **Build the graph (code):** nodes are items, sources, entities, topics. Edges: `from` (item→source), `mentions` (item→entity), `about` (item→topic), optional `similar` (item↔item by embedding). Saved as PyG `HeteroData`, plus statistics (nodes, edges, degree distribution).
-7. **Split:** by publish time into train / validation / test.
+7. **Split:** by publish time into train / validation / test. Open: split within each source (each source's newest ~25% → test) rather than one global cutoff, because sources cover different periods (OpenAI from January, BBC/Nature/HackerNoon only from November). A 500-item test set at ~25% means ~2,000 items in total.
 8. **Train:** graph models and baselines (below). Tune on validation only.
 9. **Evaluate:** test set, 5+ seeds, mean ± std, ablations by edge type.
 10. **Feedback:** a digest note for the reader and the system engineer, drafted by an LLM from the model's outputs only and checked claim by claim.
@@ -41,10 +52,12 @@ Does graph structure improve relevance prediction over item text alone, using on
 - **Non-graph baselines:** logistic regression, random forest and gradient-boosted trees on the same item features; label propagation.
 - **Metrics:** macro-F1 and PR-AUC (relevant items are rare). Report mean ± std over 5+ seeds.
 - **Ablations:** with and without entity, topic and similar-story edges.
-- **Leakage:** labels are human ratings. Item features never include the rating or anything derived from it. The topic list is built from item text only.
+- **Leakage:** training labels are persona labels, test labels are the reader's ratings. Item features never include either label or anything derived from them. The topic list is written by hand, without looking at labels. Tuning uses persona labels on the validation split only; the reader's ratings are scored once per final run.
 
 ## Timeline
 Today is Friday, November 6. Dates are Monday–Sunday weeks.
+
+**Submission deadline: Sun Dec 6** (class site, checked Nov 27). The former Dec 7–13 week is folded into the final week below.
 
 ### Weekend setup: Sat Nov 7 – Sun Nov 8 (midterm prep)
 - [x] Repo setup: `git init`, `uv` project, `.gitignore`, folder layout (see `CLAUDE.md`)
@@ -64,41 +77,51 @@ Deliverables required by the course:
 - [x] First version of the graph (partial is fine) with basic statistics
 - [x] Status note: next steps, label source, baselines, evaluation metrics. Presented: scale to ~25 sources and ~1,000 items; manual labels in 3 classes; GCN/GraphSAGE and TransformerConv vs. random forest and gradient-boosted trees; macro-F1 and PR-AUC on a time-based split, mean ± std over seeds
 
-### Week 1: Nov 9 – Nov 15 (data and labels)
-- [ ] Article text for all items (`pnews.content`); review coverage per source
-- [ ] Free-form tagging; draft the topic list from the tags
-- [ ] Post types: decide whether to keep them (item feature, not a graph node) and fix the closed list
-- [ ] Freeze the topic list; re-run enrichment with it
-- [ ] Rating form (Streamlit); start rating, target 150+ items by Sunday
-- [ ] Daily fetch running
-- [ ] Embeddings; graph builder v1 with features
-- [ ] spaCy NER vs. LLM entities on a sample, for the validation log
+### Weeks 1–3: Nov 9 – Nov 26 (slipped)
+The original weeks 1–3 were not done; their items are folded into the revised schedule below (Nov 27). The feeds were fetched only once (Nov 8), so items that short-history feeds (BBC, Nature, HackerNoon) published and dropped between Nov 8 and Nov 27 are lost. Dropped from the plan: free-form tagging (topic list written by hand instead) and rating the whole dataset by hand (persona labels instead).
 
-### Week 2: Nov 16 – Nov 22 (baselines and first graph model)
-- [ ] Time-based split
+### Catch-up: Fri Nov 27 – Sun Nov 29 (data)
+- [x] Scheduled fetch running (`pnews.schedule`, launchd every 6 h). Installed Nov 27; first run blocked by macOS folder access under `~/Desktop`, fixed by moving the repo to `~/Code` and reinstalling
+- [ ] Add feeds that overlap in topic with the current ones; check each one's history; per-source cap. Nov 27: 6 tech/AI feeds added (Hugging Face, Google AI, Simon Willison, TechCrunch AI, The Verge AI, NVIDIA; +304 items), then 11 non-tech feeds in groups of 2+ per topic: business, science/environment, world news, health (+322 items; 1,658 total from 26 feeds). Non-tech feeds are chosen without regard to the persona, so feed choice doesn't encode the reader's interests. Then 11 history, philosophy and social science feeds (+290 items; 1,948 total from 37 feeds). Open: cap value
+- [ ] Persona written by the reader (`prompts/persona_v1.md`)
+- [ ] Topic list written and frozen (`config/topics.yml`). Draft of 29 topics on Nov 27 (tech/AI split finer: ~58% of items come from tech sources); accepted by the author. Topics assigned by a decision model (Jev) instead of the LLM (`enrich_v2` prompt written, then withdrawn unused). Pilot Nov 27: 111 items (3 per source), $0.014, no errors or refusals; 13 items with no topic ≥ 0.5, mostly disasters/accidents (no topic for them) and philosophy outside ethics (description too narrow). Nov 27: `philosophy_ethics` description widened; no disasters topic (author's decision). Next: run all items, review the spread, freeze
+- [x] Post types: dropped (Nov 27). Keep it simple: the only classification is the reader's preference; source and topics carry most of that signal
+- [ ] Article text for all items (`pnews.content`); review coverage per source. Partial run Nov 27 (451 of 1,949 items); the author finishes it by hand
+
+### Final week: Nov 30 – Dec 6 (everything; submission Dec 6)
+In dependency order. If time runs short, cut from the bottom of each group, never the course deliverables (GCN baseline, Transformer-based comparison, non-graph baseline, feedback note, report, end-to-end script).
+
+Data and labels
+- [ ] Enrichment on all items: entities (`pnews.enrich`) + topics (`pnews.topics`) from the frozen list
+- [ ] Entity validation (midterm feedback; after the full entity run):
+  - [ ] (1) Expert check: seeded sample of ~50 items across sources; worksheet with each entity and its context; the author marks correct / wrong type / not an entity / wrong name, and lists missed entities for ~20 short items. Precision, type accuracy, recall, by entity type and tech vs. non-tech
+  - [ ] (2) spaCy NER on all items (types mapped to ours): LLM–spaCy agreement; spaCy's precision/recall on the hand sample as a baseline
+  - [ ] (3) Rule checks on all items: same entity with different types, near-duplicate names, high-degree entities; author approves merges/type fixes (alias table); distinct entities and items with no shared entity, before and after
+- [ ] Persona labelling with `perplexity/pplx-decider-v1.2` (decision model, one choice question), cached
+- [ ] Collection freeze date (to decide), then split; test items known
+- [ ] Rating form (Streamlit); rate the test items (500–1,000)
+
+Graph and models
+- [ ] Embeddings; graph builder v1 with features, `about` and `similar` edges
+- [ ] Sparsity analysis: isolated items before/after, per edge type (midterm feedback)
 - [ ] Logistic regression, random forest, gradient-boosted trees, label propagation
 - [ ] GCN / GraphSAGE; multi-seed runner
-- [ ] Ratings: target 300+ items
-
-### Week 3: Nov 23 – Nov 29 (Transformer model and ablations; Thanksgiving Nov 26)
-- [ ] HGT or TransformerConv with edge types
-- [ ] Ablations by edge type
+- [ ] HGT or TransformerConv with edge types (course deliverable: Transformer-based comparison)
+- [ ] Persona–reader agreement (Cohen's κ) on the test items
+- [ ] Ablations by edge type; results for connected vs. isolated items
 - [ ] Attention-based explanations for a few items
-- [ ] Ratings: all collected items rated
 
-### Week 4: Nov 30 – Dec 6 (integration and feedback)
+Integration and write-up
 - [ ] Digest note with a grounding check
-- [ ] One end-to-end script from raw feeds to final outputs. Development stays modular in `src/pnews/`; at the end, build one final file (notebook or bundled `.py`) that runs every stage and ships with `config/`, the enrichment cache and ratings. Confirm the expected format with the professor
+- [ ] One end-to-end script from raw feeds to final outputs. Development stays modular in `src/pnews/`; at the end, build one final file (notebook or bundled `.py`) that runs every stage and ships with `config/`, the enrichment cache, persona labels and ratings. Confirm the expected format with the professor
 - [ ] README with reproduction steps and fixed seeds
-- [ ] Stretch, only if everything above is done: LLM judge (zero-shot)
-
-### Buffer week: Dec 7 – Dec 13
 - [ ] Report (~10 pages): design and key decisions, results with figures and metrics, limitations and threats to validity
 - [ ] Appendices: prompts (with LLM and version), pipeline diagram, which components were LLM-generated vs. handwritten
 - [ ] Slides
 - [ ] Fresh-clone reproduction check
+- [ ] Stretch, only if everything above is done: LLM judge (zero-shot)
 
-### Final presentation: Mon Dec 14
+### Final presentation: Mon Dec 14 (to confirm against the Dec 6 submission date)
 
 ## Course deliverables checklist
 - [ ] Pipeline design with data flow, module boundaries and validation steps
@@ -117,20 +140,22 @@ Deliverables required by the course:
 | Risk | Mitigation |
 |---|---|
 | **Too few items with 5–10 feeds.** Many feeds expose only 10–20 recent items | Prefer feeds with long histories or higher volume. Check counts during setup; if the total is under ~400 items, add feeds |
-| Few relevant items; one rater | Macro-F1 and PR-AUC; discuss taste drift using rating timestamps |
+| Few relevant items; one rater | Macro-F1 and PR-AUC; discuss taste drift using rating timestamps; a 500+ item test set gives more positives to score PR-AUC on |
+| Persona labels differ from the reader's taste | Expected; measured with κ on the test items. Results are read as "trained on a stand-in, tested on the reader" |
+| Submission Dec 6: 9 days from Nov 27, no buffer | Work in dependency order; cut ablations, attention explanations and stretch goals before any course deliverable |
 | The graph doesn't beat the text baseline | A valid result; ablations and label propagation explain why |
 | LLM variability | Closed topic list, schema checks, cached outputs, logged prompts and model versions |
 | Rating takes longer than expected | Rate a little every day from week 1 |
 
 ## Ideas to explore
-- **Jev for topic assignment** ([TypeSafe AI](https://typesafe.ai/blog/introducing-system-one-models-and-jev)). A "System One" model that only returns values from a set of outputs defined in advance (up to 255 choices), with a calibrated probability for each. That fits step 3.2: assigning topics from the frozen list and post types from the closed set. Possible uses:
+- ~~**Jev for topic assignment**~~ Adopted Nov 27 via OpenRouter's decisions API (`typesafe/jev-1.14`, `pnews.topics`); see step 3. ([TypeSafe AI](https://typesafe.ai/blog/introducing-system-one-models-and-jev)). A "System One" model that only returns values from a set of outputs defined in advance (up to 255 choices), with a calibrated probability for each. That fits step 3.2: assigning topics from the frozen list and post types from the closed set. Possible uses:
   - Use Jev in place of the OpenRouter LLM for topic and post-type assignment, or compare the two on a sample in `VALIDATION_LOG.md`.
   - Use its probabilities as `about` edge weights or as item features.
   
   It can't generate free text, so it can't do the free-form tagging (3.1), likely not open-ended entity extraction, and not the digest note; those stay with the OpenRouter LLM. Caveats: early access with a waitlist, and the claims in the post are self-reported. Request access early; don't put it on the critical path.
 
-- **Persona labelling (suggestion, not the plan).** To speed up rating, an LLM with a written reader persona could label items. Manual labels stay the default. If used: a different model family from enrichment, a hand-labelled random sample with agreement reported (Cohen's κ), and the graph-vs-baseline result checked on the human-labelled subset. The claim would change to "a fixed persona's relevance", not a real reader's.
+- ~~**Persona labelling (suggestion, not the plan).**~~ Adopted Nov 27: see step 4 of the pipeline.
 
 ## Open questions
-- Report due date: with the presentation on Dec 14, or later?
+- ~~Report due date?~~ Submission Dec 6 (class site, Nov 27). Presentation date still to confirm
 - ~~Commit data to git?~~ Decided Nov 7: commit `config/`, `data/items.jsonl`, ratings and the enrichment cache (feeds roll over, so a fresh clone cannot re-fetch history). Derived artifacts (embeddings, graphs, results) stay out.
