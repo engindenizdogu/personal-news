@@ -28,6 +28,19 @@ uv run python -m pnews.collect --since 2026  # keep only items published on/afte
 - Options: `--feeds`, `--out`, `--raw-dir` override the default paths
 - Each row starts with `item_id`, a 16-character hash of the normalized URL. It is the key that every later stage (content, enrichment, ratings, graph) uses to refer to an item
 
+#### Scheduled fetch (macOS)
+Several feeds keep only a few days of items, so collection runs on a schedule while the project is active.
+```sh
+uv run python -m pnews.schedule install     # launchd agent: collect --since 2026 at 00, 06, 12, 18 h; runs once right away
+uv run python -m pnews.schedule status      # loaded or not, last exit code, end of the log
+uv run python -m pnews.schedule uninstall   # unload and delete the agent
+```
+- Writes `~/Library/LaunchAgents/com.pnews.collect.plist`; output, with a timestamp per run, appended to `logs/collect.log` (git-ignored)
+- launchd, not cron: a run missed while the laptop sleeps starts when it wakes
+- Options for `install`: `--hours 0,6,12,18`, `--since 2026` (passed to `pnews.collect`), `--no-run-now`
+- If the repo is under `~/Desktop` or `~/Documents`, macOS blocks background jobs from reading it ("Operation not permitted" in the log) until `uv` is allowed in System Settings → Privacy & Security, or the repo is moved elsewhere
+- The agent stores absolute paths: after moving the repo, run `install` again from the new location
+
 ### 2. Content (article text)
 ```sh
 uv run python -m pnews.content --limit 20                 # try a small sample first

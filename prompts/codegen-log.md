@@ -14,6 +14,7 @@ Runtime prompts used by the pipeline (e.g. `enrich_v1.md`) are separate files in
 | Entity extraction (enrich) | `src/pnews/enrich.py`, `tests/test_enrich.py`, `config/enrich.yml`, `config/entity_aliases.yml` | LLM-generated | Runtime prompt `prompts/entities_v1.md` also LLM-drafted; entity types chosen by the author |
 | Graph builder (graph) | `src/pnews/graph.py`, `tests/test_graph.py`, `config/graph.yml` | LLM-generated | v0: items, sources, entities; statistics, two figures, GEXF export |
 | Graph statistics notebook | `notebooks/graph_stats.ipynb` | LLM-generated | Counts, degrees, connectivity, centrality, homophily permutation test, chi-square tests; statistics chosen by the LLM from the author's list |
+| Scheduled fetch (schedule) | `src/pnews/schedule.py`, `tests/test_schedule.py` | LLM-generated | launchd agent around `pnews.collect`; launchd and the 6-hour interval chosen by the LLM |
 
 Origin is one of: LLM-generated, handwritten, mixed.
 
@@ -185,3 +186,25 @@ Origin is one of: LLM-generated, handwritten, mixed.
 - **Prompt (verbatim):**
   > update project plan and commit
 - **Files changed:** `PROJECT_PLAN.md` (midterm items ticked; status note summary; 9 feeds; random forest added to the baselines as on the last slide; persona labelling noted as an idea, manual labels stay the default), this file
+
+### 2026-11-27 · Post-midterm planning and scheduled fetch
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) via Claude Code
+- **Prompts (verbatim):**
+  > This week I'll continue working on this project. I'm behind schedule but that's ok.
+  >
+  > Here are professor's feedback from the midterm (91/100):
+  > ```
+  > The 9-point deduction reflects limited validation of entity extraction, insufficient interpretation of the sparse shared-entity finding and ambiguity between reader ratings and agent-generated labels in the evaluation plan.
+  >
+  > For the final, audit normalization, explain the sparsity implications and reserve genuine reader ratings for testing.
+  > ```
+  >
+  > We'll also consider these when working on the remainder of this project. First, let's brainstorm. My initial to do item list is adding more sources so that we have a larger document base. We could also setup a server like system (locally) that gets updates from the feeds.
+
+  > 1. We can let an LLM label the data, manual labelling will be too slow.
+  > 2. To be decided, maybe between 500-1000
+  > 3. For topics, we could just create our own list. We can use popular topics that are used across most of the social media platforms.
+
+  > I was referring to the manual test set. And yes, I'll write the persona.
+- **Choices made by the model (not specified in the prompts):** launchd agent instead of a server, every 6 hours (calendar slots, so missed runs happen on wake); persona labels for train/validation and reader ratings for test only; a hand-written topic list with finer tech topics (a general-only list would be too coarse for mostly tech sources); per-source time split proposed as an open question
+- **Files produced/changed:** `src/pnews/schedule.py` (new), `tests/test_schedule.py` (new), `.gitignore` (`logs/`), `PROJECT_PLAN.md` (midterm feedback, labelling strategy, topics, revised timeline), `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file

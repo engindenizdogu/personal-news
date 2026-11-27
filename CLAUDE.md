@@ -31,6 +31,7 @@ VALIDATION_LOG.md
 - `uv add <pkg>` / `uv add --dev <pkg>`: add a dependency (updates `uv.lock`)
 - `uv run pytest`: run tests
 - `uv run python -m pnews.collect`: fetch all feeds in `config/feeds.yml`, append new items to `data/items.jsonl`, save raw XML to `data/raw/feeds/` (`--no-raw` to skip; `--since 2026` keeps only items published on/after that date and drops undated ones)
+- `uv run python -m pnews.schedule install|status|uninstall`: launchd agent (macOS) that runs `pnews.collect --since 2026` every 6 h (`--hours`, `--since`, `--no-run-now`); log in `logs/collect.log`
 - `uv run python -m pnews.content`: fetch each item's page, extract text with trafilatura, append to `data/content.jsonl` keyed by `item_id` (`--limit N`, `--per-source N`, `--source ID`, `--retry-failed`, `--no-html`); failed items get a row with `text: null`; only sources in `config/feeds.yml`
 - `uv run python -m pnews.enrich`: extract entities with the LLM for items that have a content record; raw answers cached in `data/enrichment/cache.jsonl`, validated output in `data/enrichment/entities.jsonl` (`--limit N`, `--dry-run`, `--source ID`, `--all-items`, `--env-file`). Needs `OPENROUTER_API_KEY` in `.env`
 - `uv run python -m pnews.graph`: build the item/source/entity graph (PyG `HeteroData` in `data/graphs/`), statistics in `report/tables/`, figures in `report/figures/`, GEXF for Gephi in `data/graphs/`; settings in `config/graph.yml`

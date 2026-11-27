@@ -37,3 +37,6 @@ data/results/
 
 # Obsidian
 .obsidian/
+
+# Logs (pnews.schedule writes logs/collect.log)
+logs/
