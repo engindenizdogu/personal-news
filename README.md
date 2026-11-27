@@ -73,6 +73,20 @@ uv run python -m pnews.enrich               # every selected item not yet cached
 - Safe to re-run: a cached input is never sent again. Editing the checks or the alias table needs no new API calls. Changing the model or the prompt version creates new cache entries
 - Requests are spaced 4 s apart (free models allow about 20 a minute) and rate-limit errors are retried with backoff
 
+### 3b. Topics (decision model)
+```sh
+uv run python -m pnews.topics --dry-run          # show the first request; no API calls, no files written
+uv run python -m pnews.topics --limit 1          # one request, to check it works and what it costs
+uv run python -m pnews.topics --per-source 3     # pilot: first 3 selected items of each source
+uv run python -m pnews.topics                    # every selected item not yet cached
+```
+- Model: a decision model on OpenRouter's decisions API (`POST /api/alpha/decisions`), `typesafe/jev-1.14`, settings in `config/decisions.yml`. It returns probabilities for fixed questions, never text, so it cannot invent or rename a topic. About $0.0001 per item. Same API key as enrichment
+- Questions: one yes/no question per topic in `config/topics.yml`, keyed by topic id; wording in `prompts/topic_question_v1.md` with the topic's description filled in
+- Rule (code, `config/decisions.yml`): topics with P(yes) ≥ 0.5, highest first, at most 3; if none reaches 0.5, the most likely one (`below_threshold: true`). Refused or missing answers count as not answered, not as "no"
+- Input: as for enrichment (items with a content record; article text cut to 2,500 words, else the feed summary). Options: `--source`, `--all-items`, `--env-file`, and the paths
+- Outputs: `data/topics/cache.jsonl`, the raw responses keyed by input hash (model, question version, article, questions; editing the topic list changes the key); `data/topics/topics.jsonl`, one row per item with `topics` and `probs` (P(yes) for every topic), rebuilt from the cache on every run. Changing the threshold or `max_topics` needs no API calls
+- Prints each topic's item count, share and how often it is the main topic, the topics no item got, and the cost of the run
+
 ### 4. Graph
 ```sh
 uv run python -m pnews.graph

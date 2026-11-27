@@ -11,7 +11,9 @@ Runtime prompts used by the pipeline (e.g. `enrich_v1.md`) are separate files in
 | Feed list | `config/feeds.yml` | Mixed | Feeds chosen by the author; file written by the LLM; Hacker News removed by the author |
 | Fetcher (collect) | `src/pnews/collect.py`, `tests/test_collect.py`, pytest config in `pyproject.toml` | LLM-generated | Bug fix for feedparser date fallback after the author's test run |
 | Content extractor | `src/pnews/content.py`, `tests/test_content.py` | LLM-generated | trafilatura on each item's link; not yet run by the author |
-| Entity extraction (enrich) | `src/pnews/enrich.py`, `tests/test_enrich.py`, `config/enrich.yml`, `config/entity_aliases.yml` | LLM-generated | Runtime prompt `prompts/entities_v1.md` also LLM-drafted; entity types chosen by the author |
+| Entity extraction (enrich) | `src/pnews/enrich.py`, `tests/test_enrich.py`, `config/enrich.yml`, `config/entity_aliases.yml` | LLM-generated | Runtime prompt `prompts/entities_v1.md` also LLM-drafted; entity types chosen by the author. A v2 with topics (`prompts/enrich_v2.md`) was drafted on Nov 27 and withdrawn unused when topics moved to a decision model |
+| Topic assignment (topics) | `src/pnews/topics.py`, `src/pnews/decisions.py`, `tests/test_topics.py`, `config/decisions.yml` | LLM-generated | Decision model `typesafe/jev-1.14`, chosen by the author; runtime prompt `prompts/topic_question_v1.md` LLM-drafted; threshold rule (0.5, max 3, min 1) chosen by the author |
+| Topic list | `config/topics.yml` | LLM-generated | 29 topics drafted by the LLM, reviewed and accepted by the author; count (25–30) and finer tech split discussed with the author |
 | Graph builder (graph) | `src/pnews/graph.py`, `tests/test_graph.py`, `config/graph.yml` | LLM-generated | v0: items, sources, entities; statistics, two figures, GEXF export |
 | Graph statistics notebook | `notebooks/graph_stats.ipynb` | LLM-generated | Counts, degrees, connectivity, centrality, homophily permutation test, chi-square tests; statistics chosen by the LLM from the author's list |
 | Scheduled fetch (schedule) | `src/pnews/schedule.py`, `tests/test_schedule.py` | LLM-generated | launchd agent around `pnews.collect`; launchd and the 6-hour interval chosen by the LLM |
@@ -227,3 +229,22 @@ Origin is one of: LLM-generated, handwritten, mixed.
   > topics look fine, write the enrichment prompt. are we updating it?
 - **Choices made by the model (not specified in the prompts):** which feeds to probe and recommend (28 added after the author's approval); 29 topics and their descriptions; new prompt file `enrich_v2.md` instead of editing `entities_v1.md`, with the entity instructions kept unchanged; topics in the system message via a `{topics}` placeholder; main topic first; an unknown topic id is a schema error (retry, then fallback) rather than silently dropped; `--per-source` pilot option
 - **Files produced/changed:** `config/feeds.yml` (28 feeds), `src/pnews/collect.py` (total line), `config/topics.yml` (new), `prompts/enrich_v2.md` (new), `src/pnews/enrich.py`, `tests/test_enrich.py`, `config/enrich.yml`, `PROJECT_PLAN.md`, `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file. The `enrich.py` topic changes and `enrich_v2.md` were reverted in the next entry
+
+### 2026-11-27 · Topics with a decision model
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) via Claude Code
+- **Prompts (verbatim):**
+  > I'm thinking maybe we can use a separate decision model for topic labelling? I was looking at models on https://openrouter.ai/models?output_modalities=decisions
+
+  > so your main concern is extracting multiple topics (labels) from a decision model is difficult and we would need multiple calls just for one article, right? do probabilities always add up to one in choice mode or each choice gets it's own probability? if not I was thinking maybe we can select topics above a certain threshold.
+
+  > you say a single api call but 29 questions in it. so in the output it is something like a JSON with 29 rows in it right? the api pricing is still per token?
+
+  > hmm, I still think a decision model could work here. my main concern is an LLM might change the topic labels whereas a decision model will take topic names only as they come. for the main labelling part, we should definetly use a decision model.
+
+  > - `typesafe/jev-1.14` for topics, `perplexity/pplx-decider-v1.2` for labels
+  > - start with a fixed rule: p ≥ 0.5, at most 3 topics, always at least the top one
+  > - ok
+  >
+  > so the final verdict is, LLM for enrichment and decision models for topic and label assignments.
+- **Choices made by the model (not specified in the prompts):** one yes/no (noul) question per topic rather than one choice question (independent probabilities); question wording; article sent as a plain-text `state`; a shared client (`decisions.py`) for later persona labelling; refusals and missing answers kept apart from "no"; ties broken by topic id; separate cache under `data/topics/`; reverting `enrich.py`, `tests/test_enrich.py` and `config/enrich.yml` to the committed version and deleting the unused `prompts/enrich_v2.md`
+- **Files produced/changed:** `src/pnews/decisions.py` (new), `src/pnews/topics.py` (new), `tests/test_topics.py` (new), `config/decisions.yml` (new), `prompts/topic_question_v1.md` (new), `PROJECT_PLAN.md`, `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file

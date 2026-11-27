@@ -1,0 +1,45 @@
+# Closed topic list for enrichment: each item gets 1–3 of these ids, nothing else.
+# LLM draft, reviewed and accepted by the author (Nov 27), written without looking at any labels.
+# Tech/AI is split finer because ~58% of items come from tech sources (Nov 27);
+# a single "technology" topic would link most of the graph to one node.
+#
+# status: draft until reviewed. Once frozen, never rename or remove an id
+# (ids are graph node keys and part of the enrichment cache key); add a new
+# version of the list instead.
+status: draft
+version: topics_v1
+
+topics:
+  # --- AI ---
+  - {id: ai_research, desc: "ML/AI research: papers, methods, benchmarks, evaluations, model capabilities"}
+  - {id: ai_products, desc: "AI model and product launches, features of AI assistants and apps"}
+  - {id: ai_industry, desc: "AI companies as businesses: funding, deals, partnerships, compute spending, competition"}
+  - {id: ai_safety_policy, desc: "AI safety, alignment, misuse, regulation and governance of AI"}
+  - {id: ml_engineering, desc: "Building with models: training, fine-tuning, inference, open models, datasets, ML tooling"}
+  - {id: ai_applications, desc: "AI used in a specific field: science, medicine, education, customer case studies"}
+  # --- other tech ---
+  - {id: software_engineering, desc: "Programming, developer tools, languages, engineering practice, careers and team culture"}
+  - {id: chips_hardware, desc: "Semiconductors, GPUs, computers and devices as hardware, supercomputing"}
+  - {id: cloud_infrastructure, desc: "Cloud, networking, data centers, internet infrastructure and outages"}
+  - {id: cybersecurity_privacy, desc: "Security vulnerabilities, attacks, privacy, surveillance, data protection"}
+  - {id: fintech_payments, desc: "Payments, banking technology, financial software"}
+  - {id: consumer_tech, desc: "Consumer apps, platforms, social media and gadgets"}
+  - {id: crypto_blockchain, desc: "Cryptocurrencies, blockchain, web3"}
+  # --- news and society ---
+  - {id: us_politics, desc: "US government, elections, parties, federal and state policy"}
+  - {id: world_affairs, desc: "International relations, wars and conflicts, diplomacy, politics outside the US"}
+  - {id: economy_markets, desc: "Macroeconomics, inflation, jobs, trade, markets, economic policy"}
+  - {id: business, desc: "Companies and industries outside tech: earnings, deals, retail, labor disputes"}
+  - {id: law_justice, desc: "Courts, lawsuits, crime, policing, rights"}
+  - {id: health_medicine, desc: "Diseases, treatments, drugs, public health, health care systems"}
+  - {id: climate_energy, desc: "Climate change, emissions, energy sources and energy policy"}
+  - {id: environment_nature, desc: "Ecosystems, wildlife, biodiversity, pollution, conservation"}
+  - {id: space_physics, desc: "Astronomy, space exploration, physics, mathematics"}
+  - {id: life_sciences, desc: "Biology, genetics, evolution, neuroscience, archaeology of humans"}
+  - {id: psychology_behavior, desc: "Mind, behavior, well-being, mental health research"}
+  - {id: society_culture, desc: "Social trends, demographics, religion, family, public opinion, media"}
+  - {id: education, desc: "Schools, universities, teaching, academia and research careers"}
+  # --- humanities ---
+  - {id: history, desc: "Historical events, people and periods; history writing"}
+  - {id: philosophy_ethics, desc: "Philosophy of any kind (metaphysics, mind, knowledge, science, politics), ethics and moral questions"}
+  - {id: arts_books, desc: "Books, literature, art, film, music and other culture"}

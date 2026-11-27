@@ -1,0 +1,24 @@
+# Decision-model settings (OpenRouter /api/alpha/decisions). The API key OPENROUTER_API_KEY
+# comes from .env (see .env.example) or the environment, never from this file.
+# Decision models return probabilities for fixed questions, never free text.
+
+api_url: https://openrouter.ai/api/alpha/decisions
+request_timeout_s: 120
+max_rate_limit_retries: 5
+min_interval_s: 1        # spacing between requests
+max_input_words: 2500    # article text is cut to this many words (same as config/enrich.yml)
+
+# Topic assignment (pnews.topics): one yes/no question per topic in topics_file.
+# Changing the model, the question prompt or the topic list changes the cache key.
+topics:
+  model: typesafe/jev-1.14            # $0.042 per million input tokens, no output cost (Nov 27)
+  topics_file: config/topics.yml
+  prompt_file: prompts/topic_question_v1.md
+  prompt_version: topic_question_v1
+  # Selection rule (applied in code to cached probabilities; changing it needs no API calls):
+  # topics with P(yes) >= threshold, highest first, at most max_topics; if none reaches the
+  # threshold, the single most likely topic.
+  threshold: 0.5
+  max_topics: 3
+
+# Persona labels (later): perplexity/pplx-decider-v1.2, one choice question per item.

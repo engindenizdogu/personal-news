@@ -10,7 +10,7 @@ Right now the repo hosts the **EM 626 course project**, a course-sized version t
 ## Stack
 - Python 3.12, managed with `uv` (`uv add`, `uv run`). No global installs.
 - `feedparser` for feeds; `sentence-transformers` for embeddings; PyTorch + PyTorch Geometric for graph models; `networkx` for graph statistics; `scikit-learn` for baselines; Streamlit for the rating form.
-- LLM for enrichment and the digest note: free models via [OpenRouter](https://openrouter.ai) (OpenAI-compatible chat completions API, called with the standard library). Model and settings in `config/enrich.yml`. The API key `OPENROUTER_API_KEY` is read from `.env` (git-ignored; template in `.env.example`) or the environment, never committed.
+- LLM for entity extraction and the digest note via [OpenRouter](https://openrouter.ai) (OpenAI-compatible chat completions API, called with the standard library). Model and settings in `config/enrich.yml`. Decision models (OpenRouter's decisions API) for topics and persona labels; settings in `config/decisions.yml`. The API key `OPENROUTER_API_KEY` is read from `.env` (git-ignored; template in `.env.example`) or the environment, never committed.
 
 ## Layout
 ```
@@ -34,6 +34,7 @@ VALIDATION_LOG.md
 - `uv run python -m pnews.schedule install|status|uninstall`: launchd agent (macOS) that runs `pnews.collect --since 2026` every 6 h (`--hours`, `--since`, `--no-run-now`); log in `logs/collect.log`
 - `uv run python -m pnews.content`: fetch each item's page, extract text with trafilatura, append to `data/content.jsonl` keyed by `item_id` (`--limit N`, `--per-source N`, `--source ID`, `--retry-failed`, `--no-html`); failed items get a row with `text: null`; only sources in `config/feeds.yml`
 - `uv run python -m pnews.enrich`: extract entities with the LLM for items that have a content record; raw answers cached in `data/enrichment/cache.jsonl`, validated output in `data/enrichment/entities.jsonl` (`--limit N`, `--dry-run`, `--source ID`, `--all-items`, `--env-file`). Needs `OPENROUTER_API_KEY` in `.env`
+- `uv run python -m pnews.topics`: assign 1–3 topics per item from `config/topics.yml` with a decision model (`typesafe/jev-1.14` via OpenRouter's decisions API; one yes/no question per topic; P ≥ 0.5, at most 3, at least the top one); settings in `config/decisions.yml`, raw answers cached in `data/topics/cache.jsonl`, output in `data/topics/topics.jsonl` (`--limit N`, `--per-source N`, `--dry-run`, `--source ID`, `--all-items`, `--env-file`)
 - `uv run python -m pnews.graph`: build the item/source/entity graph (PyG `HeteroData` in `data/graphs/`), statistics in `report/tables/`, figures in `report/figures/`, GEXF for Gephi in `data/graphs/`; settings in `config/graph.yml`
 - `uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace notebooks/graph_stats.ipynb`: rerun the graph statistics notebook (centrality, homophily, chi-square tests) on the current data
 
