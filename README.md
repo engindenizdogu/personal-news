@@ -68,7 +68,7 @@ uv run python -m pnews.enrich               # every selected item not yet cached
 - Input: `data/items.jsonl` + `data/content.jsonl`. Items with a content record are used (article text; the feed summary when there is none). `--all-items` adds items without a content record. Only sources in `config/feeds.yml`
 - Model and settings: `config/enrich.yml` (`z-ai/glm-5.3-flash` on OpenRouter, about $0.0004 per item; temperature 0, fixed seed, JSON mode, low reasoning effort, `max_tokens` 8000; only providers that honor all these parameters). Prompt: `prompts/entities_v1.md`. Article text is cut to 2,500 words. Each attempt stores the provider and `finish_reason`; an answer cut off at `max_tokens` counts as invalid
 - Entity types: organization, person, product (any field, not only tech), location. Each entity has `entity_id` (`<type>:<normalized name>`), `name`, `type`, and `mention` (as written in the text)
-- Checks in code: JSON and schema (one retry with the error, then no entities: `status: fallback`); each `mention` must appear in the input as a whole word, otherwise the entity is dropped and listed in `dropped`; names normalized (case, company suffixes, aliases in `config/entity_aliases.yml`) and duplicates merged
+- Checks in code: JSON and schema (one retry with the error, then no entities: `status: fallback`); each `mention` must appear in the input as a whole word, otherwise the entity is dropped and listed in `dropped`; names normalized (case, company suffixes, aliases in `config/entity_aliases.yml`, then merges and type fixes approved in the entity review, `config/entity_fixes.yml`, see 3c) and duplicates merged
 - Outputs (both committed): `data/enrichment/cache.jsonl`, the raw model answers keyed by input hash (model, prompt version, settings and messages); and `data/enrichment/entities.jsonl`, one validated row per item, rebuilt from the cache on every run
 - Safe to re-run: a cached input is never sent again. Editing the checks or the alias table needs no new API calls. Changing the model or the prompt version creates new cache entries
 - Requests are spaced 4 s apart (free models allow about 20 a minute) and rate-limit errors are retried with backoff
@@ -86,6 +86,22 @@ uv run python -m pnews.topics                    # every selected item not yet c
 - Input: as for enrichment (items with a content record; article text cut to 2,500 words, else the feed summary). Options: `--source`, `--all-items`, `--env-file`, and the paths
 - Outputs: `data/topics/cache.jsonl`, the raw responses keyed by input hash (model, question version, article, questions; editing the topic list changes the key); `data/topics/topics.jsonl`, one row per item with `topics` and `probs` (P(yes) for every topic), rebuilt from the cache on every run. Changing the threshold or `max_topics` needs no API calls
 - Prints each topic's item count, share and how often it is the main topic, the topics no item got, and the cost of the run
+
+### 3c. Entity validation (after the full entity run)
+Answers the midterm feedback "limited validation of entity extraction". The pipeline's own checks (schema, mention in text, aliases) are *verification*; these three steps *validate* the entities.
+```sh
+uv run python -m pnews.audit sample   # 1. draw the expert-check sample; fill in the worksheet by hand
+uv run python -m pnews.audit score    #    precision, type accuracy, recall; LLM vs. spaCy on the recall items
+uv run python -m pnews.audit spacy    # 2. spaCy NER over all items; LLM–spaCy agreement
+uv run python -m pnews.audit rules    # 3. type conflicts, near-duplicate names, high-degree entities for review
+uv run python -m pnews.audit apply    #    approved review rows -> config/entity_fixes.yml
+uv run python -m pnews.enrich         #    rebuild entities.jsonl with the fixes (from the cache, no API calls)
+```
+- Settings: `config/audit.yml` (seed 626, 50 items, 20 recall items of at most 700 words, spaCy model `en_core_web_sm`, spaCy label mapping, near-duplicate threshold, source groups)
+- `sample` writes to `data/audit/`: `entity_worksheet.csv` (one row per extracted entity with its context; fill in `verdict`: ok / wrong_type / not_entity / wrong_name, and `correct_value`), `missed_entities.csv` (for recall items: entities the LLM missed), `articles.md` (the exact text the LLM saw, with instructions), `sample.json`. Annotated files are never overwritten without `--force`
+- `score` → `report/tables/entity_validation.md`: precision, type accuracy and full correctness by entity type and tech vs. non-tech sources; on the recall items, LLM and spaCy precision/recall against the same hand-made gold set (`--partial` scores a half-filled worksheet)
+- `spacy` → `report/tables/entity_spacy_agreement.md` (share of LLM entities spaCy also finds and vice versa, by type and source group); spaCy's entities in `data/audit/spacy_entities.jsonl` (git-ignored, regenerated)
+- `rules` → `data/audit/entity_review.csv`: fill in `action` (near_duplicate: merge / keep; type_conflict: type / type:<type> / keep; high_degree: keep) → `apply` writes `config/entity_fixes.yml` and `report/tables/entity_rules.md` (distinct entities and items sharing no entity with any other item, before vs. after)
 
 ### 4. Graph
 ```sh

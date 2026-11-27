@@ -76,6 +76,19 @@ def test_entity_key_unifies_dashes_and_keeps_version_numbers():
     assert enrich.mention_in_text("GPT-6 Cyber", enrich._fold("Introducing GPT‑6 Cyber today"))
 
 
+def test_type_fixes_and_fix_file_aliases(tmp_path):
+    fixes = tmp_path / "fixes.yml"
+    fixes.write_text("aliases:\n  OpenAI: [Open AI]\ntypes:\n  OpenAI: organization\n")
+    aliases = enrich.load_aliases(tmp_path / "missing.yml", fixes)
+    type_fixes = enrich.load_type_fixes(fixes)
+    ents = [{"name": "Open AI", "type": "product", "mention": "OpenAI"}]  # wrong type and spelling
+    kept, _ = enrich.ground_and_normalize(ents, "t", "OpenAI said", aliases, type_fixes)
+    assert kept[0]["entity_id"] == "organization:openai" and kept[0]["type"] == "organization"
+    fixes.write_text("types:\n  OpenAI: company\n")
+    with pytest.raises(ValueError):
+        enrich.load_type_fixes(fixes)
+
+
 def test_entity_key_aliases_and_suffixes():
     assert enrich.entity_key("location", "USA", ALIASES) == ("location:united states", "United States")
     assert enrich.entity_key("organization", "Stripe, Inc.", {})[0] == "organization:stripe"

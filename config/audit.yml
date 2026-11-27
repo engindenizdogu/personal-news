@@ -1,0 +1,27 @@
+# Entity validation settings (pnews.audit). Midterm feedback: "limited validation of entity
+# extraction". Three steps: expert check of a sample, spaCy as a reference, rule checks.
+
+seed: 626                 # sample draw
+sample_size: 50           # items in the expert check (spread over sources, round-robin)
+recall_items: 20          # of those, items where the author also lists missed entities
+recall_max_words: 700     # recall items are taken from sampled items at most this long
+
+spacy_model: en_core_web_sm   # small CNN model; fast, NER F1 ~0.85 on OntoNotes
+# spaCy label -> our entity type. Labels not listed (DATE, MONEY, NORP, EVENT, ...) are ignored,
+# matching the extraction prompt (no dates, amounts, events).
+spacy_types:
+  ORG: organization
+  PERSON: person
+  GPE: location
+  LOC: location
+  FAC: location
+  PRODUCT: product
+  WORK_OF_ART: product
+
+# Rule checks
+near_duplicate_ratio: 0.92    # difflib similarity for near-duplicate names of the same type
+high_degree_top: 20           # entities in the most items, listed for review
+
+# Sources counted as "tech" when results are split by source group; all others are "non-tech".
+tech_sources: [openai, pragmatic_engineer, stripe, cloudflare, deepmind, coding_horror, hackernoon,
+               huggingface, google_ai, simon_willison, techcrunch_ai, verge_ai, nvidia]

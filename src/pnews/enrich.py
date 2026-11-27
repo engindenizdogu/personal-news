@@ -10,7 +10,9 @@ in code before anything uses it:
 3. Grounding: each entity's `mention` must appear in the input text, otherwise the
    entity is dropped (and recorded in `dropped`).
 4. Normalization: canonical key per entity (`entity_id`), merging case, company
-   suffixes and the aliases in config/entity_aliases.yml. Duplicates are merged.
+   suffixes and the aliases in config/entity_aliases.yml (hand-written) and
+   config/entity_fixes.yml (merges and type fixes approved in the entity review,
+   written by `pnews.audit apply`). Duplicates are merged.
 
 Caching (reproducibility): every API answer is stored raw in data/enrichment/cache.jsonl,
 keyed by a hash of (model, prompt version, settings, exact messages). A cached input is
@@ -85,16 +87,30 @@ def load_prompt(path: Path) -> tuple[str, str]:
     return system.strip(), user.strip()
 
 
-def load_aliases(path: Path) -> dict[str, str]:
-    """alias -> canonical name, compared after basic normalization."""
+def load_aliases(*paths: Path) -> dict[str, str]:
+    """alias -> canonical name, compared after basic normalization. Later files win."""
+    out = {}
+    for path in paths:
+        if not path.exists():
+            continue
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        for canonical, aliases in (data.get("aliases") or {}).items():
+            for alias in [canonical, *(aliases or [])]:
+                out[_basic_norm(alias)] = canonical
+    return out
+
+
+def load_type_fixes(path: Path) -> dict[str, str]:
+    """normalized canonical name -> entity type, from the `types:` section of entity_fixes.yml."""
     if not path.exists():
         return {}
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    out = {}
-    for canonical, aliases in (data.get("aliases") or {}).items():
-        for alias in [canonical, *(aliases or [])]:
-            out[_basic_norm(alias)] = canonical
-    return out
+    fixes = {}
+    for name, etype in (data.get("types") or {}).items():
+        if etype not in ENTITY_TYPES:
+            raise ValueError(f"{path}: type {etype!r} for {name!r} is not one of {list(ENTITY_TYPES)}")
+        fixes[_basic_norm(name)] = etype
+    return fixes
 
 
 def load_cache(path: Path) -> dict[str, dict]:
@@ -348,8 +364,10 @@ def mention_in_text(mention: str, folded_text: str) -> bool:
     return bool(m) and re.search(rf"(?<!\w){re.escape(m)}(?!\w)", folded_text) is not None
 
 
-def ground_and_normalize(entities: list[dict], title: str, text: str, aliases: dict[str, str]) -> tuple[list[dict], list[dict]]:
-    """Keep entities whose mention is in the input; give each an entity_id; merge duplicates."""
+def ground_and_normalize(entities: list[dict], title: str, text: str, aliases: dict[str, str],
+                         type_fixes: dict[str, str] | None = None) -> tuple[list[dict], list[dict]]:
+    """Keep entities whose mention is in the input; give each an entity_id; merge duplicates.
+    `type_fixes` (normalized canonical name -> type) overrides the model's type."""
     haystack = _fold(f"{title} {text}")
     kept, dropped, seen = [], [], set()
     for e in entities:
@@ -357,6 +375,8 @@ def ground_and_normalize(entities: list[dict], title: str, text: str, aliases: d
         if not mention_in_text(mention, haystack):
             dropped.append({"name": name, "type": etype, "mention": mention, "reason": "mention not in input"})
             continue
+        if type_fixes:
+            etype = type_fixes.get(_basic_norm(aliases.get(_basic_norm(name), name)), etype)
         eid, canonical = entity_key(etype, name, aliases)
         if eid in seen:
             continue  # same entity listed twice (or two aliases of it)
@@ -383,7 +403,7 @@ def request_with_retry(cfg: dict, messages: list[dict], call) -> list[dict]:
     return attempts
 
 
-def derive_output(item: dict, inp: dict, row: dict, aliases: dict[str, str]) -> dict:
+def derive_output(item: dict, inp: dict, row: dict, aliases: dict[str, str], type_fixes: dict[str, str] | None = None) -> dict:
     """Validated output for one item from its cache row (no API calls)."""
     out = {
         "item_id": item["item_id"],
@@ -407,7 +427,7 @@ def derive_output(item: dict, inp: dict, row: dict, aliases: dict[str, str]) -> 
         if entities is None:
             out["errors"].append({"attempt": n, "errors": errors})
             continue
-        kept, dropped = ground_and_normalize(entities, inp["title"], inp["text"], aliases)
+        kept, dropped = ground_and_normalize(entities, inp["title"], inp["text"], aliases, type_fixes)
         out.update(status="ok", entities=kept, dropped=dropped, attempt_used=n)
         break
     return out
@@ -419,7 +439,8 @@ def derive_output(item: dict, inp: dict, row: dict, aliases: dict[str, str]) -> 
 def run(args) -> int:
     cfg = load_config(args.config)
     system, user_tpl = load_prompt(Path(cfg["prompt_file"]))
-    aliases = load_aliases(args.aliases)
+    aliases = load_aliases(args.aliases, args.fixes)
+    type_fixes = load_type_fixes(args.fixes)
     feeds = {f["id"]: f for f in load_feeds(args.feeds)}
     if args.source:
         unknown = sorted(set(args.source) - feeds.keys())
@@ -477,11 +498,11 @@ def run(args) -> int:
             }
             append_jsonl(args.cache, row)
             cache[h] = row
-            out = derive_output(item, inp, row, aliases)
+            out = derive_output(item, inp, row, aliases, type_fixes)
             print(f"[{n}/{len(todo)}] {out['status']:8} {len(out['entities']):>3} entities"
                   f" ({len(out['dropped'])} dropped)  {item['source_id']:18} {item['title'][:60]}")
 
-    outputs = [derive_output(item, inp, cache[h], aliases) for item, inp, _, h in jobs if h in cache]
+    outputs = [derive_output(item, inp, cache[h], aliases, type_fixes) for item, inp, _, h in jobs if h in cache]
     write_jsonl(args.out, outputs)
     print_summary(outputs, len(jobs), api_errors, args.out)
     return 0
@@ -505,6 +526,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--env-file", type=Path, default=Path(".env"), help="file with OPENROUTER_API_KEY")
     ap.add_argument("--feeds", type=Path, default=Path("config/feeds.yml"))
     ap.add_argument("--aliases", type=Path, default=Path("config/entity_aliases.yml"))
+    ap.add_argument("--fixes", type=Path, default=Path("config/entity_fixes.yml"),
+                    help="merges and type fixes from the entity review (pnews.audit apply)")
     ap.add_argument("--items", type=Path, default=Path("data/items.jsonl"))
     ap.add_argument("--content", type=Path, default=Path("data/content.jsonl"))
     ap.add_argument("--cache", type=Path, default=Path("data/enrichment/cache.jsonl"))
