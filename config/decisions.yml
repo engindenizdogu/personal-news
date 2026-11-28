@@ -21,4 +21,12 @@ topics:
   threshold: 0.5
   max_topics: 3
 
-# Persona labels (later): perplexity/pplx-decider-v1.2, one choice question per item.
+# Persona labels (pnews.label): one choice question per item, the reader's persona in its
+# instructions. Training/validation labels only; the reader's own ratings are the test set.
+# Same article input as topics and enrichment (full text up to max_input_words).
+labels:
+  model: perplexity/pplx-decider-v1.2   # $0.02 per million input tokens, no output cost (Nov 27)
+  persona_file: prompts/persona_v2.md
+  persona_version: persona_v2      # v1: Nov 27 first pass, replaced (see the v2 header)
+  prompt_file: prompts/label_question_v1.md
+  prompt_version: label_question_v1

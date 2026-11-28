@@ -12,6 +12,7 @@ Runtime prompts used by the pipeline (e.g. `enrich_v1.md`) are separate files in
 | Fetcher (collect) | `src/pnews/collect.py`, `tests/test_collect.py`, pytest config in `pyproject.toml` | LLM-generated | Bug fix for feedparser date fallback after the author's test run |
 | Content extractor | `src/pnews/content.py`, `tests/test_content.py` | LLM-generated | trafilatura on each item's link; not yet run by the author |
 | Entity extraction (enrich) | `src/pnews/enrich.py`, `tests/test_enrich.py`, `config/enrich.yml`, `config/entity_aliases.yml` | LLM-generated | Runtime prompt `prompts/entities_v1.md` also LLM-drafted; entity types chosen by the author. A v2 with topics (`prompts/enrich_v2.md`) was drafted on Nov 27 and withdrawn unused when topics moved to a decision model |
+| Persona labels (label) | `src/pnews/label.py`, `tests/test_label.py`, `config/decisions.yml` (`labels`), shared selection in `src/pnews/decisions.py` | LLM-generated | Persona `prompts/persona_v1.md` written by the author (structure suggested by the LLM); question `prompts/label_question_v1.md` LLM-drafted; model chosen by the author |
 | Entity validation (audit) | `src/pnews/audit.py`, `tests/test_audit.py`, `config/audit.yml`; type fixes in `src/pnews/enrich.py` | LLM-generated | Three steps chosen with the author from the lecture notes (Week 5–6); verdict categories and sample sizes proposed by the LLM |
 | Topic assignment (topics) | `src/pnews/topics.py`, `src/pnews/decisions.py`, `tests/test_topics.py`, `config/decisions.yml` | LLM-generated | Decision model `typesafe/jev-1.14`, chosen by the author; runtime prompt `prompts/topic_question_v1.md` LLM-drafted; threshold rule (0.5, max 3, min 1) chosen by the author |
 | Topic list | `config/topics.yml` | LLM-generated | 29 topics drafted by the LLM, reviewed and accepted by the author; count (25–30) and finer tech split discussed with the author |
@@ -267,3 +268,35 @@ Origin is one of: LLM-generated, handwritten, mixed.
   > fix 1-4 and commit
 - **Choices made by the model (not specified in the prompts):** kept the audit code (its tables go into the report and the final script must regenerate them; the hand step is still open); which findings to fix now (1–4) and which to defer to the hand review (5–7); retry policy for the decisions API matching `enrich.py`; wait-then-retry for launchd instead of a fixed delay
 - **Files changed:** `src/pnews/decisions.py`, `src/pnews/topics.py`, `src/pnews/schedule.py`, `tests/test_topics.py`, `tests/test_schedule.py`, `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file
+
+### 2026-11-27 · Persona and persona labelling
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) via Claude Code
+- **Prompts (verbatim):**
+  > Persona:
+  > - This user likes to be the first to know about new technologies, products, apps, frameworks, AI/ML models.
+  > - He does not like to see blog posts or articles where only products are ranked such as 'Top 10 X tools'.
+  > - He does not care too much about celebrity or magazine news.
+  > - He likes to read about opinionated articles to learn about different perspectives in different fields such as biology, philosophy.
+  > - He does not want to see speculative news articles or pieces that realy on fearmongering unless they are really important.
+
+  > We can work on it a little more and edit the writing. Comments?
+
+  > - politics no but you can add history
+  > - [? straight news reports]: neutral
+  > - [? customer stories / case studies]: case studies are 'more like this' if they are detailed pieces and not written for a company or product's promotion
+  > - [? tutorials and how-to guides]: show less
+  > - [? research papers and results]: neutral
+
+  > ok to both. for labelling, do you mean this for manual labelling (streamlit app)?
+
+  > why are we only giving a snippet and not the full text?
+
+  > 200 words seem low, we can use another embedding model, I'll look at openrouter
+
+  > ok you can use nomic-embed-text-v1.5. My aim is to be able use ass much information as possible (considering local compute limits), read time is not very critical, I can always skim.
+  >
+  > Note: I also realized you try to preserve the current architecture (phrases like 'It also keeps the stack in CLAUDE.md as it is'). That is not the case. It's okay to update the project as we go along. This also affected the embedding model choice.
+
+  > By the way, why do we care too much about the embedding model at the labelling stage?
+- **Choices made by the model (not specified in the prompts):** persona restructured by label (More like this / Show less / Neutral) with "anything not covered" as neutral; persona in the choice question's instructions; label keys and descriptions; same article input as topics/enrichment; item selection moved into `decisions.select_items` (shared with topics; cache keys unchanged); refused answers not cached; removing the draft line "Rate each item for this reader." from the persona
+- **Files produced/changed:** `prompts/persona_v1.md` (new), `prompts/label_question_v1.md` (new), `src/pnews/label.py` (new), `tests/test_label.py` (new), `src/pnews/decisions.py`, `src/pnews/topics.py`, `config/decisions.yml`, `PROJECT_PLAN.md`, `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file

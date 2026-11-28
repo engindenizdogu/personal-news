@@ -40,9 +40,7 @@ from pathlib import Path
 
 import yaml
 
-from pnews.collect import load_feeds
-from pnews.content import load_content, load_items
-from pnews.decisions import call_decisions, noul_probability
+from pnews.decisions import build_state, call_decisions, noul_probability, select_items
 from pnews.enrich import ApiError, RateLimiter, append_jsonl, build_input, get_api_key, load_cache, write_jsonl
 
 # ---------------------------------------------------------------- config / prompt
@@ -87,11 +85,6 @@ def load_question(path: Path) -> str:
 
 def build_questions(template: str, topics: list[dict]) -> dict:
     return {t["id"]: {"type": "noul", "instructions": template.replace("{desc}", t["desc"].strip())} for t in topics}
-
-
-def build_state(source_name: str, inp: dict) -> str:
-    # The article is untrusted data; a decision model only returns probabilities for our questions.
-    return f"Source: {source_name}\nTitle: {inp['title']}\n\n{inp['text']}".strip()
 
 
 def input_hash(model: str, prompt_version: str, state: str, questions: dict) -> str:
@@ -160,25 +153,7 @@ def run(args) -> int:
     if topics["status"] != "frozen":
         print(f"note: topic list {topics['version']} is '{topics['status']}', not frozen (fine for a pilot)")
 
-    feeds = {f["id"]: f for f in load_feeds(args.feeds)}
-    if args.source:
-        unknown = sorted(set(args.source) - feeds.keys())
-        if unknown:
-            raise SystemExit(f"--source not in {args.feeds}: {', '.join(unknown)}")
-    sources = set(args.source) if args.source else set(feeds)
-
-    content = load_content(args.content)
-    items = [i for i in load_items(args.items)
-             if i["source_id"] in sources and (args.all_items or i["item_id"] in content)]
-    if args.per_source is not None:
-        # First N selected items of each source, in items.jsonl order (deterministic pilot sample).
-        taken: Counter = Counter()
-        sample = []
-        for i in items:
-            if taken[i["source_id"]] < args.per_source:
-                taken[i["source_id"]] += 1
-                sample.append(i)
-        items = sample
+    feeds, items, content = select_items(args)
 
     jobs = []
     for item in items:

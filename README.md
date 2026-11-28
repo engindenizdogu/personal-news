@@ -15,6 +15,20 @@ uv run pytest                        # run tests
 ## Running the pipeline
 Run from the repo root. Stages are listed in pipeline order; more are added as they're built (`run_all.py` at the end).
 
+### 0. Daily update (run by hand, once a day, until the collection freeze date)
+```sh
+uv run python -m pnews.collect --since 2026   # new items from all feeds
+uv run python -m pnews.content                # article text for items without a record
+uv run python -m pnews.enrich                 # entities (LLM)
+uv run python -m pnews.topics                 # topics (decision model)
+uv run python -m pnews.label                  # persona labels (decision model)
+```
+- Every step is incremental: only new items are fetched or sent; everything else comes from the caches. A day's run is a few cents
+- If `content` reports `http_error` 429 for a site (rate limit, as with Hugging Face on Nov 27), retry later with `uv run python -m pnews.content --retry-failed --source <id>`; the next `enrich`/`topics`/`label` run re-sends only the items whose text changed
+- Some feeds roll over within a day or two (Al Jazeera: 25 items, all from one day; BBC World: ~2 days), so a once-a-day run misses some of their items. That only means fewer items from them, not biased data
+- After the collection freeze date, stop running `collect`; the split uses items up to that date
+- Don't run two of these at the same time: the steps append to shared files without a lock. The launchd agent below is uninstalled while collection is manual
+
 ### 1. Collect
 ```sh
 uv run python -m pnews.collect             # fetch every feed in config/feeds.yml
@@ -29,7 +43,7 @@ uv run python -m pnews.collect --since 2026  # keep only items published on/afte
 - Each row starts with `item_id`, a 16-character hash of the normalized URL. It is the key that every later stage (content, enrichment, ratings, graph) uses to refer to an item
 
 #### Scheduled fetch (macOS)
-Several feeds keep only a few days of items, so collection runs on a schedule while the project is active.
+Optional; not in use since Nov 27 (collection is run by hand, see 0). Several feeds keep only a few days of items; this runs `collect` on a schedule instead.
 ```sh
 uv run python -m pnews.schedule install     # launchd agent: collect --since 2026 at 00, 06, 12, 18 h; runs once right away
 uv run python -m pnews.schedule status      # loaded or not, last exit code, end of the log
@@ -69,7 +83,7 @@ uv run python -m pnews.enrich               # every selected item not yet cached
 - Input: `data/items.jsonl` + `data/content.jsonl`. Items with a content record are used (article text; the feed summary when there is none). `--all-items` adds items without a content record. Only sources in `config/feeds.yml`
 - Model and settings: `config/enrich.yml` (`z-ai/glm-5.3-flash` on OpenRouter, about $0.0004 per item; temperature 0, fixed seed, JSON mode, low reasoning effort, `max_tokens` 8000; only providers that honor all these parameters). Prompt: `prompts/entities_v1.md`. Article text is cut to 2,500 words. Each attempt stores the provider and `finish_reason`; an answer cut off at `max_tokens` counts as invalid
 - Entity types: organization, person, product (any field, not only tech), location. Each entity has `entity_id` (`<type>:<normalized name>`), `name`, `type`, and `mention` (as written in the text)
-- Checks in code: JSON and schema (one retry with the error, then no entities: `status: fallback`); each `mention` must appear in the input as a whole word, otherwise the entity is dropped and listed in `dropped`; names normalized (case, company suffixes, aliases in `config/entity_aliases.yml`, then merges and type fixes approved in the entity review, `config/entity_fixes.yml`, see 3c) and duplicates merged
+- Checks in code: JSON and schema (one retry with the error, then no entities: `status: fallback`); each `mention` must appear in the input as a whole word, otherwise the entity is dropped and listed in `dropped`; names normalized (case, company suffixes, aliases in `config/entity_aliases.yml`, then merges and type fixes approved in the entity review, `config/entity_fixes.yml`, see 3d) and duplicates merged
 - Outputs (both committed): `data/enrichment/cache.jsonl`, the raw model answers keyed by input hash (model, prompt version, settings and messages); and `data/enrichment/entities.jsonl`, one validated row per item, rebuilt from the cache on every run
 - Safe to re-run: a cached input is never sent again. Editing the checks or the alias table needs no new API calls. Changing the model or the prompt version creates new cache entries
 - Requests are spaced 4 s apart (free models allow about 20 a minute) and rate-limit errors are retried with backoff
@@ -88,7 +102,21 @@ uv run python -m pnews.topics                    # every selected item not yet c
 - Outputs: `data/topics/cache.jsonl`, the raw responses keyed by input hash (model, question version, article, questions; editing the topic list changes the key); `data/topics/topics.jsonl`, one row per item with `topics` and `probs` (P(yes) for every topic), rebuilt from the cache on every run. Changing the threshold or `max_topics` needs no API calls
 - Prints each topic's item count, share and how often it is the main topic, the topics no item got, and the cost of the run
 
-### 3c. Entity validation (after the full entity run)
+### 3c. Persona labels (decision model)
+```sh
+uv run python -m pnews.label --dry-run          # show the first request; no API calls, no files written
+uv run python -m pnews.label --limit 1          # one request, to check it works and what it costs
+uv run python -m pnews.label --per-source 3     # pilot: first 3 selected items of each source
+uv run python -m pnews.label                    # every selected item not yet cached
+```
+- Model: `perplexity/pplx-decider-v1.2` on OpenRouter's decisions API, settings in `config/decisions.yml` (`labels`). One `choice` question per item: more_like_this / neutral / show_less, with a probability for each. About $0.00003 per item
+- Question: `prompts/label_question_v1.md`; the reader's persona (`prompts/persona_v2.md`; v1 was written before any labels, v2 revised it after a first pass) is filled into the question's instructions
+- Input: the same as topics and enrichment (source, title and article text up to 2,500 words; the feed summary where there is no article text). The reader's rating form shows the same text. All items are labelled; the per-source cap of 150 is applied when the split is built
+- Use: training and validation labels only. Never item features; the test set is scored on the reader's own ratings
+- Outputs: `data/labels/cache.jsonl` (raw responses keyed by model, question and persona version, article and question; refused answers are not cached) and `data/labels/persona_labels.jsonl` (`label`, `probs`, `confidence`), rebuilt on every run. Options as for topics: `--source`, `--all-items`, `--env-file`, paths
+- Prints the label distribution, the mean probability of the chosen label, per-source counts and the cost
+
+### 3d. Entity validation (after the full entity run)
 Answers the midterm feedback "limited validation of entity extraction". The pipeline's own checks (schema, mention in text, aliases) are *verification*; these three steps *validate* the entities.
 ```sh
 uv run python -m pnews.audit sample   # 1. draw the expert-check sample; fill in the worksheet by hand

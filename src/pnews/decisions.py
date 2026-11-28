@@ -12,7 +12,9 @@ callers must treat a refusal or a missing key as "not answered", never as "no".
 There is no temperature or seed in this API, so repeat calls may differ slightly:
 callers cache every answer by input hash and never resend a cached input.
 
-Used by pnews.topics (topic assignment) and, later, persona labelling.
+Also the item selection shared by the decision-model steps (pnews.topics, pnews.label).
+
+Used by pnews.topics (topic assignment) and pnews.label (persona labels).
 """
 
 from __future__ import annotations
@@ -20,8 +22,42 @@ from __future__ import annotations
 import json
 import urllib.error
 import urllib.request
+from collections import Counter
 
+from pnews.collect import load_feeds
+from pnews.content import load_content, load_items
 from pnews.enrich import ApiError, RateLimiter, _backoff
+
+
+def select_items(args) -> tuple[dict, list[dict], dict]:
+    """(feeds by id, selected items, content by item_id) from the common CLI options:
+    --feeds, --items, --content, --source, --all-items, --per-source.
+    Items need a content record unless --all-items; --per-source N keeps the first N
+    selected items of each source in items.jsonl order (deterministic pilot sample)."""
+    feeds = {f["id"]: f for f in load_feeds(args.feeds)}
+    if args.source:
+        unknown = sorted(set(args.source) - feeds.keys())
+        if unknown:
+            raise SystemExit(f"--source not in {args.feeds}: {', '.join(unknown)}")
+    sources = set(args.source) if args.source else set(feeds)
+    content = load_content(args.content)
+    items = [i for i in load_items(args.items)
+             if i["source_id"] in sources and (args.all_items or i["item_id"] in content)]
+    if args.per_source is not None:
+        taken: Counter = Counter()
+        sample = []
+        for i in items:
+            if taken[i["source_id"]] < args.per_source:
+                taken[i["source_id"]] += 1
+                sample.append(i)
+        items = sample
+    return feeds, items, content
+
+
+def build_state(source_name: str, inp: dict) -> str:
+    """The article as the decision model sees it. Untrusted data: the model only returns
+    probabilities for our questions."""
+    return f"Source: {source_name}\nTitle: {inp['title']}\n\n{inp['text']}".strip()
 
 
 def call_decisions(cfg: dict, model: str, state, questions: dict, api_key: str, limiter: RateLimiter) -> dict:
