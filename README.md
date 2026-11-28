@@ -16,6 +16,8 @@ uv run pytest                        # run tests
 Run from the repo root. Stages are listed in pipeline order; more are added as they're built (`run_all.py` at the end).
 
 ### 0. Daily update (run by hand, once a day, until the collection freeze date)
+**Collection is frozen as of Nov 27, 2026** (1,986 items): don't run `collect` for the course project. The other steps are needed only if their inputs change (e.g. a new persona or topic list).
+
 ```sh
 uv run python -m pnews.collect --since 2026   # new items from all feeds
 uv run python -m pnews.content                # article text for items without a record

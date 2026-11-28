@@ -11,7 +11,7 @@ exist; copy to persona_v3.md.
 More like this
 - First news of new technology: launches and releases of products, apps, frameworks and AI/ML models.
 - Psychology and neuroscience pieces of any kind, including research results.
-- American history pieces.
+- Pieces on American history.
 - Detailed case studies of how something was built or used, when they are not written to promote a company or product.
 
 Show less
