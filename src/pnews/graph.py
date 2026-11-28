@@ -416,6 +416,35 @@ def _v1_markdown(stats: dict) -> list[str]:
 COLORS = {"item": "#2a78d6", "source": "#eb6834", "entity": "#1baf7a", "topic": "#8a5cd1"}
 SHAPES = {"item": "o", "source": "s", "entity": "^", "topic": "D"}
 INK, INK_MUTED, GRID = "#1f1f1e", "#6b6a64", "#e4e3df"
+TOPIC_INK = "#5b3a99"  # darker shade of the topic color, for labels (contrast on white)
+
+
+def _spread_labels(fig, ax, texts: list, pad: float = 2.0, rounds: int = 200) -> None:
+    """Push overlapping labels apart vertically (deterministic; no extra dependency)."""
+    if len(texts) < 2:
+        return
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    to_data = ax.transData.inverted()
+    for _ in range(rounds):
+        boxes = [t.get_window_extent(renderer).expanded(1.0, 1.0) for t in texts]
+        moved = False
+        for i in range(len(texts)):
+            for j in range(i + 1, len(texts)):
+                a, b = boxes[i], boxes[j]
+                if a.x1 < b.x0 or b.x1 < a.x0 or a.y1 < b.y0 or b.y1 < a.y0:
+                    continue
+                overlap = min(a.y1, b.y1) - max(a.y0, b.y0) + pad
+                lower, upper = (i, j) if (a.y0 + a.y1) <= (b.y0 + b.y1) else (j, i)
+                for k, sign in ((lower, -1), (upper, 1)):
+                    x, y = texts[k].get_position()
+                    px, py = ax.transData.transform((x, y))
+                    texts[k].set_position(to_data.transform((px, py + sign * overlap / 2)))
+                boxes[i] = texts[i].get_window_extent(renderer)
+                boxes[j] = texts[j].get_window_extent(renderer)
+                moved = True
+        if not moved:
+            break
 
 
 def _style(ax) -> None:
@@ -483,7 +512,7 @@ def plot_network(data: HeteroData, nodes: dict, path: Path, seed: int, version: 
     g.add_edges_from((("item", a), (third, b)) for a, b in zip(src, dst) if b in shown)
     pos = nx.spring_layout(g, seed=seed, k=0.6 if not use_topics else 1.5 / max(len(g), 1) ** 0.5, iterations=300)
 
-    fig, ax = plt.subplots(figsize=(11, 8.5), facecolor="white")
+    fig, ax = plt.subplots(figsize=(11, 8.5) if not use_topics else (13, 10), facecolor="white")
     nx.draw_networkx_edges(g, pos, ax=ax, edge_color=GRID, width=0.8 if not use_topics else 0.3)
     n_items = data["item"].num_nodes
     for kind in (third, "item", "source"):
@@ -494,19 +523,25 @@ def plot_network(data: HeteroData, nodes: dict, path: Path, seed: int, version: 
             size = {"item": 40 if not use_topics else 8, "source": 220}[kind]
         nx.draw_networkx_nodes(g, pos, nodelist=nl, ax=ax, node_color=COLORS[kind], node_shape=SHAPES[kind],
                                node_size=size, edgecolors="white", linewidths=1.0 if not use_topics else 0.4)
-    # Source labels below their node (bold), entity/topic labels above, so the two don't collide.
+    # Source labels below their node (bold), entity/topic labels above, so the two don't collide;
+    # a white halo keeps them readable over edges, and overlapping labels are pushed apart.
+    import matplotlib.patheffects as pe
+    halo = [pe.withStroke(linewidth=2.5, foreground="white")]
     ys = [p[1] for p in pos.values()]
     dy = 0.025 * (max(ys) - min(ys) or 1)
+    texts = []
     for n, s in enumerate(nodes["source"]):
         if ("source", n) in g:
             x, y = pos[("source", n)]
-            ax.text(x, y - 1.6 * dy, s["id"], ha="center", va="top", fontsize=8 if not use_topics else 6.5,
-                    fontweight="bold", color=INK)
+            texts.append(ax.text(x, y - 1.6 * dy, s["id"], ha="center", va="top", fontsize=8 if not use_topics else 7,
+                                 fontweight="bold", color=INK, path_effects=halo, zorder=5))
     for e, d in deg.items():
         if use_topics or d >= 4:
             x, y = pos[(third, e)]
-            ax.text(x, y + dy, nodes[third][e].get("name", nodes[third][e]["id"]), ha="center", va="bottom",
-                    fontsize=7.5 if not use_topics else 6.5, color=INK_MUTED)
+            texts.append(ax.text(x, y + dy, nodes[third][e].get("name", nodes[third][e]["id"]), ha="center", va="bottom",
+                                 fontsize=7.5 if not use_topics else 7, color=TOPIC_INK if use_topics else INK_MUTED,
+                                 fontstyle="italic" if use_topics else "normal", path_effects=halo, zorder=5))
+    _spread_labels(fig, ax, texts)
 
     third_label = "topic (size = items)" if use_topics else "entity shared by 2+ items"
     legend = [Line2D([0], [0], marker=SHAPES[k], color="white", markerfacecolor=COLORS[k], markersize=9, label=lbl)
