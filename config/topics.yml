@@ -3,10 +3,10 @@
 # Tech/AI is split finer because ~58% of items come from tech sources (Nov 27);
 # a single "technology" topic would link most of the graph to one node.
 #
-# status: draft until reviewed. Once frozen, never rename or remove an id
+# status: frozen on Nov 27 after the full run. Now, never rename or remove an id
 # (ids are graph node keys and part of the enrichment cache key); add a new
 # version of the list instead.
-status: draft
+status: frozen
 version: topics_v1
 
 topics:
