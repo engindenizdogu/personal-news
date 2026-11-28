@@ -1,0 +1,17 @@
+# Text embeddings (pnews.embed): item features for the baselines and graph models, and the
+# basis of the `similar` edges. Derived files go to data/embeddings/ (git-ignored, rebuildable).
+version: emb_v1
+# nomic-embed-text-v1.5 was the first choice; its custom model code does not run on
+# transformers 5. modernbert-embed-base (Nomic, Apache-2.0) is its successor: same training
+# recipe and task prefixes, 768 dimensions, 8,192-token context, native in transformers.
+model: nomic-ai/modernbert-embed-base
+revision: d556a88e332558790b210f7bdbe87da2fa94a8d8   # pinned Hugging Face commit
+# Task prefix the model was trained with; "classification: " fits item features.
+prefix: "classification: "
+# Text embedded: title, a blank line, then the article text (feed summary where there is
+# none) cut at this many words, the same cut as the persona labeller's input. The source name
+# is left out: the source reaches the models through its own feature and graph edge.
+max_input_words: 2500
+batch_size: 8
+device: auto            # auto = Apple GPU (mps) if available, else cpu
+normalize: true         # unit length, so a dot product is the cosine similarity
