@@ -37,7 +37,7 @@ uv run python -m pnews.schedule uninstall   # unload and delete the agent
 ```
 - Writes `~/Library/LaunchAgents/com.pnews.collect.plist`; output, with a timestamp per run, appended to `logs/collect.log` (git-ignored)
 - launchd, not cron: a run missed while the laptop sleeps starts when it wakes
-- Options for `install`: `--hours 0,6,12,18`, `--since 2026` (passed to `pnews.collect`), `--no-run-now`
+- Options for `install`: `--hours 0,6,12,18`, `--since 2026` (passed to `pnews.collect`), `--no-run-now`; for `status`: `--lines N` (log lines shown, default 20)
 - If the repo is under `~/Desktop` or `~/Documents`, macOS blocks background jobs from reading it ("Operation not permitted" in the log) until `uv` is allowed in System Settings → Privacy & Security, or the repo is moved elsewhere
 - The agent stores absolute paths: after moving the repo, run `install` again from the new location
 
@@ -64,6 +64,7 @@ uv run python -m pnews.enrich --dry-run     # show the first inputs; no API call
 uv run python -m pnews.enrich --limit 5     # at most 5 API calls, to try it out
 uv run python -m pnews.enrich               # every selected item not yet cached
 ```
+- Options: `--source ID` (repeatable), `--all-items`, `--fixes` (review fixes file, default `config/entity_fixes.yml`), and the input/output paths
 - API key: `OPENROUTER_API_KEY` from `.env` in the repo root (git-ignored; template in `.env.example`). A variable already set in the shell takes precedence. `--env-file` points elsewhere
 - Input: `data/items.jsonl` + `data/content.jsonl`. Items with a content record are used (article text; the feed summary when there is none). `--all-items` adds items without a content record. Only sources in `config/feeds.yml`
 - Model and settings: `config/enrich.yml` (`z-ai/glm-5.3-flash` on OpenRouter, about $0.0004 per item; temperature 0, fixed seed, JSON mode, low reasoning effort, `max_tokens` 8000; only providers that honor all these parameters). Prompt: `prompts/entities_v1.md`. Article text is cut to 2,500 words. Each attempt stores the provider and `finish_reason`; an answer cut off at `max_tokens` counts as invalid

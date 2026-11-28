@@ -258,3 +258,12 @@ Origin is one of: LLM-generated, handwritten, mixed.
   > do 1-3, update the plan. I'll then start topic and entity assignment parts.
 - **Choices made by the model (not specified in the prompts):** framing from the lectures (verification vs. validation; expert validation of a raw graph into a vetted one; rules that accept or reject LLM output; degree as a sign of ambiguous concepts); four verdicts and their precedence; 50 items round-robin over sources, 20 recall items of at most 700 words; spaCy `en_core_web_sm` and the label mapping; matching by normalized text; near-duplicate rules (compact form, difflib ≥ 0.92, never across different numbers, surname → full name for people); hand-approved fixes in a generated `config/entity_fixes.yml` instead of editing the hand-written alias file
 - **Files produced/changed:** `src/pnews/audit.py` (new), `tests/test_audit.py` (new), `config/audit.yml` (new), `src/pnews/enrich.py` and `tests/test_enrich.py` (type fixes, second alias file), `pyproject.toml`/`uv.lock` (`spacy`, `en_core_web_sm`), `.gitignore`, `PROJECT_PLAN.md`, `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file
+
+### 2026-11-27 · Code review fixes
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) via Claude Code (review run with the `code-review` skill)
+- **Prompts (verbatim):**
+  > you can remove audit files for now, we'll create them later if needed. also remove the code too if it's not needed now. do a code review.
+
+  > fix 1-4 and commit
+- **Choices made by the model (not specified in the prompts):** kept the audit code (its tables go into the report and the final script must regenerate them; the hand step is still open); which findings to fix now (1–4) and which to defer to the hand review (5–7); retry policy for the decisions API matching `enrich.py`; wait-then-retry for launchd instead of a fixed delay
+- **Files changed:** `src/pnews/decisions.py`, `src/pnews/topics.py`, `src/pnews/schedule.py`, `tests/test_topics.py`, `tests/test_schedule.py`, `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file

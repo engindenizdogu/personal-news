@@ -33,3 +33,31 @@ def test_hours_parsing():
     assert _hours("18,0,6,6") == (0, 6, 18)
     with pytest.raises(Exception):
         _hours("24")
+
+
+def test_install_waits_for_bootout_and_reports_load_failure(tmp_path, monkeypatch, capsys):
+    import subprocess
+
+    from pnews import schedule
+
+    calls = []
+    state = {"loaded_checks": 2}  # launchd still lists the old agent for two checks after bootout
+
+    def fake_launchctl(*args, check=True):
+        calls.append(args[0])
+        if args[0] == "print":
+            state["loaded_checks"] -= 1
+            return subprocess.CompletedProcess(args, 0 if state["loaded_checks"] >= 0 else 113, "", "")
+        if args[0] == "bootstrap":
+            return subprocess.CompletedProcess(args, 5, "", "Bootstrap failed: 5: Input/output error")
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    monkeypatch.setattr(schedule, "_launchctl", fake_launchctl)
+    monkeypatch.setattr(schedule, "AGENT_PATH", tmp_path / "agent.plist")
+    monkeypatch.setattr(schedule, "LOG_PATH", tmp_path / "logs" / "collect.log")
+    monkeypatch.setattr(schedule.time, "sleep", lambda s: None)
+    monkeypatch.setattr(schedule.shutil, "which", lambda name: "/opt/uv/bin/uv")
+    assert schedule.install((0,), "2026", run_now=True) == 1  # clear failure, no traceback
+    assert calls.index("bootout") < calls.index("bootstrap")
+    assert calls.count("print") == 3 and calls.count("bootstrap") == 3  # waited, then retried loading
+    assert "kickstart" not in calls and "could not load" in capsys.readouterr().err

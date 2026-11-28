@@ -8,10 +8,11 @@ Selection rule (code, on cached probabilities): topics with P(yes) >= threshold,
 first, at most max_topics; if none reaches the threshold, the single most likely topic
 (`below_threshold: true`). Refused or missing answers count as "not answered", not "no".
 
-Caching: every response is stored raw in data/topics/cache.jsonl, keyed by a hash of
+Caching: every response with at least one usable answer is stored raw in data/topics/cache.jsonl, keyed by a hash of
 (model, prompt version, state, questions). The topic list and its descriptions are part of
 the questions, so editing the list changes the key. A cached input is never sent again;
-changing the threshold or max_topics re-selects from the cache without API calls.
+changing the threshold or max_topics re-selects from the cache without API calls. A response
+where every question was refused or malformed is not cached, so the next run asks again.
 
 Output: data/topics/topics.jsonl, rebuilt on every run, one row per item with a cached
 answer: `topics` (selected ids, most likely first) and `probs` (P(yes) for every topic).
@@ -214,6 +215,10 @@ def run(args) -> int:
                 api_errors += 1
                 print(f"[{n}/{len(todo)}] API error {item['item_id']}: {exc}")
                 continue  # not cached; the next run tries again
+            if not any(noul_probability(response["answers"].get(q)) is not None for q in questions):
+                api_errors += 1
+                print(f"[{n}/{len(todo)}] no usable answer (all refused or malformed) {item['item_id']}; not cached")
+                continue
             row = {
                 "input_hash": h,
                 "item_id": item["item_id"],

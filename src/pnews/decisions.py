@@ -39,10 +39,13 @@ def call_decisions(cfg: dict, model: str, state, questions: dict, api_key: str, 
         req = urllib.request.Request(cfg["api_url"], data=body, headers=headers, method="POST")
         try:
             with urllib.request.urlopen(req, timeout=cfg.get("request_timeout_s", 120)) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
+                raw = resp.read()
+            data = json.loads(raw.decode("utf-8"))
+            if not isinstance(data, dict):
+                raise ValueError("top level is not a JSON object")
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="replace")[:300]
-            if exc.code in (429, 500, 502, 503, 524, 529) and attempt < retries:
+            if (exc.code in (408, 429) or exc.code >= 500) and attempt < retries:
                 _backoff(limiter, attempt, exc.headers.get("Retry-After"))
                 continue
             raise ApiError(f"HTTP {exc.code}: {detail}") from exc
@@ -51,6 +54,11 @@ def call_decisions(cfg: dict, model: str, state, questions: dict, api_key: str, 
                 _backoff(limiter, attempt, None)
                 continue
             raise ApiError(f"network error: {exc}") from exc
+        except (ValueError, UnicodeDecodeError) as exc:  # 200 with a garbled body (e.g. a gateway's HTML page)
+            if attempt < retries:
+                _backoff(limiter, attempt, None)
+                continue
+            raise ApiError(f"unreadable response: {exc}") from exc
 
         if "error" in data:
             code = (data["error"] or {}).get("code")

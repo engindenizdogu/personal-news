@@ -166,3 +166,70 @@ def test_per_source_dry_run(tmp_path, capsys):
     argv = _files(tmp_path, n_per_source=3, sources=("a", "b"))
     topics.main(argv + ["--per-source", "2", "--dry-run"])
     assert "4 items selected" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- review fixes (Nov 27)
+
+
+class _Resp:
+    def __init__(self, body: bytes):
+        self.body = body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def read(self):
+        return self.body
+
+
+def _no_sleep_limiter():
+    return decisions.RateLimiter(0, sleep=lambda s: None)
+
+
+def test_call_decisions_retries_garbled_body_then_succeeds(monkeypatch):
+    bodies = iter([b"<html>Bad gateway</html>", json.dumps({"answers": {"a": noul(0.4)}}).encode()])
+    monkeypatch.setattr(decisions.urllib.request, "urlopen", lambda req, timeout=None: _Resp(next(bodies)))
+    out = decisions.call_decisions({"api_url": "https://x"}, "m", "s", {}, "k", _no_sleep_limiter())
+    assert out["answers"]["a"]["noul"] == 0.4
+
+
+def test_call_decisions_garbled_body_gives_api_error_not_crash(monkeypatch):
+    monkeypatch.setattr(decisions.urllib.request, "urlopen", lambda req, timeout=None: _Resp(b"<html>"))
+    with pytest.raises(decisions.ApiError, match="unreadable response"):
+        decisions.call_decisions({"api_url": "https://x", "max_rate_limit_retries": 1}, "m", "s", {}, "k",
+                                 _no_sleep_limiter())
+
+
+def test_call_decisions_retries_504(monkeypatch):
+    import io
+    import urllib.error
+
+    calls = []
+
+    def fake(req, timeout=None):
+        calls.append(1)
+        if len(calls) == 1:
+            raise urllib.error.HTTPError("https://x", 504, "Gateway Timeout", {}, io.BytesIO(b""))
+        return _Resp(json.dumps({"answers": {}}).encode())
+
+    monkeypatch.setattr(decisions.urllib.request, "urlopen", fake)
+    decisions.call_decisions({"api_url": "https://x"}, "m", "s", {}, "k", _no_sleep_limiter())
+    assert len(calls) == 2
+
+
+def test_all_refused_response_is_not_cached(tmp_path, monkeypatch):
+    argv = _files(tmp_path)
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    calls = []
+
+    def refuse_all(cfg, model, state, questions, api_key, limiter):
+        calls.append(1)
+        return {"answers": {k: {"type": "refusal"} for k in questions}, "model": model, "provider": "fake", "usage": None}
+
+    monkeypatch.setattr(topics, "call_decisions", refuse_all)
+    topics.main(argv)
+    topics.main(argv)  # asked again: nothing was cached
+    assert len(calls) == 2 and not (tmp_path / "cache.jsonl").exists()

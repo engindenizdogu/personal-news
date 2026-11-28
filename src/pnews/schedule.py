@@ -21,6 +21,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 LABEL = "com.pnews.collect"
@@ -54,6 +55,24 @@ def _domain() -> str:
     return f"gui/{os.getuid()}"
 
 
+def _unload(timeout_s: float = 10.0) -> None:
+    """bootout the agent and wait until launchd has really removed it (bootout returns early)."""
+    _launchctl("bootout", f"{_domain()}/{LABEL}", check=False)
+    deadline = time.monotonic() + timeout_s
+    while _launchctl("print", f"{_domain()}/{LABEL}", check=False).returncode == 0 and time.monotonic() < deadline:
+        time.sleep(0.25)
+
+
+def _load(retries: int = 3) -> subprocess.CompletedProcess:
+    """bootstrap the agent; retried because launchd can still be busy with the previous bootout."""
+    for attempt in range(retries):
+        res = _launchctl("bootstrap", _domain(), str(AGENT_PATH), check=False)
+        if res.returncode == 0:
+            break
+        time.sleep(1.0 * (attempt + 1))
+    return res
+
+
 def install(hours: tuple[int, ...], since: str, run_now: bool) -> int:
     uv = shutil.which("uv")
     if not uv:
@@ -63,10 +82,15 @@ def install(hours: tuple[int, ...], since: str, run_now: bool) -> int:
     AGENT_PATH.parent.mkdir(parents=True, exist_ok=True)
     plist = build_plist(REPO, uv, hours, since, LOG_PATH)
     # Reinstall cleanly if an older version is loaded.
-    _launchctl("bootout", f"{_domain()}/{LABEL}", check=False)
+    _unload()
     with AGENT_PATH.open("wb") as f:
         plistlib.dump(plist, f)
-    _launchctl("bootstrap", _domain(), str(AGENT_PATH))
+    res = _load()
+    if res.returncode != 0:
+        print(f"wrote {AGENT_PATH} but launchctl could not load it: {res.stderr.strip() or res.returncode}",
+              file=sys.stderr)
+        print("try again: uv run python -m pnews.schedule install", file=sys.stderr)
+        return 1
     print(f"installed {AGENT_PATH}")
     print(f"runs daily at {', '.join(f'{h:02d}:00' for h in hours)} (local time); log: {LOG_PATH}")
     if run_now:
@@ -76,7 +100,7 @@ def install(hours: tuple[int, ...], since: str, run_now: bool) -> int:
 
 
 def uninstall() -> int:
-    _launchctl("bootout", f"{_domain()}/{LABEL}", check=False)
+    _unload()
     if AGENT_PATH.exists():
         AGENT_PATH.unlink()
         print(f"removed {AGENT_PATH}")
