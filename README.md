@@ -151,6 +151,14 @@ uv run streamlit run app/rate.py
 - Sidebar: progress, "go to item", "next unrated". Rate from the text shown; open the original only if the text isn't enough
 - These ratings are the main test labels: never item features, never training data
 
+### 3g. Persona–reader agreement
+```sh
+uv run python -m pnews.agreement
+```
+- Input: the split, the reader's ratings (last rating per item) and `data/labels/persona_labels.jsonl`; paths from `config/rating.yml` (`--rating-config`, `--labels`, `--out`)
+- Output: `report/tables/persona_reader_agreement.md`: coverage and time per item, 3-class confusion matrix, accuracy and Cohen's κ for 3 classes and for the binary task (more_like_this vs. rest), the persona labels' precision/recall/F1 on the reader's more_like_this (the reference line for models trained on persona labels), counts per source
+- Run after rating; it only reads labels for evaluation and writes nothing the models use
+
 ### 4. Graph
 ```sh
 uv run python -m pnews.graph

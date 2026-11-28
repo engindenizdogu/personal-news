@@ -15,6 +15,7 @@ Runtime prompts used by the pipeline (e.g. `enrich_v1.md`) are separate files in
 | Persona labels (label) | `src/pnews/label.py`, `tests/test_label.py`, `config/decisions.yml` (`labels`), shared selection in `src/pnews/decisions.py` | LLM-generated | Persona `prompts/persona_v1.md` written by the author (structure suggested by the LLM); question `prompts/label_question_v1.md` LLM-drafted; model chosen by the author |
 | Split (split) | `src/pnews/split.py`, `tests/test_split.py`, `config/split.yml` | LLM-generated | Design (cap of the most recent 150, per-source 60/15/25 time split, freeze date) decided by the author |
 | Rating form (rating) | `src/pnews/rating.py`, `app/rate.py`, `tests/test_rating.py`, `config/rating.yml` | LLM-generated | Shows the labeller's exact text; never labels or predictions |
+| Persona–reader agreement (agreement) | `src/pnews/agreement.py`, `tests/test_agreement.py` | LLM-generated | Metrics (κ for 3 classes and binary, persona precision/recall/F1, per-source counts) chosen by the LLM |
 | Entity validation (audit) | `src/pnews/audit.py`, `tests/test_audit.py`, `config/audit.yml`; type fixes in `src/pnews/enrich.py` | LLM-generated | Three steps chosen with the author from the lecture notes (Week 5–6); verdict categories and sample sizes proposed by the LLM |
 | Topic assignment (topics) | `src/pnews/topics.py`, `src/pnews/decisions.py`, `tests/test_topics.py`, `config/decisions.yml` | LLM-generated | Decision model `typesafe/jev-1.14`, chosen by the author; runtime prompt `prompts/topic_question_v1.md` LLM-drafted; threshold rule (0.5, max 3, min 1) chosen by the author |
 | Topic list | `config/topics.yml` | LLM-generated | 29 topics drafted by the LLM, reviewed and accepted by the author; count (25–30) and finer tech split discussed with the author |
@@ -321,3 +322,12 @@ Origin is one of: LLM-generated, handwritten, mixed.
   > keep v2, build pnews.split and the streamlit form
 - **Choices made by the model (not specified in the prompts):** cap applied at split time, not in collect; freeze by `first_seen_at` at 2026-11-28T05:00Z; half-up rounding and the small-source rules; ties by item_id; persona label counts in the split table (counts only); form shows the labeller's exact text with a seeded order, append-only ratings with timestamps, time on item and text hash, Markdown escaping and http(s)-only links; AppTest for the page
 - **Files produced/changed:** `prompts/persona_v2.md`, `config/decisions.yml`, `src/pnews/split.py`, `tests/test_split.py`, `config/split.yml`, `src/pnews/rating.py`, `app/rate.py`, `tests/test_rating.py`, `config/rating.yml`, `pyproject.toml`/`uv.lock` (`streamlit`), `PROJECT_PLAN.md`, `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file
+
+### 2026-11-28 · Ratings check and persona–reader agreement
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) via Claude Code
+- **Prompts (verbatim):**
+  > ok, rating is done, check the ratings
+
+  > yes, record and commit, then start embeddings
+- **Choices made by the model (not specified in the prompts):** a module instead of a one-off script so the table can be rebuilt; Cohen's κ written out (scikit-learn not yet installed); per-source table; keeping ratings made in under 3 s
+- **Files produced/changed:** `src/pnews/agreement.py` (new), `tests/test_agreement.py` (new), `report/tables/persona_reader_agreement.md`, `PROJECT_PLAN.md`, `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file
