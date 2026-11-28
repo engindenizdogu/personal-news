@@ -1,26 +1,26 @@
 # Persona–reader agreement (test items)
 
-Test items 372; rated 372; compared 372; ratings outside test 0; rating rows 393 (re-ratings: the last one counts). Time per item: median 4.6 s, 111 items under 3 s.
+Test items 364 (8 more on the exclusion list, left out); rated 364; compared 364; ratings outside test 0; rating rows 393 (re-ratings: the last one counts). Time per item: median 4.7 s, 104 items under 3 s.
 
 | | persona: more_like_this | persona: neutral | persona: show_less | reader total |
 |---|---:|---:|---:|---:|
-| reader: more_like_this | 51 | 43 | 8 | 102 |
+| reader: more_like_this | 49 | 43 | 8 | 100 |
 | reader: neutral | 46 | 140 | 9 | 195 |
-| reader: show_less | 6 | 64 | 5 | 75 |
-| persona total | 103 | 247 | 22 | 372 |
+| reader: show_less | 6 | 58 | 5 | 69 |
+| persona total | 101 | 241 | 22 | 364 |
 
 | task | accuracy | Cohen's κ |
 |---|---:|---:|
-| 3 classes | 0.527 | 0.161 |
-| binary (more_like_this vs. rest) | 0.723 | 0.306 |
+| 3 classes | 0.533 | 0.162 |
+| binary (more_like_this vs. rest) | 0.717 | 0.292 |
 
-Persona labels as a predictor of the reader's more_like_this: precision 0.495, recall 0.500, F1 0.498 (reader 102, persona 103).
+Persona labels as a predictor of the reader's more_like_this: precision 0.485, recall 0.490, F1 0.488 (reader 100, persona 101).
 
 | source | n | reader more_like_this | persona more_like_this | reader show_less | persona show_less |
 |---|---:|---:|---:|---:|---:|
 | huggingface | 38 | 20 | 24 | 1 | 6 |
 | openai | 38 | 18 | 11 | 2 | 4 |
-| deepmind | 25 | 18 | 22 | 0 | 0 |
+| deepmind | 23 | 16 | 20 | 0 | 0 |
 | nature | 38 | 10 | 5 | 5 | 1 |
 | conversation_us | 13 | 4 | 3 | 1 | 0 |
 | aeon | 5 | 4 | 3 | 0 | 0 |
@@ -42,7 +42,7 @@ Persona labels as a predictor of the reader's more_like_this: precision 0.495, r
 | npr_health | 3 | 1 | 1 | 2 | 0 |
 | verge_ai | 3 | 1 | 1 | 0 | 1 |
 | coding_horror | 2 | 1 | 0 | 0 | 0 |
-| pew | 25 | 0 | 0 | 9 | 0 |
+| pew | 19 | 0 | 0 | 3 | 0 |
 | bbc_us_canada | 13 | 0 | 1 | 9 | 0 |
 | bbc_business | 12 | 0 | 0 | 6 | 0 |
 | guardian_world | 12 | 0 | 0 | 5 | 1 |

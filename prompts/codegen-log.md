@@ -16,10 +16,12 @@ Runtime prompts used by the pipeline (e.g. `enrich_v1.md`) are separate files in
 | Split (split) | `src/pnews/split.py`, `tests/test_split.py`, `config/split.yml` | LLM-generated | Design (cap of the most recent 150, per-source 60/15/25 time split, freeze date) decided by the author |
 | Rating form (rating) | `src/pnews/rating.py`, `app/rate.py`, `tests/test_rating.py`, `config/rating.yml` | LLM-generated | Shows the labeller's exact text; never labels or predictions |
 | Persona–reader agreement (agreement) | `src/pnews/agreement.py`, `tests/test_agreement.py` | LLM-generated | Metrics (κ for 3 classes and binary, persona precision/recall/F1, per-source counts) chosen by the LLM |
+| Exclusion list (exclude) | `src/pnews/exclude.py`, `tests/test_exclude.py`, `config/exclude.yml`; used in `graph.py` and `agreement.py` | LLM-generated | Items found by the LLM (title, source and cosine checks); exclusion approved by the author |
+| Embeddings (embed) | `src/pnews/embed.py`, `tests/test_embed.py`, `config/embed.yml` | LLM-generated | Model `nomic-embed-text-v1.5` chosen by the author, replaced by `modernbert-embed-base` with the author's approval when v1.5 failed to load; prefix, text layout and reuse rule chosen by the LLM |
 | Entity validation (audit) | `src/pnews/audit.py`, `tests/test_audit.py`, `config/audit.yml`; type fixes in `src/pnews/enrich.py` | LLM-generated | Three steps chosen with the author from the lecture notes (Week 5–6); verdict categories and sample sizes proposed by the LLM |
 | Topic assignment (topics) | `src/pnews/topics.py`, `src/pnews/decisions.py`, `tests/test_topics.py`, `config/decisions.yml` | LLM-generated | Decision model `typesafe/jev-1.14`, chosen by the author; runtime prompt `prompts/topic_question_v1.md` LLM-drafted; threshold rule (0.5, max 3, min 1) chosen by the author |
 | Topic list | `config/topics.yml` | LLM-generated | 29 topics drafted by the LLM, reviewed and accepted by the author; count (25–30) and finer tech split discussed with the author |
-| Graph builder (graph) | `src/pnews/graph.py`, `tests/test_graph.py`, `config/graph.yml` | LLM-generated | v0: items, sources, entities; statistics, two figures, GEXF export |
+| Graph builder (graph) | `src/pnews/graph.py`, `tests/test_graph.py`, `config/graph.yml` | LLM-generated | v0: items, sources, entities; statistics, two figures, GEXF export. v1 (Nov 28): split items with masks, topic nodes and weighted `about` edges, embeddings as item features, kNN `similar` edges, hub-entity setting, isolated items per edge type; design options chosen by the author from the LLM's proposals |
 | Graph statistics notebook | `notebooks/graph_stats.ipynb` | LLM-generated | Counts, degrees, connectivity, centrality, homophily permutation test, chi-square tests; statistics chosen by the LLM from the author's list |
 | Scheduled fetch (schedule) | `src/pnews/schedule.py`, `tests/test_schedule.py` | LLM-generated | launchd agent around `pnews.collect`; launchd and the 6-hour interval chosen by the LLM |
 
@@ -331,3 +333,30 @@ Origin is one of: LLM-generated, handwritten, mixed.
   > yes, record and commit, then start embeddings
 - **Choices made by the model (not specified in the prompts):** a module instead of a one-off script so the table can be rebuilt; Cohen's κ written out (scikit-learn not yet installed); per-source table; keeping ratings made in under 3 s
 - **Files produced/changed:** `src/pnews/agreement.py` (new), `tests/test_agreement.py` (new), `report/tables/persona_reader_agreement.md`, `PROJECT_PLAN.md`, `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file
+
+### 2026-11-28 · Embeddings
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) via Claude Code
+- **Prompts (verbatim):**
+  > yes, record and commit, then start embeddings
+
+  Answer to the model's question on the embedding model (nomic-embed-text-v1.5 does not load on transformers 5): "modernbert-embed-base (Recommended)"
+- **Choices made by the model (not specified in the prompts):** `classification: ` prefix; title + article text without the source name; embed every item, not only the split; reuse by text hash and settings; length-sorted batches; MPS-vs-CPU and batched-vs-single checks; `scikit-learn` added for the coming baselines
+- **Files produced/changed:** `src/pnews/embed.py` (new), `tests/test_embed.py` (new), `config/embed.yml` (new), `pyproject.toml`/`uv.lock` (`sentence-transformers`, `scikit-learn`), `PROJECT_PLAN.md`, `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file
+
+### 2026-11-28 · Graph builder v1
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) via Claude Code
+- **Prompts (verbatim):**
+  > you can stop the job. I'll run it. In the mean time we'll continue other tasks.
+
+  Answers to the model's design questions (all four were the model's recommended options): test items in the graph during training: "Yes, one graph"; entities: "Keep entities in 2+ items"; hub entities: "Keep them, test in ablation"; similar edges: "kNN, threshold after data"
+- **Choices made by the model (not specified in the prompts):** extending `graph.py` with optional inputs so v0 still builds; masks on item nodes; topic and entity one-hot features; union of both ends' k nearest for `similar`, ties to the lower index; isolated-item table per edge type as the sparsity measure; k-th-neighbour cosine quantiles in the stats to pick `min_cosine`; network figure with topics instead of entities for v1; `build_from_config` shared with the notebook
+- **Files produced/changed:** `src/pnews/graph.py`, `tests/test_graph.py`, `config/graph.yml`, `PROJECT_PLAN.md`, `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file
+
+### 2026-11-28 · min_cosine, exclusion list, sparsity item
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) via Claude Code
+- **Prompts (verbatim):**
+  > pnews.embed is done. is sparcity analysis any different than the previous to do items?
+
+  > yes to both, you can remove sparsity from the second group and leave the one in the labelling part. Add the exclusion list.
+- **Choices made by the model (not specified in the prompts):** `min_cosine` 0.75 (95th percentile of random-pair cosine); the exclusion criteria (Pew section titles; Google AI/DeepMind posts with the same title, test copy dropped); a static hand-written list rather than rules in code; dropping excluded items from the graph as well as from scoring; applying the list to the agreement table too
+- **Files produced/changed:** `src/pnews/exclude.py` (new), `tests/test_exclude.py` (new), `config/exclude.yml` (new), `src/pnews/graph.py`, `src/pnews/agreement.py`, `tests/test_agreement.py`, `config/graph.yml`, `report/tables/persona_reader_agreement.md`, `report/tables/graph_v1_stats.*`, `report/figures/graph_v1_*.png`, `PROJECT_PLAN.md`, `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file

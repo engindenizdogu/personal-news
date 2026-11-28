@@ -15,7 +15,7 @@ Right now the repo hosts the **EM 626 course project**, a course-sized version t
 ## Layout
 ```
 docs/          product design notes and research scripts
-config/        feeds, topics, enrich, decisions, split, rating, audit, graph settings
+config/        feeds, topics, enrich, decisions, split, rating, audit, embed, graph settings; exclusion list
 src/pnews/     collect, enrich, embed, graph, split, models/, train, evaluate, digest
 app/           rating form (Streamlit)
 prompts/       runtime prompts and the code-generation log (course requirement)
@@ -38,9 +38,10 @@ VALIDATION_LOG.md
 - `uv run python -m pnews.label`: persona labels (more_like_this / neutral / show_less, with probabilities) from a decision model (`perplexity/pplx-decider-v1.2`; persona in `prompts/persona_v2.md`, question in `prompts/label_question_v1.md`); training/validation labels only; cache `data/labels/cache.jsonl`, output `data/labels/persona_labels.jsonl` (`--limit N`, `--per-source N`, `--dry-run`, `--source ID`, `--all-items`, `--env-file`)
 - `uv run python -m pnews.split`: freeze (`freeze_at`), most recent 150 per source, then a per-source time split 60/15/25 → `data/splits/split_v1.jsonl`, table `report/tables/split_v1_stats.md`; settings in `config/split.yml`
 - `uv run streamlit run app/rate.py`: rating form for the test items; ratings appended to `data/ratings/ratings.jsonl` (main test labels; never features or training data); settings in `config/rating.yml`
-- `uv run python -m pnews.agreement`: persona–reader agreement on the test items (confusion matrix, Cohen's κ for 3 classes and binary, persona precision/recall/F1, per source) → `report/tables/persona_reader_agreement.md`
+- `uv run python -m pnews.agreement`: persona–reader agreement on the test items (confusion matrix, Cohen's κ for 3 classes and binary, persona precision/recall/F1, per source) → `report/tables/persona_reader_agreement.md`; leaves out test items in `config/exclude.yml`
+- `uv run python -m pnews.embed`: embed title + article text (2,500 words) with `nomic-ai/modernbert-embed-base` (pinned revision, `classification: ` prefix) → `data/embeddings/emb_v1.npy` + `_ids.json` + `_meta.json` (git-ignored); reuses unchanged rows (`--limit N` trial); settings in `config/embed.yml`
 - `uv run python -m pnews.audit sample|score|spacy|rules|apply`: entity validation (midterm feedback): expert-check sample and scoring, spaCy NER agreement, rule checks with hand-approved fixes written to `config/entity_fixes.yml` (applied by `pnews.enrich`); settings in `config/audit.yml`, files in `data/audit/`, tables in `report/tables/`
-- `uv run python -m pnews.graph`: build the item/source/entity graph (PyG `HeteroData` in `data/graphs/`), statistics in `report/tables/`, figures in `report/figures/`, GEXF for Gephi in `data/graphs/`; settings in `config/graph.yml`
+- `uv run python -m pnews.graph`: build the item/source/entity/topic graph on the split's items minus `config/exclude.yml` (Pew section pages, duplicate cross-posts) (v1: embeddings as item features, `about` and `similar` edges, train/val/test masks, no labels; PyG `HeteroData` in `data/graphs/`), statistics incl. isolated items per edge type in `report/tables/`, figures in `report/figures/`, GEXF for Gephi in `data/graphs/`; settings in `config/graph.yml`; needs `pnews.split`, `pnews.topics`, `pnews.embed` first
 - `uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace notebooks/graph_stats.ipynb`: rerun the graph statistics notebook (centrality, homophily, chi-square tests) on the current data
 
 More commands go here as they're built. Keep this list and the README in sync (see the rule below).

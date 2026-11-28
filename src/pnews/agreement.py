@@ -1,7 +1,8 @@
 """Persona–reader agreement on the test items: how well the persona labels match the reader.
 
 Compares the persona labels (data/labels/persona_labels.jsonl) with the reader's ratings
-(data/ratings/ratings.jsonl, last rating per item) on the test items of the split. Reports
+(data/ratings/ratings.jsonl, last rating per item) on the test items of the split, minus the
+exclusion list (config/exclude.yml). Reports
 coverage, timing, the 3-class confusion matrix, accuracy and Cohen's kappa for 3 classes and for
 the binary main task (more_like_this vs. rest), and per-source counts.
 
@@ -49,8 +50,11 @@ def binary_scores(y: list[str], p: list[str]) -> dict:
             "reader_pos": sum(yb), "persona_pos": sum(pb)}
 
 
-def compare(split_rows: list[dict], ratings: dict[str, dict], persona: dict[str, str]) -> dict:
-    test = sorted(r["item_id"] for r in split_rows if r["split"] == "test")
+def compare(split_rows: list[dict], ratings: dict[str, dict], persona: dict[str, str],
+            excluded: dict[str, str] | None = None) -> dict:
+    excluded = excluded or {}
+    all_test = {r["item_id"] for r in split_rows if r["split"] == "test"}
+    test = sorted(all_test - excluded.keys())
     src = {r["item_id"]: r["source_id"] for r in split_rows}
     ids = [i for i in test if i in ratings and i in persona]
     y = [ratings[i]["rating"] for i in ids]
@@ -66,7 +70,8 @@ def compare(split_rows: list[dict], ratings: dict[str, dict], persona: dict[str,
     secs = [ratings[i]["seconds_on_item"] for i in ids if ratings[i].get("seconds_on_item") is not None]
     return {
         "n_test": len(test), "n_rated": sum(i in ratings for i in test), "n_compared": len(ids),
-        "n_rated_outside_test": len(ratings.keys() - set(test)),
+        "n_rated_outside_test": len(ratings.keys() - all_test),
+        "n_excluded": len(all_test & excluded.keys()),
         "reader_counts": Counter(y), "persona_counts": Counter(p),
         "confusion": Counter(zip(y, p)),
         "accuracy3": sum(a == b for a, b in zip(y, p)) / len(ids) if ids else 0.0,
@@ -81,7 +86,8 @@ def compare(split_rows: list[dict], ratings: dict[str, dict], persona: dict[str,
 def table(res: dict, n_rows: int) -> str:
     b = res["binary"]
     lines = ["# Persona–reader agreement (test items)", "",
-             f"Test items {res['n_test']}; rated {res['n_rated']}; compared {res['n_compared']}; ratings outside test "
+             f"Test items {res['n_test']} ({res['n_excluded']} more on the exclusion list, left out); rated {res['n_rated']}; "
+             f"compared {res['n_compared']}; ratings outside test "
              f"{res['n_rated_outside_test']}; rating rows {n_rows} (re-ratings: the last one counts). Time per item: "
              f"median {res['seconds_median']:.1f} s, {res['seconds_under_3']} items under 3 s.", "",
              "| | " + " | ".join(f"persona: {l}" for l in LABELS) + " | reader total |",
@@ -108,6 +114,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--rating-config", type=Path, default=Path("config/rating.yml"))
     ap.add_argument("--labels", type=Path, default=Path("data/labels/persona_labels.jsonl"))
+    ap.add_argument("--exclude", type=Path, default=Path("config/exclude.yml"), help="items left out of scoring")
     ap.add_argument("--out", type=Path, default=Path("report/tables/persona_reader_agreement.md"))
     args = ap.parse_args(argv)
     cfg = rating.load_config(args.rating_config)
@@ -119,7 +126,8 @@ def main(argv: list[str] | None = None) -> int:
         n_rows = sum(1 for l in fh if l.strip())
     with args.labels.open(encoding="utf-8") as fh:
         persona = {r["item_id"]: r["label"] for r in map(json.loads, fh) if r.get("label")}
-    res = compare(split_rows, ratings, persona)
+    from pnews.exclude import load_exclusions
+    res = compare(split_rows, ratings, persona, load_exclusions(args.exclude))
     out = table(res, n_rows)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(out, encoding="utf-8")

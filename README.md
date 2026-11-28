@@ -151,23 +151,41 @@ uv run streamlit run app/rate.py
 - Sidebar: progress, "go to item", "next unrated". Rate from the text shown; open the original only if the text isn't enough
 - These ratings are the main test labels: never item features, never training data
 
+### Exclusion list
+`config/exclude.yml` lists items left out of the graph, training and scoring, with a reason: `report_section_page` (Pew report sections such as Methodology or Acknowledgments, published as feed items) and `duplicate` (the same post on two feeds; the copy outside train is dropped, with `duplicate_of` naming the kept one). Written by hand from titles, sources and text, never from labels or ratings. The split file is not changed; `pnews.graph` and `pnews.agreement` drop these items.
+
 ### 3g. Persona–reader agreement
 ```sh
 uv run python -m pnews.agreement
 ```
-- Input: the split, the reader's ratings (last rating per item) and `data/labels/persona_labels.jsonl`; paths from `config/rating.yml` (`--rating-config`, `--labels`, `--out`)
+- Input: the split, the reader's ratings (last rating per item) and `data/labels/persona_labels.jsonl`; paths from `config/rating.yml` (`--rating-config`, `--labels`, `--out`). Test items on the exclusion list (`--exclude`, default `config/exclude.yml`) are left out, as in model scoring
 - Output: `report/tables/persona_reader_agreement.md`: coverage and time per item, 3-class confusion matrix, accuracy and Cohen's κ for 3 classes and for the binary task (more_like_this vs. rest), the persona labels' precision/recall/F1 on the reader's more_like_this (the reference line for models trained on persona labels), counts per source
 - Run after rating; it only reads labels for evaluation and writes nothing the models use
+
+### 3h. Embeddings
+```sh
+uv run python -m pnews.embed
+```
+- Input: `data/items.jsonl`, `data/content.jsonl`, `config/feeds.yml`; settings in `config/embed.yml` (model `nomic-ai/modernbert-embed-base` at a pinned revision, task prefix `classification: `, `max_input_words: 2500`, batch size, device)
+- Text per item: title, a blank line, then the article text (feed summary where there is none) cut at 2,500 words, the same cut as the persona labeller. The source name is left out
+- Embeds every item (the split chooses later which ones the models use). Runs on the Apple GPU (`mps`) when available; about 10 minutes for ~2,000 items on an M4. The model (~600 MB) is downloaded once by Hugging Face
+- Rerunning embeds only new or changed items; changing the model, revision, prefix, word limit or normalization re-embeds all. `--limit N` for a trial run (it rewrites the store with only those items)
+- Outputs (git-ignored, rebuildable): `data/embeddings/emb_v1.npy` (768-d unit vectors, float32), `emb_v1_ids.json` (row order: `item_id`, text hash), `emb_v1_meta.json` (settings, device, text sources, items over the model's token limit)
 
 ### 4. Graph
 ```sh
 uv run python -m pnews.graph
 ```
-- Input: `data/items.jsonl`, `data/enrichment/entities.jsonl`, `config/feeds.yml`; settings in `config/graph.yml` (version, layout seed, `min_entity_items`)
-- Nodes: items (those with an enrichment row), sources, entities. Edges: `item -from-> source`, `item -mentions-> entity`, plus reverse edges. Node features in v0: one-hot source id, one-hot entity type; items carry their publish time (text embeddings come later)
-- Outputs: `data/graphs/graph_<version>.pt` (PyG `HeteroData`, git-ignored) and `graph_<version>_nodes.json` (node index -> id); statistics in `report/tables/graph_<version>_stats.md` and `.json`; figures `report/figures/graph_<version>_degree.png` and `graph_<version>_network.png`
-- Interactive browsing: `data/graphs/graph_<version>.gexf` (git-ignored) opens in [Gephi](https://gephi.org) or [Gephi Lite](https://gephi.org/gephi-lite/) in the browser. Every node and edge is included. Node attributes: `node_type`, `label` (item title, source or entity name), `source_id`, `entity_type`, `published_at`, `url`, `degree`; edges carry `relation` (`from`/`mentions`). Nodes come colored by type, sized by degree, with a seeded starting layout
+- Run after `pnews.split`, `pnews.topics` and `pnews.embed`
+- Input: `data/items.jsonl`, `data/enrichment/entities.jsonl`, `config/feeds.yml`, the split (`split_file`), `data/topics/topics.jsonl` and the embeddings; settings in `config/graph.yml` (version, layout seed, `min_entity_items`, `max_entity_share`, `similar.k`, `similar.min_cosine`)
+- Items: the split's items minus the exclusion list (`exclude_file` = `config/exclude.yml`; v1: 1,457 − 18 = 1,439), train, validation and test in one graph (transductive), with `train_mask` / `val_mask` / `test_mask` on the item nodes. No labels or ratings are read
+- Nodes: items, sources, entities (mentioned by at least `min_entity_items` = 2 items; `max_entity_share` drops hub entities above that share of items, null keeps them), topics (the 29 of `config/topics.yml`)
+- Edges: `item -from-> source`, `item -mentions-> entity`, `item -about-> topic` (the item's 1–3 topics, `edge_weight` = topic probability), `item -similar- item` (each item's `k` = 5 nearest items by embedding cosine, kept if cosine ≥ `min_cosine`; `edge_weight` = cosine), plus reverse edges (`rev_from`, `rev_mentions`, `rev_about`; `similar` stored in both directions)
+- Node features: item = text embedding (768-d), source = one-hot id, entity = one-hot type, topic = one-hot id; items also carry their publish time
+- Outputs: `data/graphs/graph_<version>.pt` (PyG `HeteroData`, git-ignored) and `graph_<version>_nodes.json` (node index -> id, with each item's split); statistics in `report/tables/graph_<version>_stats.md` and `.json` (counts, degrees, items with no other item one hop away per edge type, topic sizes, cosine of the k-th nearest item to choose `min_cosine`); figures `report/figures/graph_<version>_degree.png` and `graph_<version>_network.png` (items, sources, topics)
+- Interactive browsing: `data/graphs/graph_<version>.gexf` (git-ignored) opens in [Gephi](https://gephi.org) or [Gephi Lite](https://gephi.org/gephi-lite/) in the browser. Every node and edge is included. Node attributes: `node_type`, `label` (item title, source, entity or topic name), `source_id`, `entity_type`, `published_at`, `url`, `split`, `degree`; edges carry `relation` (`from`/`mentions`/`about`/`similar`) and `weight` for `about` and `similar`. Nodes come colored by type, sized by degree, with a seeded starting layout
 - Deterministic: same inputs and config give the same graph and figures
+- v0 (midterm, Nov 8: every enriched item, no topics or embeddings, `min_entity_items` 1) is kept as `graph_v0_*` in `report/`
 - More statistics: `notebooks/graph_stats.ipynb` rebuilds the graph from the same inputs and adds edge densities, degree distributions, components and path lengths, the item–item projection, centrality (degree, betweenness, closeness, eigenvector, PageRank), a source-homophily permutation test, and chi-square tests (source × entity type, entity type × shared). Open it with the project's `.venv` kernel, or run it headless:
 
   ```bash
