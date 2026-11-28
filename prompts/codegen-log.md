@@ -22,7 +22,7 @@ Runtime prompts used by the pipeline (e.g. `enrich_v1.md`) are separate files in
 | Topic assignment (topics) | `src/pnews/topics.py`, `src/pnews/decisions.py`, `tests/test_topics.py`, `config/decisions.yml` | LLM-generated | Decision model `typesafe/jev-1.14`, chosen by the author; runtime prompt `prompts/topic_question_v1.md` LLM-drafted; threshold rule (0.5, max 3, min 1) chosen by the author |
 | Topic list | `config/topics.yml` | LLM-generated | 29 topics drafted by the LLM, reviewed and accepted by the author; count (25–30) and finer tech split discussed with the author |
 | Graph builder (graph) | `src/pnews/graph.py`, `tests/test_graph.py`, `config/graph.yml` | LLM-generated | v0: items, sources, entities; statistics, two figures, GEXF export. v1 (Nov 28): split items with masks, topic nodes and weighted `about` edges, embeddings as item features, kNN `similar` edges, hub-entity setting, isolated items per edge type; design options chosen by the author from the LLM's proposals |
-| Graph statistics notebook | `notebooks/graph_stats.ipynb` | LLM-generated | Counts, degrees, connectivity, centrality, homophily permutation test, chi-square tests; statistics chosen by the LLM from the author's list |
+| Graph statistics notebook | `notebooks/graph_stats.ipynb` | LLM-generated | Counts, degrees, connectivity, centrality, homophily permutation test, chi-square tests; statistics chosen by the LLM from the author's list. v1 (Nov 28): topics and `similar`, per-relation item links and homophily, reading rewritten |
 | Scheduled fetch (schedule) | `src/pnews/schedule.py`, `tests/test_schedule.py` | LLM-generated | launchd agent around `pnews.collect`; launchd and the 6-hour interval chosen by the LLM |
 
 Origin is one of: LLM-generated, handwritten, mixed.
@@ -360,3 +360,14 @@ Origin is one of: LLM-generated, handwritten, mixed.
   > yes to both, you can remove sparsity from the second group and leave the one in the labelling part. Add the exclusion list.
 - **Choices made by the model (not specified in the prompts):** `min_cosine` 0.75 (95th percentile of random-pair cosine); the exclusion criteria (Pew section titles; Google AI/DeepMind posts with the same title, test copy dropped); a static hand-written list rather than rules in code; dropping excluded items from the graph as well as from scoring; applying the list to the agreement table too
 - **Files produced/changed:** `src/pnews/exclude.py` (new), `tests/test_exclude.py` (new), `config/exclude.yml` (new), `src/pnews/graph.py`, `src/pnews/agreement.py`, `tests/test_agreement.py`, `config/graph.yml`, `report/tables/persona_reader_agreement.md`, `report/tables/graph_v1_stats.*`, `report/figures/graph_v1_*.png`, `PROJECT_PLAN.md`, `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file
+
+### 2026-11-28 · Network figure and statistics notebook on graph v1
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) via Claude Code
+- **Prompts (verbatim):**
+  > commit and update the network figure. we'll start modelling afterwards.
+
+  > is this task not done?
+
+  > no, let's update the network. That's what I meant in my previous message. Then we can start modelling.
+- **Choices made by the model (not specified in the prompts):** label halos and a vertical overlap-spreading loop for the network figure; per-relation item-link and homophily tables; clustering only for `similar` (entity/topic projections are cliques by construction); exact betweenness after timing it; chi-square test 2 on entities before the 2+ filter; the written reading of the results
+- **Files produced/changed:** `src/pnews/graph.py` (figure labels, `to_networkx(layout=...)`), `report/figures/graph_v1_network.png`, `notebooks/graph_stats.ipynb`, `PROJECT_PLAN.md`, `README.md`, `VALIDATION_LOG.md`, this file

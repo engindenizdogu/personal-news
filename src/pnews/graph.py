@@ -568,7 +568,7 @@ def _hex_to_viz(hex_color: str) -> dict:
     return {"r": int(h[0:2], 16), "g": int(h[2:4], 16), "b": int(h[4:6], 16), "a": 1.0}
 
 
-def to_networkx(data: HeteroData, nodes: dict, seed: int) -> nx.Graph:
+def to_networkx(data: HeteroData, nodes: dict, seed: int, layout: bool = True) -> nx.Graph:
     """Undirected networkx graph with every node and edge, labels and attributes for browsing.
 
     Node ids: "item:<item_id>", "source:<id>", "entity:<entity_id>". Attributes (all strings or
@@ -600,7 +600,7 @@ def to_networkx(data: HeteroData, nodes: dict, seed: int) -> nx.Graph:
         for (a, b), w in zip(zip(*_pairs(data, SIMILAR)), data[SIMILAR].edge_weight.tolist()):
             g.add_edge(f"item:{items[a]['id']}", f"item:{items[b]['id']}", relation="similar", weight=float(w))
 
-    pos = nx.spring_layout(g, seed=seed, k=0.6 / max(len(g), 1) ** 0.5 * 6, iterations=300) if len(g) else {}
+    pos = nx.spring_layout(g, seed=seed, k=0.6 / max(len(g), 1) ** 0.5 * 6, iterations=300) if len(g) and layout else {}
     for n, attrs in g.nodes(data=True):
         deg = g.degree(n)
         attrs["degree"] = deg
