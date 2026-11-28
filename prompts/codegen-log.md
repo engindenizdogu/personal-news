@@ -13,6 +13,8 @@ Runtime prompts used by the pipeline (e.g. `enrich_v1.md`) are separate files in
 | Content extractor | `src/pnews/content.py`, `tests/test_content.py` | LLM-generated | trafilatura on each item's link; not yet run by the author |
 | Entity extraction (enrich) | `src/pnews/enrich.py`, `tests/test_enrich.py`, `config/enrich.yml`, `config/entity_aliases.yml` | LLM-generated | Runtime prompt `prompts/entities_v1.md` also LLM-drafted; entity types chosen by the author. A v2 with topics (`prompts/enrich_v2.md`) was drafted on Nov 27 and withdrawn unused when topics moved to a decision model |
 | Persona labels (label) | `src/pnews/label.py`, `tests/test_label.py`, `config/decisions.yml` (`labels`), shared selection in `src/pnews/decisions.py` | LLM-generated | Persona `prompts/persona_v1.md` written by the author (structure suggested by the LLM); question `prompts/label_question_v1.md` LLM-drafted; model chosen by the author |
+| Split (split) | `src/pnews/split.py`, `tests/test_split.py`, `config/split.yml` | LLM-generated | Design (cap of the most recent 150, per-source 60/15/25 time split, freeze date) decided by the author |
+| Rating form (rating) | `src/pnews/rating.py`, `app/rate.py`, `tests/test_rating.py`, `config/rating.yml` | LLM-generated | Shows the labeller's exact text; never labels or predictions |
 | Entity validation (audit) | `src/pnews/audit.py`, `tests/test_audit.py`, `config/audit.yml`; type fixes in `src/pnews/enrich.py` | LLM-generated | Three steps chosen with the author from the lecture notes (Week 5–6); verdict categories and sample sizes proposed by the LLM |
 | Topic assignment (topics) | `src/pnews/topics.py`, `src/pnews/decisions.py`, `tests/test_topics.py`, `config/decisions.yml` | LLM-generated | Decision model `typesafe/jev-1.14`, chosen by the author; runtime prompt `prompts/topic_question_v1.md` LLM-drafted; threshold rule (0.5, max 3, min 1) chosen by the author |
 | Topic list | `config/topics.yml` | LLM-generated | 29 topics drafted by the LLM, reviewed and accepted by the author; count (25–30) and finer tech split discussed with the author |
@@ -300,3 +302,22 @@ Origin is one of: LLM-generated, handwritten, mixed.
   > By the way, why do we care too much about the embedding model at the labelling stage?
 - **Choices made by the model (not specified in the prompts):** persona restructured by label (More like this / Show less / Neutral) with "anything not covered" as neutral; persona in the choice question's instructions; label keys and descriptions; same article input as topics/enrichment; item selection moved into `decisions.select_items` (shared with topics; cache keys unchanged); refused answers not cached; removing the draft line "Rate each item for this reader." from the persona
 - **Files produced/changed:** `prompts/persona_v1.md` (new), `prompts/label_question_v1.md` (new), `src/pnews/label.py` (new), `tests/test_label.py` (new), `src/pnews/decisions.py`, `src/pnews/topics.py`, `config/decisions.yml`, `PROJECT_PLAN.md`, `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file
+
+### 2026-11-28 · Persona v2 decisions, split and rating form
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) via Claude Code
+- **Prompts (verbatim):**
+  > yes, let's make it a binary classification. also I think it's a good time to enforce the 150 cap. Should that go into the 'pnews.collect' step? only the most recent 150 should be taken.
+
+  > pnews.split is ok. before moving onto split I want to do one more thing. I think this became too general and got too many things. Whereas dislikes are very specific. I think we should make that a little more detailed.
+
+  > Actually remove that line. I'm only intested in psycology and neuroscience pieces.
+
+  > also add 'american history' to more like this
+
+  > let's go with B, per-source time split. how do we handle labelling?
+
+  > labelling is almost finished. here's what we are going to do. We'll freeze data collection today so that we can begin training tomorrow, we already have enough data for model training. I'll let you know when labelling is complete.
+
+  > keep v2, build pnews.split and the streamlit form
+- **Choices made by the model (not specified in the prompts):** cap applied at split time, not in collect; freeze by `first_seen_at` at 2026-11-28T05:00Z; half-up rounding and the small-source rules; ties by item_id; persona label counts in the split table (counts only); form shows the labeller's exact text with a seeded order, append-only ratings with timestamps, time on item and text hash, Markdown escaping and http(s)-only links; AppTest for the page
+- **Files produced/changed:** `prompts/persona_v2.md`, `config/decisions.yml`, `src/pnews/split.py`, `tests/test_split.py`, `config/split.yml`, `src/pnews/rating.py`, `app/rate.py`, `tests/test_rating.py`, `config/rating.yml`, `pyproject.toml`/`uv.lock` (`streamlit`), `PROJECT_PLAN.md`, `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file

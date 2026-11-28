@@ -1,0 +1,15 @@
+# Rating form (app/rate.py): the reader rates the test items. These ratings are the main test
+# labels; they are never item features and never training data.
+form_version: rating_form_v1
+split_file: data/splits/split_v1.jsonl   # from pnews.split; only items with split == test are shown
+ratings_file: data/ratings/ratings.jsonl # append-only; the last rating of an item wins
+seed: 626                                # shuffles the test items once, so sources are mixed
+rater: author
+# Same choices as the persona labels, in this order on the buttons.
+labels:
+  more_like_this: More like this
+  neutral: Neutral
+  show_less: Show less
+# The text shown is the persona labeller's exact input: article text cut at max_input_words
+# from this config.
+input_config: config/decisions.yml

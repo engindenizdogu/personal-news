@@ -134,6 +134,23 @@ uv run python -m pnews.enrich         #    rebuild entities.jsonl with the fixes
 - `spacy` → `report/tables/entity_spacy_agreement.md` (share of LLM entities spaCy also finds and vice versa, by type and source group); spaCy's entities in `data/audit/spacy_entities.jsonl` (git-ignored, regenerated)
 - `rules` → `data/audit/entity_review.csv`: fill in `action` (near_duplicate: merge / keep; type_conflict: type / type:<type> / keep; high_degree: keep) → `apply` writes `config/entity_fixes.yml` and `report/tables/entity_rules.md` (distinct entities and items sharing no entity with any other item, before vs. after)
 
+### 3e. Split
+```sh
+uv run python -m pnews.split
+```
+- Settings: `config/split.yml`. Freeze: items collected (`first_seen_at`) up to `freeze_at` (2026-11-28T05:00Z, the end of Nov 27 in New York). Cap: the most recent 150 items of each source by publish time. Then within each source, by publish time: oldest 60% train, next 15% validation, newest 25% test (half-up rounding; train keeps at least one item). Deterministic, no seed; never reads labels
+- Output: `data/splits/split_v1.jsonl` (committed): `item_id`, `source_id`, `published_at`, `split`. Table `report/tables/split_v1_stats.md`: items per source and split, plus persona label counts per split (counts only)
+- Nov 28: 1,986 frozen items → 1,457 after the cap → train 859, validation 226, test 372
+
+### 3f. Rating form (test items)
+```sh
+uv run streamlit run app/rate.py
+```
+- Shows the test items of the split, one at a time, in a seeded random order (`config/rating.yml`): source, date, title and the persona labeller's exact text (article cut at 2,500 words), a link to the original, and three buttons: More like this / Neutral / Show less. Never shows persona labels, topics or model outputs
+- Each click is saved at once to `data/ratings/ratings.jsonl` (committed): `item_id`, `rating`, `rated_at`, `position`, `seconds_on_item`, `text_hash` (hash of the text shown, the same input the labeller saw), `rater`, `form_version`. Rating an item again adds a row; the last one wins. Stop and continue any time: the form opens at the next unrated item
+- Sidebar: progress, "go to item", "next unrated". Rate from the text shown; open the original only if the text isn't enough
+- These ratings are the main test labels: never item features, never training data
+
 ### 4. Graph
 ```sh
 uv run python -m pnews.graph
