@@ -191,3 +191,18 @@ uv run python -m pnews.graph
   ```bash
   uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace notebooks/graph_stats.ipynb
   ```
+
+### 5. Models (baselines, MLP, GCN, TransformerConv)
+```sh
+uv run python -m pnews.train --check          # inputs only: counts and shapes, no training
+uv run python -m pnews.train                  # all models, validation only (tuning)
+uv run python -m pnews.train --models gcn,mlp # a subset (rewrites the validation table with only these)
+uv run python -m pnews.train --test           # final run: also score the test items, once
+```
+- Run after `pnews.graph`'s inputs exist (split, topics, embeddings) and the reader has rated the test items. The graph is rebuilt from `config/graph.yml` on each run (a few seconds), so the models always match the config
+- Settings in `config/models.yml`: models and their hyperparameter grids, 5 seeds, shared neural settings (2 layers, up to 300 epochs, early stopping after 30 epochs without a better validation PR-AUC)
+- Models: source-only; logistic regression, random forest and gradient-boosted trees on (a) the item embedding and (b) embedding + source one-hot + topic multi-hot; label propagation on the `similar` edges; MLP control, GCN and TransformerConv (edge-type embeddings) on one graph of all four node types (`src/pnews/models/`)
+- Labels: persona labels train (train items) and tune (validation items); binary, more_like_this vs. rest. Each run's decision threshold is tuned on validation for F1; each model's grid point is chosen by mean validation PR-AUC over seeds. Without `--test`, nothing is scored on test
+- `--test` scores the selected grid point of every model on the test items against the reader's ratings (main result) and the persona labels (secondary), mean ± std over seeds, next to the persona labels' own score against the reader. It refuses to overwrite existing test results (`--force`, or a new `version` in the config)
+- Outputs: `data/results/<version>/runs.jsonl` (every run: params, seed, validation metrics, epochs, seconds), `predictions.jsonl` (selected grid points: score and prediction per validation item, and per test item with `--test`), `meta.json` (time, git commit, graph version); `report/tables/<version>_validation.md`; with `--test`, `report/tables/<version>.md` and `.json`
+- Runs on the CPU, with seeds from the config and deterministic algorithms where PyTorch offers them

@@ -22,6 +22,7 @@ Runtime prompts used by the pipeline (e.g. `enrich_v1.md`) are separate files in
 | Topic assignment (topics) | `src/pnews/topics.py`, `src/pnews/decisions.py`, `tests/test_topics.py`, `config/decisions.yml` | LLM-generated | Decision model `typesafe/jev-1.14`, chosen by the author; runtime prompt `prompts/topic_question_v1.md` LLM-drafted; threshold rule (0.5, max 3, min 1) chosen by the author |
 | Topic list | `config/topics.yml` | LLM-generated | 29 topics drafted by the LLM, reviewed and accepted by the author; count (25–30) and finer tech split discussed with the author |
 | Graph builder (graph) | `src/pnews/graph.py`, `tests/test_graph.py`, `config/graph.yml` | LLM-generated | v0: items, sources, entities; statistics, two figures, GEXF export. v1 (Nov 28): split items with masks, topic nodes and weighted `about` edges, embeddings as item features, kNN `similar` edges, hub-entity setting, isolated items per edge type; design options chosen by the author from the LLM's proposals |
+| Models and runner (train) | `src/pnews/train.py`, `src/pnews/evaluate.py`, `src/pnews/models/data.py`, `src/pnews/models/baselines.py`, `src/pnews/models/gnn.py`, `config/models.yml`, `tests/test_models.py` | LLM-generated | Model list and comparisons decided with the author; architectures, grids, threshold and selection rules, outputs chosen by the LLM |
 | Graph statistics notebook | `notebooks/graph_stats.ipynb` | LLM-generated | Counts, degrees, connectivity, centrality, homophily permutation test, chi-square tests; statistics chosen by the LLM from the author's list. v1 (Nov 28): topics and `similar`, per-relation item links and homophily, reading rewritten |
 | Scheduled fetch (schedule) | `src/pnews/schedule.py`, `tests/test_schedule.py` | LLM-generated | launchd agent around `pnews.collect`; launchd and the 6-hour interval chosen by the LLM |
 
@@ -371,3 +372,29 @@ Origin is one of: LLM-generated, handwritten, mixed.
   > no, let's update the network. That's what I meant in my previous message. Then we can start modelling.
 - **Choices made by the model (not specified in the prompts):** label halos and a vertical overlap-spreading loop for the network figure; per-relation item-link and homophily tables; clustering only for `similar` (entity/topic projections are cliques by construction); exact betweenness after timing it; chi-square test 2 on entities before the 2+ filter; the written reading of the results
 - **Files produced/changed:** `src/pnews/graph.py` (figure labels, `to_networkx(layout=...)`), `report/figures/graph_v1_network.png`, `notebooks/graph_stats.ipynb`, `PROJECT_PLAN.md`, `README.md`, `VALIDATION_LOG.md`, this file
+
+### 2026-11-28 · Models and multi-seed runner
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) via Claude Code
+- **Prompts (verbatim):**
+  > Let's discuss modelling before starting implementation.
+  > - What is label propagation?
+  > - We have to decide on the graph model we will be using.
+
+  > so label propagation is a separate model, correct?
+
+  > Similar edges are ok.
+  >
+  > So we have:
+  > - Logistic regression
+  > - random forest
+  > - gradient-boosted trees
+  > - label propagation
+  > - GCN (all four node types)
+  > - TransformerConv
+  > - MLP (control)
+  >
+  > do the first 4 also use embeddings for training?
+
+  > yes to both, update the plan and start building. I'll run them at the end so do not start running them.
+- **Choices made by the model (not specified in the prompts):** one graph of all node types with a per-type input layer; TransformerConv with a learned edge-type embedding (edge_dim 16, 4 heads) instead of HGT; shared training loop (weighted BCE, Adam, early stopping on validation PR-AUC, best epoch kept); grids and seeds in `config/models.yml`; threshold per run tuned on validation for F1; selection by mean validation PR-AUC; test scored only with `--test`, guarded against overwriting; label propagation with self-normalized cosine weights and the train share for unreached items; source-only smoothing toward the train share; persona reference row (hard label for F1, P(more_like_this) for PR-AUC); CPU and deterministic algorithms
+- **Files produced/changed:** `src/pnews/train.py`, `src/pnews/evaluate.py`, `src/pnews/models/data.py`, `src/pnews/models/baselines.py`, `src/pnews/models/gnn.py` (new), `config/models.yml` (new), `tests/test_models.py` (new), `PROJECT_PLAN.md`, `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file
