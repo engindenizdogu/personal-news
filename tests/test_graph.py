@@ -83,3 +83,105 @@ def test_gexf_export_round_trip(tmp_path):
     assert g.nodes["entity:organization:openai"]["degree"] == 3
     assert g.nodes["item:i1"]["source_id"] == "a"
     assert {d["relation"] for _, _, d in g.edges(data=True)} == {"from", "mentions"}
+
+
+# ---------------------------------------------------------------- v1: split, topics, embeddings, similar
+
+import numpy as np  # noqa: E402
+
+TOPICS = [{"id": "ai", "desc": "x"}, {"id": "science", "desc": "y"}]
+TOPIC_ROWS = [
+    {"item_id": "i1", "topics": ["science", "ai"], "probs": {"ai": 0.9, "science": 0.6}},
+    {"item_id": "i2", "topics": ["ai"], "probs": {"ai": 0.8, "science": 0.1}},
+    {"item_id": "i3", "topics": ["science"], "probs": {"ai": 0.2, "science": 0.7}},
+]
+SPLIT = {"i1": "train", "i2": "validation", "i3": "test"}
+# i1 and i2 point the same way; i3 is orthogonal to both.
+EMB = (np.array([[1.0, 0.0], [0.0, 1.0], [0.96, 0.28]], dtype=np.float32), {"i1": 0, "i3": 1, "i2": 2})
+
+
+def build_v1(**kw):
+    args = dict(split=SPLIT, topic_rows=TOPIC_ROWS, topic_list=TOPICS, embeddings=EMB, similar={"k": 1})
+    args.update(kw)
+    return graph.build_graph(ITEMS, ROWS, FEEDS, 1, **args)
+
+
+def test_v1_split_items_masks_and_features():
+    data, nodes = build_v1()
+    assert [i["id"] for i in nodes["item"]] == ["i1", "i2", "i3"] and nodes["item"][2]["split"] == "test"
+    assert data["item"].train_mask.tolist() == [True, False, False]
+    assert data["item"].val_mask.tolist() == [False, True, False]
+    assert data["item"].test_mask.tolist() == [False, False, True]
+    assert data["item"].x.tolist()[1] == [np.float32(0.96).item(), np.float32(0.28).item()]  # i2's row, by item_id
+    assert not any(k in data["item"] for k in ("y", "label"))  # no labels in the graph
+
+
+def test_v1_about_edges_weighted_by_probability():
+    data, nodes = build_v1()
+    assert [t["id"] for t in nodes["topic"]] == ["ai", "science"]
+    assert data[graph.ABOUT].edge_index.tolist() == [[0, 0, 1, 2], [0, 1, 0, 1]]
+    assert data[graph.ABOUT].edge_weight.tolist() == [np.float32(x).item() for x in (0.9, 0.6, 0.8, 0.7)]
+    assert data["topic"].x.shape == (2, 2)
+
+
+def test_knn_pairs_union_threshold_and_ties():
+    x = np.array([[1, 0], [1, 0], [0, 1], [0.8, 0.6]], dtype=np.float32)
+    # k=1: 0<->1 (cos 1); 3 -> 0 (0.8, tie with 1 goes to the lower index); 2 -> 3 (0.6)
+    assert graph.knn_pairs(x, 1) == [(0, 1, 1.0), (0, 3, 0.8), (2, 3, 0.6)]
+    assert graph.knn_pairs(x, 1, min_cosine=0.7) == [(0, 1, 1.0), (0, 3, 0.8)]
+    assert graph.knn_pairs(x[:1], 3) == []
+
+
+def test_v1_similar_edges_and_isolation_stats():
+    data, nodes = build_v1()
+    # i1-i2 cosine 0.96; i3's nearest is i2 (0.28) -> 2 undirected pairs with k=1
+    assert data[graph.SIMILAR].edge_index.tolist() == [[0, 1], [1, 2]]
+    s = graph.compute_stats(data, nodes)
+    assert s["edges"]["about"] == 4 and s["edges"]["similar"] == 2 and s["nodes"]["topic"] == 2
+    assert s["isolated_items"]["similar"] == 0 and s["isolated_items"]["any edge type"] == 0
+    assert s["split"] == {"train": 1, "validation": 1, "test": 1}
+    data, nodes = build_v1(similar={"k": 1, "min_cosine": 0.5})
+    s = graph.compute_stats(data, nodes)
+    assert s["edges"]["similar"] == 1 and s["isolated_items"]["similar"] == 1
+    assert "| similar | 1 | 33.3% |" in graph.stats_markdown(s, "t")
+
+
+def test_v1_hub_entities_dropped_by_share():
+    data, nodes = build_v1(max_entity_share=0.5)  # openai is in 3 of 3 items
+    assert "organization:openai" not in {e["id"] for e in nodes["entity"]}
+    assert nodes["dropped_hub_entities"][0]["id"] == "organization:openai"
+
+
+def test_v1_missing_inputs_fail_loudly():
+    import pytest
+
+    with pytest.raises(ValueError, match="no embedding"):
+        build_v1(embeddings=(EMB[0], {"i1": 0}))
+    with pytest.raises(ValueError, match="no topic row"):
+        build_v1(topic_rows=TOPIC_ROWS[:2])
+    with pytest.raises(ValueError, match="split items"):
+        build_v1(split={**SPLIT, "i4": "test"})  # i4 has no enrichment row
+    with pytest.raises(ValueError, match="need embeddings"):
+        build_v1(embeddings=None)
+
+
+def test_v1_undirected_save_and_gexf(tmp_path):
+    import networkx as nx
+    from torch_geometric.transforms import ToUndirected
+
+    data, nodes = build_v1()
+    und = ToUndirected()(data)
+    assert ("topic", "rev_about", "item") in und.edge_types
+    assert und[graph.SIMILAR].edge_index.size(1) == 4  # both directions
+    assert und[graph.SIMILAR].edge_weight.numel() == 4
+    path = tmp_path / "g.gexf"
+    graph.export_gexf(data, nodes, path, seed=1)
+    g = nx.read_gexf(path)
+    assert {d["relation"] for _, _, d in g.edges(data=True)} == {"from", "mentions", "about", "similar"}
+    assert g.nodes["item:i3"]["split"] == "test" and g.nodes["topic:ai"]["node_type"] == "topic"
+
+
+def test_v1_figures(tmp_path):
+    data, nodes = build_v1()
+    graph.plot_network(data, nodes, tmp_path / "n.png", seed=1, version="t")
+    assert (tmp_path / "n.png").stat().st_size > 0
