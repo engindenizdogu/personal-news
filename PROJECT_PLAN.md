@@ -128,14 +128,14 @@ Integration and write-up
 
 ## Course deliverables checklist
 - [ ] Pipeline design with data flow, module boundaries and validation steps
-- [ ] LLM-generated components, with all prompts saved (LLM and version) in `prompts/`
+- [x] LLM-generated components, with all prompts saved (LLM and version) in `prompts/` (runtime prompts versioned, stored with every cached output; code-generation prompts in `prompts/codegen-log.md`; keep it updated)
 - [ ] Report states which components were LLM-generated and which were written by hand
-- [ ] Validation log: test inputs, expected vs. actual, fixes made (`VALIDATION_LOG.md`)
+- [x] Validation log: test inputs, expected vs. actual, fixes made (`VALIDATION_LOG.md`; ongoing)
 - [ ] Single script or notebook that runs end to end
 - [ ] Fixed seeds and a README for reproduction
-- [ ] Baseline GCN; Transformer-based comparison (accuracy/F1, training time, stability across seeds, interpretability)
-- [ ] Non-graph baseline
-- [ ] Train/validation/test split, several seeds, mean ± std
+- [x] Baseline GCN; Transformer-based comparison (accuracy/F1, training time, stability across seeds, interpretability) — results_v1 and `pnews.explain`, Nov 28; write-up in the report
+- [x] Non-graph baseline
+- [x] Train/validation/test split, several seeds, mean ± std
 - [ ] Plain-English feedback grounded in model results
 - [ ] Report (~10 pages) with prompts and pipeline diagram as appendices
 
