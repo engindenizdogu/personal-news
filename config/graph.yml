@@ -11,7 +11,7 @@ exclude_file: config/exclude.yml
 
 # Keep an entity only if at least this many items mention it (2 drops dead ends for message
 # passing). max_entity_share drops hub entities mentioned by more than this share of items
-# (e.g. 0.05); null keeps them. Kept in v1 and tested in the ablations.
+# (e.g. 0.05); null keeps them. Kept in v1; not tested (no ablations, decided Nov 28).
 min_entity_items: 2
 max_entity_share: null
 

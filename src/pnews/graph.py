@@ -15,7 +15,7 @@ are never read here.
 
 Node features: item = text embedding (v1; none in v0), source = one-hot id, entity = one-hot
 type, topic = one-hot id. Entities need at least `min_entity_items` items; `max_entity_share`
-drops hub entities mentioned by more than that share of items (for the ablation; null keeps all).
+drops hub entities mentioned by more than that share of items (null keeps all, as in v1).
 
 Outputs:
     data/graphs/graph_<version>.pt           PyG HeteroData (git-ignored, rebuildable)
