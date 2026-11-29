@@ -31,7 +31,10 @@ build-backend = "uv_build"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # Fail on feedparser's issue-310 fallback warning: it means we read a remapped date key.
-filterwarnings = ["error::DeprecationWarning:feedparser"]
+filterwarnings = [
+    "error::DeprecationWarning:feedparser",
+    "ignore:`torch\\.jit\\.script` is deprecated:FutureWarning",  # raised by PyTorch Geometric on import
+]
 
 [tool.uv.sources]
 en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
