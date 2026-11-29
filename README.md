@@ -215,3 +215,12 @@ uv run python -m pnews.sparsity
 - Groups the test items into those that share no entity with another item, or have no `similar` edge, against the rest. Per group: how far the GCN and TransformerConv predictions move from the MLP's (same network, no message passing): mean score difference, mean percentile-rank difference, share of decisions that differ; accuracy against the reader as a footnote (the isolated groups have 1–2 reader positives, too few for F1 or PR-AUC)
 - Options: `--models gcn,transformer`, `--reference mlp`, `--config`, `--results`, `--tables`
 - Outputs: `report/tables/<version>_sparsity.md` and `.json`
+
+### 5c. Attention explanations (TransformerConv)
+```sh
+uv run python -m pnews.explain
+```
+- Run after `pnews.train --test`. The final run keeps predictions, not weights, so the selected TransformerConv setting is re-fitted once per seed (about 20 s for 5 seeds, CPU); it stops if the re-fitted scores differ from the saved predictions. Nothing is scored on test again
+- Reads each layer's attention (mean over the 4 heads): the share of each test item's attention that goes to its source, entities, topics and `similar` items, against those neighbours' share of its edges (mean ± std over seeds); and 5 example test items chosen by fixed rules (two highest-scored hits, lowest-scored miss, highest-scored false alarm, highest-scored entity-isolated item) with their most-attended neighbours
+- Options: `--top N` neighbours per example (default 6), `--config`, `--results`, `--tables`
+- Outputs: `report/tables/<version>_attention.md` and `.json`

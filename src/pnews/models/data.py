@@ -86,7 +86,8 @@ def prepare(hetero: HeteroData, nodes: dict, persona_rows: list[dict], ratings: 
     return ModelData(item_ids=ids, source_ids=[i["source_id"] for i in items], masks=masks, y=y,
                      persona_label=persona_label, persona_prob=persona_prob, reader_y=reader_y,
                      features=features, hetero=und, similar_edge_index=sim_ei, similar_weight=sim_w,
-                     info={"excluded_items": nodes.get("excluded_items", 0)})
+                     info={"excluded_items": nodes.get("excluded_items", 0),
+                           "nodes": nodes})  # names and metadata per node, for explanations (no labels)
 
 
 def load(cfg: dict) -> ModelData:

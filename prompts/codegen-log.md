@@ -25,6 +25,7 @@ Runtime prompts used by the pipeline (e.g. `enrich_v1.md`) are separate files in
 | Models and runner (train) | `src/pnews/train.py`, `src/pnews/evaluate.py`, `src/pnews/models/data.py`, `src/pnews/models/baselines.py`, `src/pnews/models/gnn.py`, `config/models.yml`, `tests/test_models.py` | LLM-generated | Model list and comparisons decided with the author; architectures, grids, threshold and selection rules, outputs chosen by the LLM |
 | Graph statistics notebook | `notebooks/graph_stats.ipynb` | LLM-generated | Counts, degrees, connectivity, centrality, homophily permutation test, chi-square tests; statistics chosen by the LLM from the author's list. v1 (Nov 28): topics and `similar`, per-relation item links and homophily, reading rewritten |
 | Connected vs. isolated (sparsity) | `src/pnews/sparsity.py`, `tests/test_sparsity.py` | LLM-generated | Label-free comparison (shift from the MLP) chosen by the author from the LLM's options; shift measures chosen by the LLM |
+| Attention explanations (explain) | `src/pnews/explain.py`, `tests/test_explain.py`; node names in `src/pnews/models/data.py` | LLM-generated | Re-fit check, head mean, layer choice, share vs. edge-share comparison and item choice rules chosen by the LLM |
 | Scheduled fetch (schedule) | `src/pnews/schedule.py`, `tests/test_schedule.py` | LLM-generated | launchd agent around `pnews.collect`; launchd and the 6-hour interval chosen by the LLM |
 
 Origin is one of: LLM-generated, handwritten, mixed.
@@ -408,3 +409,12 @@ Origin is one of: LLM-generated, handwritten, mixed.
   Answer to the model's question (only 1 of 14 entity-isolated test items is a reader positive): "Graph effect, no labels (Recommended)"
 - **Choices made by the model (not specified in the prompts):** both groupings (no shared entity; no `similar` edge); shift measures (mean score difference after averaging seeds, percentile-rank difference among all test items, decision flips with paired seeds); MLP as the reference; accuracy as a footnote; reads saved predictions only and refuses without a test run
 - **Files produced/changed:** `src/pnews/sparsity.py`, `tests/test_sparsity.py` (new), `report/tables/results_v1_sparsity.md` / `.json` (new), `PROJECT_PLAN.md`, `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file
+
+### 2026-11-28 · Attention explanations (TransformerConv)
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) via Claude Code
+- **Prompts (verbatim):**
+  > what is this task about? (about the plan item "Attention-based explanations for a few items")
+
+  > yes, commit and build it, you can run it
+- **Choices made by the model (not specified in the prompts):** re-fit of the selected setting per seed with a check against the saved predictions (weights were not saved); mean over heads; last layer for the examples, both layers in the summary; attention share per neighbour type compared with the edge share (uniform attention); five examples by fixed rules (two top hits, lowest miss, top false alarm, top entity-isolated item); node names kept in `ModelData.info`
+- **Files produced/changed:** `src/pnews/explain.py`, `tests/test_explain.py` (new), `src/pnews/models/data.py`, `report/tables/results_v1_attention.md` / `.json` (new), `PROJECT_PLAN.md`, `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file
