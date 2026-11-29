@@ -24,6 +24,7 @@ Runtime prompts used by the pipeline (e.g. `enrich_v1.md`) are separate files in
 | Graph builder (graph) | `src/pnews/graph.py`, `tests/test_graph.py`, `config/graph.yml` | LLM-generated | v0: items, sources, entities; statistics, two figures, GEXF export. v1 (Nov 28): split items with masks, topic nodes and weighted `about` edges, embeddings as item features, kNN `similar` edges, hub-entity setting, isolated items per edge type; design options chosen by the author from the LLM's proposals |
 | Models and runner (train) | `src/pnews/train.py`, `src/pnews/evaluate.py`, `src/pnews/models/data.py`, `src/pnews/models/baselines.py`, `src/pnews/models/gnn.py`, `config/models.yml`, `tests/test_models.py` | LLM-generated | Model list and comparisons decided with the author; architectures, grids, threshold and selection rules, outputs chosen by the LLM |
 | Graph statistics notebook | `notebooks/graph_stats.ipynb` | LLM-generated | Counts, degrees, connectivity, centrality, homophily permutation test, chi-square tests; statistics chosen by the LLM from the author's list. v1 (Nov 28): topics and `similar`, per-relation item links and homophily, reading rewritten |
+| Connected vs. isolated (sparsity) | `src/pnews/sparsity.py`, `tests/test_sparsity.py` | LLM-generated | Label-free comparison (shift from the MLP) chosen by the author from the LLM's options; shift measures chosen by the LLM |
 | Scheduled fetch (schedule) | `src/pnews/schedule.py`, `tests/test_schedule.py` | LLM-generated | launchd agent around `pnews.collect`; launchd and the 6-hour interval chosen by the LLM |
 
 Origin is one of: LLM-generated, handwritten, mixed.
@@ -398,3 +399,12 @@ Origin is one of: LLM-generated, handwritten, mixed.
   > yes to both, update the plan and start building. I'll run them at the end so do not start running them.
 - **Choices made by the model (not specified in the prompts):** one graph of all node types with a per-type input layer; TransformerConv with a learned edge-type embedding (edge_dim 16, 4 heads) instead of HGT; shared training loop (weighted BCE, Adam, early stopping on validation PR-AUC, best epoch kept); grids and seeds in `config/models.yml`; threshold per run tuned on validation for F1; selection by mean validation PR-AUC; test scored only with `--test`, guarded against overwriting; label propagation with self-normalized cosine weights and the train share for unreached items; source-only smoothing toward the train share; persona reference row (hard label for F1, P(more_like_this) for PR-AUC); CPU and deterministic algorithms
 - **Files produced/changed:** `src/pnews/train.py`, `src/pnews/evaluate.py`, `src/pnews/models/data.py`, `src/pnews/models/baselines.py`, `src/pnews/models/gnn.py` (new), `config/models.yml` (new), `tests/test_models.py` (new), `PROJECT_PLAN.md`, `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file
+
+### 2026-11-28 · Connected vs. isolated test items
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) via Claude Code
+- **Prompts (verbatim):**
+  > yes, commit and start the connected vs isolated part
+
+  Answer to the model's question (only 1 of 14 entity-isolated test items is a reader positive): "Graph effect, no labels (Recommended)"
+- **Choices made by the model (not specified in the prompts):** both groupings (no shared entity; no `similar` edge); shift measures (mean score difference after averaging seeds, percentile-rank difference among all test items, decision flips with paired seeds); MLP as the reference; accuracy as a footnote; reads saved predictions only and refuses without a test run
+- **Files produced/changed:** `src/pnews/sparsity.py`, `tests/test_sparsity.py` (new), `report/tables/results_v1_sparsity.md` / `.json` (new), `PROJECT_PLAN.md`, `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file

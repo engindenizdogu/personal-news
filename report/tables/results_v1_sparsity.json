@@ -1,0 +1,109 @@
+{
+  "reference": "mlp",
+  "models": [
+    "gcn",
+    "transformer"
+  ],
+  "groups": {
+    "entities:isolated": {
+      "n": 14,
+      "reader_positives": 1,
+      "persona_positives": 4,
+      "shift": {
+        "gcn": {
+          "score_shift": 0.14221815714285715,
+          "rank_shift": 0.14462809917355374,
+          "flips": 0.12857142857142856,
+          "seeds": 5
+        },
+        "transformer": {
+          "score_shift": 0.11536197142857142,
+          "rank_shift": 0.09533648170011806,
+          "flips": 0.1857142857142857,
+          "seeds": 5
+        }
+      },
+      "accuracy": {
+        "mlp": 0.7714285714285715,
+        "gcn": 0.8142857142857143,
+        "transformer": 0.7857142857142858
+      }
+    },
+    "entities:connected": {
+      "n": 350,
+      "reader_positives": 99,
+      "persona_positives": 97,
+      "shift": {
+        "gcn": {
+          "score_shift": 0.131354168,
+          "rank_shift": 0.11231011412829595,
+          "flips": 0.14342857142857143,
+          "seeds": 5
+        },
+        "transformer": {
+          "score_shift": 0.09223126857142859,
+          "rank_shift": 0.11217237308146398,
+          "flips": 0.148,
+          "seeds": 5
+        }
+      },
+      "accuracy": {
+        "mlp": 0.6914285714285715,
+        "gcn": 0.6805714285714285,
+        "transformer": 0.6599999999999999
+      }
+    },
+    "similar:isolated": {
+      "n": 14,
+      "reader_positives": 2,
+      "persona_positives": 2,
+      "shift": {
+        "gcn": {
+          "score_shift": 0.16981734285714287,
+          "rank_shift": 0.17276662731208184,
+          "flips": 0.11428571428571428,
+          "seeds": 5
+        },
+        "transformer": {
+          "score_shift": 0.12241747142857141,
+          "rank_shift": 0.17611176702085793,
+          "flips": 0.12857142857142856,
+          "seeds": 5
+        }
+      },
+      "accuracy": {
+        "mlp": 0.8571428571428571,
+        "gcn": 0.7714285714285715,
+        "transformer": 0.7857142857142857
+      }
+    },
+    "similar:connected": {
+      "n": 350,
+      "reader_positives": 98,
+      "persona_positives": 99,
+      "shift": {
+        "gcn": {
+          "score_shift": 0.13025020057142858,
+          "rank_shift": 0.11118457300275482,
+          "flips": 0.14400000000000002,
+          "seeds": 5
+        },
+        "transformer": {
+          "score_shift": 0.09194904857142858,
+          "rank_shift": 0.10894136166863441,
+          "flips": 0.1502857142857143,
+          "seeds": 5
+        }
+      },
+      "accuracy": {
+        "mlp": 0.688,
+        "gcn": 0.6822857142857142,
+        "transformer": 0.6599999999999999
+      }
+    }
+  },
+  "meta": {
+    "version": "results_v1",
+    "run_git_commit": "e6e79ce"
+  }
+}

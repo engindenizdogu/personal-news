@@ -206,3 +206,12 @@ uv run python -m pnews.train --test           # final run: also score the test i
 - `--test` scores the selected grid point of every model on the test items against the reader's ratings (main result) and the persona labels (secondary), mean ± std over seeds, next to the persona labels' own score against the reader. It refuses to overwrite existing test results (`--force`, or a new `version` in the config)
 - Outputs: `data/results/<version>/runs.jsonl` (every run: params, seed, validation metrics, epochs, seconds), `predictions.jsonl` (selected grid points: score and prediction per validation item, and per test item with `--test`), `meta.json` (time, git commit, graph version); `report/tables/<version>_validation.md`; with `--test`, `report/tables/<version>.md` and `.json`
 - Runs on the CPU, with seeds from the config and deterministic algorithms where PyTorch offers them
+
+### 5b. Connected vs. isolated test items
+```sh
+uv run python -m pnews.sparsity
+```
+- Run after `pnews.train --test`: reads `data/results/<version>/predictions.jsonl` and trains or scores nothing new (refuses if the run has no test predictions)
+- Groups the test items into those that share no entity with another item, or have no `similar` edge, against the rest. Per group: how far the GCN and TransformerConv predictions move from the MLP's (same network, no message passing): mean score difference, mean percentile-rank difference, share of decisions that differ; accuracy against the reader as a footnote (the isolated groups have 1–2 reader positives, too few for F1 or PR-AUC)
+- Options: `--models gcn,transformer`, `--reference mlp`, `--config`, `--results`, `--tables`
+- Outputs: `report/tables/<version>_sparsity.md` and `.json`
