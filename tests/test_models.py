@@ -215,6 +215,15 @@ def test_runner_selects_on_validation_and_scores_test_once(data, tmp_path):
     assert {p["split"] for p in preds} == {"validation", "test"}
 
 
+def test_test_table_has_both_label_sets_and_render_matches(data, tmp_path):
+    train.run(CFG, data, ["lr"], True, tmp_path / "out", tmp_path / "tables")
+    table = (tmp_path / "tables" / "t.md").read_text()
+    assert "## Against the reader's ratings" in table and "## Against the persona labels" in table
+    assert table.count("| model | F1 | PR-AUC | precision | recall | κ | seconds per run |") == 2
+    assert table.count("| lr |") == 2
+    assert train.render_test_table(CFG, data, tmp_path / "out", tmp_path / "tables") == table
+
+
 def test_persona_reference_uses_hard_labels(data):
     ref = train.persona_reference(data, "more_like_this")
     test = data.masks["test"]

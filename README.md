@@ -28,8 +28,8 @@ uv run python -m pnews.label                  # persona labels (decision model)
 - Every step is incremental: only new items are fetched or sent; everything else comes from the caches. A day's run is a few cents
 - If `content` reports `http_error` 429 for a site (rate limit, as with Hugging Face on Nov 27), retry later with `uv run python -m pnews.content --retry-failed --source <id>`; the next `enrich`/`topics`/`label` run re-sends only the items whose text changed
 - Some feeds roll over within a day or two (Al Jazeera: 25 items, all from one day; BBC World: ~2 days), so a once-a-day run misses some of their items. That only means fewer items from them, not biased data
-- After the collection freeze date, stop running `collect`; the split uses items up to that date
-- Don't run two of these at the same time: the steps append to shared files without a lock. The launchd agent below is uninstalled while collection is manual
+- Collecting after the freeze (`freeze_at` in `config/split.yml`) is safe: the split, the graph, the models and the persona labels use only items collected up to that date. Later items are for the feed app (experimental extension in `PROJECT_PLAN.md`)
+- Don't run two of these at the same time: the steps append to shared files without a lock.
 
 ### 1. Collect
 ```sh
@@ -43,19 +43,6 @@ uv run python -m pnews.collect --since 2026  # keep only items published on/afte
 - `--since DATE` (`YYYY`, `YYYY-MM` or `YYYY-MM-DD`, UTC): skip items published before DATE and items with no date. Skipped items are not stored, but stay in the raw XML snapshot
 - Options: `--feeds`, `--out`, `--raw-dir` override the default paths
 - Each row starts with `item_id`, a 16-character hash of the normalized URL. It is the key that every later stage (content, enrichment, ratings, graph) uses to refer to an item
-
-#### Scheduled fetch (macOS)
-Optional; not in use since Nov 27 (collection is run by hand, see 0). Several feeds keep only a few days of items; this runs `collect` on a schedule instead.
-```sh
-uv run python -m pnews.schedule install     # launchd agent: collect --since 2026 at 00, 06, 12, 18 h; runs once right away
-uv run python -m pnews.schedule status      # loaded or not, last exit code, end of the log
-uv run python -m pnews.schedule uninstall   # unload and delete the agent
-```
-- Writes `~/Library/LaunchAgents/com.pnews.collect.plist`; output, with a timestamp per run, appended to `logs/collect.log` (git-ignored)
-- launchd, not cron: a run missed while the laptop sleeps starts when it wakes
-- Options for `install`: `--hours 0,6,12,18`, `--since 2026` (passed to `pnews.collect`), `--no-run-now`; for `status`: `--lines N` (log lines shown, default 20)
-- If the repo is under `~/Desktop` or `~/Documents`, macOS blocks background jobs from reading it ("Operation not permitted" in the log) until `uv` is allowed in System Settings → Privacy & Security, or the repo is moved elsewhere
-- The agent stores absolute paths: after moving the repo, run `install` again from the new location
 
 ### 2. Content (article text)
 ```sh
@@ -113,7 +100,7 @@ uv run python -m pnews.label                    # every selected item not yet ca
 ```
 - Model: `perplexity/pplx-decider-v1.2` on OpenRouter's decisions API, settings in `config/decisions.yml` (`labels`). One `choice` question per item: more_like_this / neutral / show_less, with a probability for each. About $0.00003 per item
 - Question: `prompts/label_question_v1.md`; the reader's persona (`prompts/persona_v2.md`; v1 was written before any labels, v2 revised it after a first pass) is filled into the question's instructions
-- Input: the same as topics and enrichment (source, title and article text up to 2,500 words; the feed summary where there is no article text). The reader's rating form shows the same text. All items are labelled; the per-source cap of 150 is applied when the split is built
+- Input: the same as topics and enrichment (source, title and article text up to 2,500 words; the feed summary where there is no article text). The reader's rating form shows the same text. Only items collected up to the split's `freeze_at` (`config/split.yml`, `--split-config`) are labelled; later items get labels from the reader only, and the run prints how many it skipped. The per-source cap of 150 is applied when the split is built
 - Use: training and validation labels only. Never item features; the test set is scored on the reader's own ratings
 - Outputs: `data/labels/cache.jsonl` (raw responses keyed by model, question and persona version, article and question; refused answers are not cached) and `data/labels/persona_labels.jsonl` (`label`, `probs`, `confidence`), rebuilt on every run. Options as for topics: `--source`, `--all-items`, `--env-file`, paths
 - Prints the label distribution, the mean probability of the chosen label, per-source counts and the cost
@@ -198,13 +185,15 @@ uv run python -m pnews.train --check          # inputs only: counts and shapes, 
 uv run python -m pnews.train                  # all models, validation only (tuning)
 uv run python -m pnews.train --models gcn,mlp # a subset (rewrites the validation table with only these)
 uv run python -m pnews.train --test           # final run: also score the test items, once
+uv run python -m pnews.train --render         # rewrite the test table from the saved test results
 ```
 - Run after `pnews.graph`'s inputs exist (split, topics, embeddings) and the reader has rated the test items. The graph is rebuilt from `config/graph.yml` on each run (a few seconds), so the models always match the config
 - Settings in `config/models.yml`: models and their hyperparameter grids, 5 seeds, shared neural settings (2 layers, up to 300 epochs, early stopping after 30 epochs without a better validation PR-AUC)
 - Models: source-only; logistic regression, random forest and gradient-boosted trees on (a) the item embedding and (b) embedding + source one-hot + topic multi-hot; label propagation on the `similar` edges; MLP control, GCN and TransformerConv (edge-type embeddings) on one graph of all four node types (`src/pnews/models/`)
 - Labels: persona labels train (train items) and tune (validation items); binary, more_like_this vs. rest. Each run's decision threshold is tuned on validation for F1; each model's grid point is chosen by mean validation PR-AUC over seeds. Without `--test`, nothing is scored on test
-- `--test` scores the selected grid point of every model on the test items against the reader's ratings (main result) and the persona labels (secondary), mean ± std over seeds, next to the persona labels' own score against the reader. It refuses to overwrite existing test results (`--force`, or a new `version` in the config)
+- `--test` scores the selected grid point of every model on the test items against the reader's ratings (main result) and the persona labels (secondary), mean ± std over seeds, as two tables with the same metrics (F1, PR-AUC, precision, recall, κ); the reader table has a reference row with the persona labels' own score against the reader. It refuses to overwrite existing test results (`--force`, or a new `version` in the config)
 - Outputs: `data/results/<version>/runs.jsonl` (every run: params, seed, validation metrics, epochs, seconds), `predictions.jsonl` (selected grid points: score and prediction per validation item, and per test item with `--test`), `meta.json` (time, git commit, graph version); `report/tables/<version>_validation.md`; with `--test`, `report/tables/<version>.md` and `.json`
+- `--render` rewrites `report/tables/<version>.md` from the saved `.json` and `runs.jsonl` (no training; the test split is not scored again), e.g. after a change to the table layout
 - Runs on the CPU, with seeds from the config and deterministic algorithms where PyTorch offers them
 
 ### 5b. Connected vs. isolated test items

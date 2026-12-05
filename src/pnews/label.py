@@ -10,8 +10,10 @@ These labels train and validate the models. They are never item features, and th
 set is scored on the reader's own ratings, not on these (see PROJECT_PLAN.md).
 
 Input: the same as pnews.topics and pnews.enrich (source, title and article text cut to
-max_input_words; the feed summary where there is no article text). Every item is labelled;
-the per-source cap is applied later, when the split is built.
+max_input_words; the feed summary where there is no article text). Only items collected up to
+the split's `freeze_at` (config/split.yml) are labelled: items collected after the freeze get
+labels from the reader only, never from the persona (decided Dec 5). The per-source cap is
+applied later, when the split is built.
 
 Caching: every usable response is stored raw in data/labels/cache.jsonl, keyed by a hash of
 (model, prompt version, persona version, state, question). The persona text is part of the
@@ -92,6 +94,10 @@ def input_hash(model: str, prompt_version: str, persona_version: str, state: str
     return hashlib.sha256(json.dumps(key, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
+def _ts(value: str) -> datetime:
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
 # ---------------------------------------------------------------- answer
 
 
@@ -140,6 +146,11 @@ def run(args) -> int:
     question = load_question(Path(lcfg["prompt_file"]), load_persona(Path(lcfg["persona_file"])))
     labels = list(question["criteria"])
     feeds, items, content = select_items(args)
+    freeze = _ts(yaml.safe_load(args.split_config.read_text(encoding="utf-8"))["freeze_at"])
+    after = [i for i in items if _ts(i["first_seen_at"]) > freeze]
+    items = [i for i in items if _ts(i["first_seen_at"]) <= freeze]
+    if after:
+        print(f"{len(after)} items collected after the freeze ({freeze.isoformat()}) skipped: no persona labels for them")
 
     jobs = []
     for item in items:
@@ -233,6 +244,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--content", type=Path, default=Path("data/content.jsonl"))
     ap.add_argument("--cache", type=Path, default=Path("data/labels/cache.jsonl"))
     ap.add_argument("--out", type=Path, default=Path("data/labels/persona_labels.jsonl"))
+    ap.add_argument("--split-config", type=Path, default=Path("config/split.yml"),
+                    help="its freeze_at: items collected later are not labelled")
     ap.add_argument("--source", action="append", help="only this source_id (repeatable)")
     ap.add_argument("--all-items", action="store_true", help="also items without a content record (uses the feed summary)")
     ap.add_argument("--limit", type=int, help="send at most N requests this run")

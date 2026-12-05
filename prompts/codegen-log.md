@@ -26,7 +26,7 @@ Runtime prompts used by the pipeline (e.g. `enrich_v1.md`) are separate files in
 | Graph statistics notebook | `notebooks/graph_stats.ipynb` | LLM-generated | Counts, degrees, connectivity, centrality, homophily permutation test, chi-square tests; statistics chosen by the LLM from the author's list. v1 (Nov 28): topics and `similar`, per-relation item links and homophily, reading rewritten |
 | Connected vs. isolated (sparsity) | `src/pnews/sparsity.py`, `tests/test_sparsity.py` | LLM-generated | Label-free comparison (shift from the MLP) chosen by the author from the LLM's options; shift measures chosen by the LLM |
 | Attention explanations (explain) | `src/pnews/explain.py`, `tests/test_explain.py`; node names in `src/pnews/models/data.py` | LLM-generated | Re-fit check, head mean, layer choice, share vs. edge-share comparison and item choice rules chosen by the LLM |
-| Scheduled fetch (schedule) | `src/pnews/schedule.py`, `tests/test_schedule.py` | LLM-generated | launchd agent around `pnews.collect`; launchd and the 6-hour interval chosen by the LLM |
+| Scheduled fetch (schedule), removed Dec 5 | `src/pnews/schedule.py`, `tests/test_schedule.py` (deleted) | LLM-generated | launchd agent around `pnews.collect`; launchd and the 6-hour interval chosen by the LLM. Removed Dec 5 (author: collection only by hand) |
 
 Origin is one of: LLM-generated, handwritten, mixed.
 

@@ -14,13 +14,15 @@ Outputs:
     data/results/<version>/predictions.jsonl   selected grid points: score and prediction per item
                                                (validation items; test items with --test)
     report/tables/<version>_validation.md      selected grid point and validation scores per model
-    report/tables/<version>.md / .json         test results (--test only)
+    report/tables/<version>.md / .json         test results (--test only): one table against the reader,
+                                               one against the persona labels, same metrics
 
 Usage:
     uv run python -m pnews.train --check          # inputs only: counts, shapes, no training
     uv run python -m pnews.train                  # all models, validation only
     uv run python -m pnews.train --models gcn,mlp # a subset
     uv run python -m pnews.train --test           # final run: also score test (once)
+    uv run python -m pnews.train --render         # rewrite the test table from saved results
 """
 
 from __future__ import annotations
@@ -147,24 +149,52 @@ def validation_table(results: list[dict], cfg: dict, data: ModelData) -> str:
     return "\n".join(lines) + "\n"
 
 
-def test_table(results: list[dict], tests: dict, ref: dict, cfg: dict, data: ModelData) -> str:
+TABLE_METRICS = (("f1", "F1"), ("pr_auc", "PR-AUC"), ("precision", "precision"), ("recall", "recall"), ("kappa", "κ"))
+
+
+def test_table(summaries: dict, seconds: dict, ref: dict, cfg: dict, data: ModelData) -> str:
+    """Two tables with the same metrics: against the reader's ratings (main), then against the
+    persona labels (secondary). `summaries`: model name -> test summary ({"reader": ..., "persona": ...})."""
     test = data.masks["test"]
+    head = "| model | " + " | ".join(name for _, name in TABLE_METRICS) + " | seconds per run |"
+    rule = "|---|" + "---:|" * (len(TABLE_METRICS) + 1)
+
+    def rows(who: str) -> list[str]:
+        return [f"| {name} | " + " | ".join(_fmt(s[who][m]) for m, _ in TABLE_METRICS) + f" | {seconds[name]:.1f} |"
+                for name, s in summaries.items()]
+
     lines = [f"# {cfg['version']}: test results", "",
              f"Test items: {int(test.sum())} ({data.info.get('excluded_items', 0)} items on the exclusion list left out of the graph). "
-             f"Main result: against the reader's ratings ({int(data.reader_y[test].sum())} more_like_this). Secondary: against "
-             f"the persona labels ({int(data.y[test].sum())} more_like_this). Mean ± std over {len(cfg['seeds'])} seeds; "
-             "selected grid point and threshold from validation only.", "",
-             "| model | reader F1 | reader PR-AUC | reader precision | reader recall | reader κ | persona F1 | persona PR-AUC | seconds per run |",
-             "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
-             f"| *persona labels (reference)* | {ref['f1']:.3f} | {ref['pr_auc']:.3f} | {ref['precision']:.3f} | "
-             f"{ref['recall']:.3f} | {ref['kappa']:.3f} | — | — | — |"]
-    for r in results:
-        s = tests[r["name"]]["summary"]
-        secs = np.mean([x["seconds"] for x in r["points"][r["best"]]["runs"]])
-        lines.append(f"| {r['name']} | {_fmt(s['reader']['f1'])} | {_fmt(s['reader']['pr_auc'])} | "
-                     f"{_fmt(s['reader']['precision'])} | {_fmt(s['reader']['recall'])} | {_fmt(s['reader']['kappa'])} | "
-                     f"{_fmt(s['persona']['f1'])} | {_fmt(s['persona']['pr_auc'])} | {secs:.1f} |")
+             f"Mean ± std over {len(cfg['seeds'])} seeds; selected grid point and threshold from validation only. "
+             "The same predictions are scored twice: against the reader's ratings (main result) and against the persona "
+             "labels the models were trained on (secondary).", "",
+             f"## Against the reader's ratings ({int(data.reader_y[test].sum())} more_like_this)", "",
+             head, rule,
+             "| *persona labels (reference)* | " + " | ".join(f"{ref[m]:.3f}" for m, _ in TABLE_METRICS) + " | — |",
+             *rows("reader"), "",
+             f"## Against the persona labels ({int(data.y[test].sum())} more_like_this)", "",
+             "How well each model imitates the labeller it was trained on. No reference row: the persona labels "
+             "score 1 against themselves.", "",
+             head, rule, *rows("persona")]
     return "\n".join(lines) + "\n"
+
+
+def render_test_table(cfg: dict, data: ModelData, out_dir: Path, tables: Path) -> str:
+    """Rewrite <version>.md from the saved test results (<version>.json and runs.jsonl): no training,
+    no rescoring of the test split."""
+    saved = json.loads((tables / f"{cfg['version']}.json").read_text(encoding="utf-8"))
+    runs = [json.loads(l) for l in (out_dir / cfg["version"] / "runs.jsonl").read_text(encoding="utf-8").splitlines()]
+    summaries = {name: m["test"] for name, m in saved["models"].items()}
+    seconds = {name: float(np.mean([r["seconds"] for r in runs if r["model"] == name and r["selected"]])) for name in summaries}
+    table = test_table(summaries, seconds, saved["persona_reference"], cfg, data)
+    (tables / f"{cfg['version']}.md").write_text(table, encoding="utf-8")
+    return table
+
+
+def _test_inputs(results: list[dict], tests: dict) -> tuple[dict, dict]:
+    summaries = {r["name"]: tests[r["name"]]["summary"] for r in results}
+    seconds = {r["name"]: float(np.mean([x["seconds"] for x in r["points"][r["best"]]["runs"]])) for r in results}
+    return summaries, seconds
 
 
 def _git_commit() -> str | None:
@@ -199,7 +229,7 @@ def write_outputs(results: list[dict], data: ModelData, cfg: dict, out_dir: Path
     (out_dir / "meta.json").write_text(json.dumps(meta, indent=2))
     (tables / f"{cfg['version']}_validation.md").write_text(validation_table(results, cfg, data), encoding="utf-8")
     if tests is not None:
-        (tables / f"{cfg['version']}.md").write_text(test_table(results, tests, ref, cfg, data), encoding="utf-8")
+        (tables / f"{cfg['version']}.md").write_text(test_table(*_test_inputs(results, tests), ref, cfg, data), encoding="utf-8")
         summary = {"meta": meta, "persona_reference": ref, "models": {
             r["name"]: {"selected": r["points"][r["best"]]["grid_params"], "test": tests[r["name"]]["summary"]} for r in results}}
         (tables / f"{cfg['version']}.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
@@ -224,7 +254,7 @@ def run(cfg: dict, data: ModelData, names: list[str] | None, test: bool, out_dir
     write_outputs(results, data, cfg, out_dir / cfg["version"], tables, tests, ref)
     print(validation_table(results, cfg, data))
     if test:
-        print(test_table(results, tests, ref, cfg, data))
+        print(test_table(*_test_inputs(results, tests), ref, cfg, data))
     return results
 
 
@@ -250,6 +280,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--test", action="store_true", help="final run: also score the test items")
     ap.add_argument("--force", action="store_true", help="with --test: overwrite existing test results")
     ap.add_argument("--check", action="store_true", help="load inputs and print counts only; no training")
+    ap.add_argument("--render", action="store_true",
+                    help="rewrite the test table from the saved test results; no training, test not rescored")
     ap.add_argument("--out-dir", type=Path, default=Path("data/results"))
     ap.add_argument("--tables", type=Path, default=Path("report/tables"))
     args = ap.parse_args(argv)
@@ -261,6 +293,9 @@ def main(argv: list[str] | None = None) -> int:
     data = model_data.load(cfg)
     if args.check:
         print(check(data))
+        return 0
+    if args.render:
+        print(render_test_table(cfg, data, args.out_dir, args.tables))
         return 0
     if args.test and (args.tables / f"{cfg['version']}.md").exists() and not args.force:
         print(f"test results for {cfg['version']} already exist; the test split is scored once per final run. "

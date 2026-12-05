@@ -60,15 +60,17 @@ def test_input_hash_changes_with_persona_and_model():
 def _files(tmp_path, sources=("src",), n=1):
     feeds = "".join(f'  - {{id: {s}, name: {s.upper()}, url: "https://{s}/f"}}\n' for s in sources)
     (tmp_path / "feeds.yml").write_text("feeds:\n" + feeds)
-    items = [{"item_id": f"{s}{i}", "source_id": s, "title": f"T {s}{i}", "summary": "x", "url": f"https://{s}/{i}"}
-             for s in sources for i in range(n)]
+    items = [{"item_id": f"{s}{i}", "source_id": s, "title": f"T {s}{i}", "summary": "x", "url": f"https://{s}/{i}",
+              "first_seen_at": "2026-11-01T00:00:00Z"} for s in sources for i in range(n)]
+    (tmp_path / "split.yml").write_text('freeze_at: "2026-11-28T05:00:00Z"\n')
     (tmp_path / "items.jsonl").write_text("".join(json.dumps(i) + "\n" for i in items))
     (tmp_path / "content.jsonl").write_text("".join(
         json.dumps({"item_id": i["item_id"], "status": "ok", "text": "A new open-source model was released."}) + "\n"
         for i in items))
     return ["--feeds", str(tmp_path / "feeds.yml"), "--items", str(tmp_path / "items.jsonl"),
             "--content", str(tmp_path / "content.jsonl"), "--cache", str(tmp_path / "cache.jsonl"),
-            "--out", str(tmp_path / "labels.jsonl"), "--env-file", str(tmp_path / "none.env")]
+            "--out", str(tmp_path / "labels.jsonl"), "--env-file", str(tmp_path / "none.env"),
+            "--split-config", str(tmp_path / "split.yml")]
 
 
 def test_run_caches_and_reuses(tmp_path, monkeypatch):
@@ -106,3 +108,20 @@ def test_per_source_dry_run(tmp_path, capsys):
     argv = _files(tmp_path, sources=("a", "b"), n=3)
     label.main(argv + ["--per-source", "2", "--dry-run"])
     assert "4 items selected" in capsys.readouterr().out
+
+
+def test_items_after_the_freeze_are_not_labelled(tmp_path, monkeypatch, capsys):
+    argv = _files(tmp_path, n=2)
+    items = [json.loads(l) for l in (tmp_path / "items.jsonl").read_text().splitlines()]
+    items[1]["first_seen_at"] = "2026-12-05T21:43:00Z"
+    (tmp_path / "items.jsonl").write_text("".join(json.dumps(i) + "\n" for i in items))
+    monkeypatch.setenv("OPENROUTER_API_KEY", "k")
+    sent = []
+    monkeypatch.setattr(label, "call_decisions", lambda cfg, model, state, *a: sent.append(state) or {
+        "answers": {"rating": choice("neutral")}, "model": model, "provider": "fake", "usage": None})
+    label.main(argv)
+    out = capsys.readouterr().out
+    assert "1 items collected after the freeze" in out and "1 items selected" in out
+    assert len(sent) == 1
+    rows = [json.loads(l) for l in (tmp_path / "labels.jsonl").read_text().splitlines()]
+    assert [r["item_id"] for r in rows] == [items[0]["item_id"]]
