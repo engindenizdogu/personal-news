@@ -182,3 +182,27 @@ def test_rules_then_apply(tmp_path):
     fixes = (tmp_path / "fixes.yml").read_text()
     assert "Open AI" in fixes and "Altman" in fixes
     assert "before | after" in (tmp_path / "tables" / "entity_rules.md").read_text()
+
+
+def test_worksheet_caps_entities_except_on_recall_items(tmp_path):
+    many = [ent(f"Org {c}", "organization") for c in "ABCDEFGHIJKL"]
+    rows = [row("short", "a", many, words=100), row("long", "b", many, words=5000)]
+    argv = _setup(tmp_path, rows)
+    audit.main(["sample", *argv])
+    ws = audit.read_csv(tmp_path / "audit" / "entity_worksheet.csv")
+    per_item = {i: [r["name"] for r in ws if r["item_id"] == i] for i in ("short", "long")}
+    assert len(per_item["short"]) == 12  # recall item: all entities
+    assert len(per_item["long"]) == CFG["entities_per_item"]
+    assert per_item["long"] == sorted(per_item["long"])  # original order kept
+    assert audit.pick_entities(many, 8, 626, "long") == audit.pick_entities(many, 8, 626, "long")  # seeded
+    assert audit.pick_entities(many, 8, 626, "long") != audit.pick_entities(many, 8, 626, "other")
+
+
+def test_select_for_review_keeps_the_biggest_fixes_and_all_hubs():
+    issues = audit.find_issues(RULE_ROWS, 0.92, top=1)
+    kept, info = audit.select_for_review(issues, top=1)
+    fixes = [i for i in kept if i["kind"] != "high_degree"]
+    best = max(i["affected_items"] for i in issues if i["kind"] != "high_degree")
+    assert len(fixes) == 1 and fixes[0]["affected_items"] == best
+    assert [i["kind"] for i in kept][-1] == "high_degree" and [i["id"] for i in kept] == list(range(1, len(kept) + 1))
+    assert info["kept"] == 1 and info["candidates"] == len(issues) - 1

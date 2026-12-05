@@ -4,10 +4,13 @@ The midterm pipeline only *verified* entities (schema, mention found in the text
 This module *validates* them, in three steps (see PROJECT_PLAN.md):
 
 1. Expert check of a seeded sample (`sample`, then the author fills in the worksheet, then `score`):
-   precision, type accuracy, and recall on short items; spaCy scored on the same items.
+   precision, type accuracy, and recall on short items; spaCy scored on the same items. The
+   worksheet holds up to `entities_per_item` random entities per item (seeded); recall items keep
+   all of theirs, since recall needs every extracted entity judged.
 2. spaCy NER as an independent reference over all items (`spacy`): how often the two agree.
 3. Rule checks over all items (`rules`): one entity under several types, near-duplicate names,
-   entities in the most items. The author approves fixes in the review file; `apply` writes
+   entities in the most items. The review file keeps the `review_top` fix candidates that change
+   the most items, plus the high-degree list. The author approves fixes in it; `apply` writes
    them to config/entity_fixes.yml, which pnews.enrich applies when it rebuilds its output
    from the cache (no API calls). Reports entity and isolated-item counts before and after.
 
@@ -45,7 +48,8 @@ VERDICTS = ("ok", "wrong_type", "not_entity", "wrong_name")
 WORKSHEET_FIELDS = ["row", "item_no", "item_id", "source_id", "recall_item", "entity_id", "name", "type", "mention",
                     "context", "verdict", "correct_value", "note"]
 MISSED_FIELDS = ["item_id", "name", "type", "mention", "note"]
-REVIEW_FIELDS = ["id", "kind", "type", "entity", "other", "items", "other_items", "suggestion", "action", "note"]
+REVIEW_FIELDS = ["id", "kind", "type", "entity", "other", "items", "other_items", "affected_items", "suggestion",
+                 "action", "note"]
 
 
 # ---------------------------------------------------------------- loading
@@ -53,8 +57,8 @@ REVIEW_FIELDS = ["id", "kind", "type", "entity", "other", "items", "other_items"
 
 def load_config(path: Path) -> dict:
     cfg = yaml.safe_load(path.read_text(encoding="utf-8"))
-    missing = {"seed", "sample_size", "recall_items", "recall_max_words", "spacy_model", "spacy_types",
-               "near_duplicate_ratio", "high_degree_top", "tech_sources"} - cfg.keys()
+    missing = {"seed", "sample_size", "recall_items", "recall_max_words", "entities_per_item", "spacy_model",
+               "spacy_types", "near_duplicate_ratio", "high_degree_top", "review_top", "tech_sources"} - cfg.keys()
     if missing:
         raise ValueError(f"{path}: missing {sorted(missing)}")
     return cfg
@@ -127,6 +131,14 @@ def draw_sample(candidates: list[dict], n: int, seed: int) -> list[dict]:
     return out
 
 
+def pick_entities(entities: list[dict], k: int, seed: int, item_id: str) -> list[dict]:
+    """Up to k entities, a random subset seeded per item, in their original order."""
+    if len(entities) <= k:
+        return list(entities)
+    keep = sorted(random.Random(f"{seed}:{item_id}").sample(range(len(entities)), k))
+    return [entities[i] for i in keep]
+
+
 def context(title: str, text: str, mention: str, width: int = 90) -> str:
     full = f"{title}. {text}"
     m = re.search(re.escape(mention), full, re.IGNORECASE)
@@ -151,7 +163,8 @@ def cmd_sample(args, cfg: dict) -> int:
     ws_rows, md = [], [ARTICLES_HEADER]
     for n, r in enumerate(sample, 1):
         inp, is_recall = inputs[r["item_id"]], r["item_id"] in recall
-        for e in r["entities"]:
+        judged = r["entities"] if is_recall else pick_entities(r["entities"], cfg["entities_per_item"], cfg["seed"], r["item_id"])
+        for e in judged:
             ws_rows.append({"row": len(ws_rows) + 1, "item_no": n, "item_id": r["item_id"], "source_id": r["source_id"],
                             "recall_item": "yes" if is_recall else "", "entity_id": e["entity_id"], "name": e["name"],
                             "type": e["type"], "mention": e["mention"],
@@ -159,6 +172,7 @@ def cmd_sample(args, cfg: dict) -> int:
                             "verdict": "", "correct_value": "", "note": ""})
         listed = "; ".join(f"{e['name']} ({e['type']})" for e in r["entities"]) or "(none)"
         md.append(f"## {n}. {inp['title']}\n\n`{r['item_id']}` · {r['source_id']} · {inp['input_words']} words"
+                  + f" · {len(judged)} of {len(r['entities'])} entities in the worksheet"
                   + (" · **recall item: list every missed named entity in missed_entities.csv**" if is_recall else "")
                   + f"\n\nExtracted: {listed}\n\n" + inp["text"] + "\n")
 
@@ -166,13 +180,15 @@ def cmd_sample(args, cfg: dict) -> int:
     write_csv(missed, MISSED_FIELDS, [])
     (out_dir / "articles.md").write_text("\n".join(md), encoding="utf-8")
     manifest = {"seed": cfg["seed"], "sample_size": len(sample), "items": [r["item_id"] for r in sample],
-                "recall_items": recall, "entities_file": str(args.entities),
+                "recall_items": recall, "entities_per_item": cfg["entities_per_item"],
+                "entities_in_sample": sum(len(r["entities"]) for r in sample), "entities_file": str(args.entities),
                 "prompt_versions": sorted({r["prompt_version"] for r in sample}),
                 "created_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat()}
     (out_dir / "sample.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     srcs = Counter(r["source_id"] for r in sample)
     print(f"sampled {len(sample)} items from {len(srcs)} sources ({len(recall)} recall items), "
-          f"{len(ws_rows)} entities to judge")
+          f"{len(ws_rows)} of {manifest['entities_in_sample']} entities to judge "
+          f"(up to {cfg['entities_per_item']} per item; all on recall items)")
     print(f"wrote {worksheet}, {missed}, {out_dir / 'articles.md'}, {out_dir / 'sample.json'}")
     return 0
 
@@ -339,7 +355,9 @@ def cmd_score(args, cfg: dict) -> int:
 
     lines = ["# Entity validation: expert check", "",
              f"Seeded sample (seed {manifest['seed']}) of {manifest['sample_size']} items across sources; "
-             f"{len(ws)} extracted entities judged by the author. Prompt: {', '.join(manifest['prompt_versions'])}.", "",
+             f"{len(ws)} extracted entities judged by the author"
+             + (f" (up to {manifest['entities_per_item']} random entities per item, all on the recall items)"
+                if manifest.get("entities_per_item") else "") + ". Prompt: {', '.join(manifest['prompt_versions'])}.", "",
              "## Precision (all sampled items)", "",
              "| slice | entities | real entities (precision) | right type, of real | fully correct |",
              "|---|---:|---:|---:|---:|"]
@@ -416,6 +434,7 @@ def find_issues(rows: list[dict], ratio: float, top: int) -> list[dict]:
             best = max(sorted(counts), key=counts.get)
             issues.append({"kind": "type_conflict", "type": "/".join(sorted(types)), "entity": ents[types[best]]["name"],
                            "other": "", "items": sum(counts.values()), "other_items": "",
+                           "affected_items": sum(counts.values()) - counts[best],
                            "suggestion": f"type:{best} (" + ", ".join(f"{t} {c}" for t, c in sorted(counts.items())) + ")"})
 
     # Near-duplicate names of the same type. Names that differ in their numbers (GPT-4 vs GPT-5) are not duplicates.
@@ -447,14 +466,27 @@ def find_issues(rows: list[dict], ratio: float, top: int) -> list[dict]:
             keep, other = other, keep  # prefer the full name for people
         issues.append({"kind": "near_duplicate", "type": ents[keep]["type"], "entity": ents[keep]["name"],
                        "other": ents[other]["name"], "items": len(ents[keep]["items"]),
-                       "other_items": len(ents[other]["items"]), "suggestion": f"merge {ents[other]['name']!r} into {ents[keep]['name']!r}"})
+                       "other_items": len(ents[other]["items"]), "affected_items": len(ents[other]["items"]),
+                       "suggestion": f"merge {ents[other]['name']!r} into {ents[keep]['name']!r}"})
 
     # Entities in the most items: hubs may be ambiguous or over-merged (Week 5a: degree in a knowledge graph).
     n_items = len(rows)
     for eid, d in sorted(ents.items(), key=lambda kv: (-len(kv[1]["items"]), kv[0]))[:top]:
         issues.append({"kind": "high_degree", "type": d["type"], "entity": d["name"], "other": "", "items": len(d["items"]),
-                       "other_items": "", "suggestion": f"check: one entity? ({len(d['items']) / n_items:.1%} of items)"})
+                       "other_items": "", "affected_items": "", "suggestion": f"check: one entity? ({len(d['items']) / n_items:.1%} of items)"})
     return [{"id": n, **i, "action": "", "note": ""} for n, i in enumerate(issues, 1)]
+
+
+def select_for_review(issues: list[dict], top: int) -> tuple[list[dict], dict]:
+    """The `top` fix candidates (type conflicts, near-duplicates) that change the most items, then every
+    high-degree row; renumbered. Also what was left out, for the report."""
+    fixes = [i for i in issues if i["kind"] != "high_degree"]
+    ranked = sorted(fixes, key=lambda i: (-i["affected_items"], -i["items"], i["id"]))
+    kept = sorted(ranked[:top], key=lambda i: i["id"]) + [i for i in issues if i["kind"] == "high_degree"]
+    info = {"candidates": len(fixes), "kept": min(top, len(fixes)),
+            "affected_total": sum(i["affected_items"] for i in fixes),
+            "affected_kept": sum(i["affected_items"] for i in ranked[:top])}
+    return [{**i, "id": n} for n, i in enumerate(kept, 1)], info
 
 
 def stats_table(title: str, before: dict, after: dict | None = None) -> str:
@@ -469,12 +501,17 @@ def cmd_rules(args, cfg: dict) -> int:
     review = args.out_dir / "entity_review.csv"
     guard(review, args.force)
     rows = [r for r in load_jsonl(args.entities) if r["status"] == "ok"]
-    issues = find_issues(rows, cfg["near_duplicate_ratio"], cfg["high_degree_top"])
+    found = find_issues(rows, cfg["near_duplicate_ratio"], cfg["high_degree_top"])
+    issues, info = select_for_review(found, cfg["review_top"])
     write_csv(review, REVIEW_FIELDS, issues)
-    kinds = Counter(i["kind"] for i in issues)
+    found_kinds, kinds = Counter(i["kind"] for i in found), Counter(i["kind"] for i in issues)
     s = graph_stats(rows)
     note = " (entity_fixes.yml already applied)" if args.fixes.exists() else " (raw: no review fixes applied)"
-    table = stats_table("Entity graph" + note, s) + "\nIssues for review: " + ", ".join(f"{k} {v}" for k, v in kinds.items()) + "\n"
+    table = (stats_table("Entity graph" + note, s)
+             + "\nIssues found: " + ", ".join(f"{k} {v}" for k, v in found_kinds.items())
+             + f". For review: the {info['kept']} of {info['candidates']} fix candidates that change the most items "
+             f"({info['affected_kept']} of {info['affected_total']} item changes), plus the high-degree list: "
+             + ", ".join(f"{k} {v}" for k, v in kinds.items()) + "\n")
     args.tables.mkdir(parents=True, exist_ok=True)
     (args.tables / "entity_rules.md").write_text(table, encoding="utf-8")
     print(table)
