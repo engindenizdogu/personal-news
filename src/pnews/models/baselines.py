@@ -1,5 +1,14 @@
 """Non-graph baselines and label propagation. Each `fit_predict` trains on the train items' persona
 labels only and returns a score for every item (higher = more likely more_like_this).
+
+`data.weight` (feed app only; None in results_v1) weights the training items: weighted counts for
+source-only, `sample_weight` for the sklearn models. Label propagation ignores it. With weights
+unset the code path is results_v1's exactly (for the random forest, even all-equal weights would
+change the fit slightly: sklearn's bootstrap treats a weight vector differently from none).
+
+`return_model=True` (feed app) also returns what was fitted, so it can be saved and applied to new
+items: the per-source rate table for source-only, the sklearn estimator otherwise, None for label
+propagation (it has no parameters: it is computed from the labels on the graph it is given).
 """
 
 from __future__ import annotations
@@ -10,7 +19,7 @@ import torch
 from pnews.models.data import ModelData
 
 
-def source_only(data: ModelData, params: dict, seed: int) -> np.ndarray:
+def source_only(data: ModelData, params: dict, seed: int, return_model: bool = False):
     """Each source's share of more_like_this among its train items, smoothed toward the overall
     train share with weight `alpha` (pseudo-items); sources without train items get the overall share."""
     train = data.masks["train"]
@@ -21,8 +30,17 @@ def source_only(data: ModelData, params: dict, seed: int) -> np.ndarray:
         if m:
             pos[s] = pos.get(s, 0) + int(yi)
             cnt[s] = cnt.get(s, 0) + 1
+    if data.weight is not None:  # weighted counts (feed app); the unweighted path above is results_v1's
+        w = data.weight
+        prior = float(np.average(data.y[train], weights=w[train]))
+        pos, cnt = {}, {}
+        for s, yi, wi, m in zip(data.source_ids, data.y, w, train):
+            if m:
+                pos[s] = pos.get(s, 0.0) + wi * int(yi)
+                cnt[s] = cnt.get(s, 0.0) + wi
     rate = {s: (pos[s] + alpha * prior) / (cnt[s] + alpha) for s in cnt}
-    return np.array([rate.get(s, prior) for s in data.source_ids], dtype=float)
+    scores = np.array([rate.get(s, prior) for s in data.source_ids], dtype=float)
+    return (scores, {"rate": rate, "prior": prior}) if return_model else scores
 
 
 def _xy(data: ModelData, params: dict):
@@ -31,7 +49,12 @@ def _xy(data: ModelData, params: dict):
     return x, x[train], data.y[train]
 
 
-def logreg(data: ModelData, params: dict, seed: int) -> np.ndarray:
+def _fit_kwargs(data: ModelData, prefix: str = "") -> dict:
+    """sample_weight for the train items, only when weights are set (results_v1 passes none)."""
+    return {} if data.weight is None else {f"{prefix}sample_weight": data.weight[data.masks["train"]]}
+
+
+def logreg(data: ModelData, params: dict, seed: int, return_model: bool = False):
     from sklearn.linear_model import LogisticRegression
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import StandardScaler
@@ -39,10 +62,11 @@ def logreg(data: ModelData, params: dict, seed: int) -> np.ndarray:
     x, xt, yt = _xy(data, params)
     model = make_pipeline(StandardScaler(), LogisticRegression(C=params["C"], class_weight="balanced",
                                                                max_iter=5000, random_state=seed))
-    return model.fit(xt, yt).predict_proba(x)[:, 1]
+    scores = model.fit(xt, yt, **_fit_kwargs(data, "logisticregression__")).predict_proba(x)[:, 1]
+    return (scores, model) if return_model else scores
 
 
-def random_forest(data: ModelData, params: dict, seed: int) -> np.ndarray:
+def random_forest(data: ModelData, params: dict, seed: int, return_model: bool = False):
     from sklearn.ensemble import RandomForestClassifier
 
     x, xt, yt = _xy(data, params)
@@ -50,10 +74,11 @@ def random_forest(data: ModelData, params: dict, seed: int) -> np.ndarray:
                                    min_samples_leaf=params.get("min_samples_leaf", 1),
                                    max_features=params.get("max_features", "sqrt"),
                                    class_weight="balanced_subsample", random_state=seed, n_jobs=-1)
-    return model.fit(xt, yt).predict_proba(x)[:, 1]
+    scores = model.fit(xt, yt, **_fit_kwargs(data)).predict_proba(x)[:, 1]
+    return (scores, model) if return_model else scores
 
 
-def gradient_boosting(data: ModelData, params: dict, seed: int) -> np.ndarray:
+def gradient_boosting(data: ModelData, params: dict, seed: int, return_model: bool = False):
     from sklearn.ensemble import HistGradientBoostingClassifier
 
     x, xt, yt = _xy(data, params)
@@ -62,10 +87,11 @@ def gradient_boosting(data: ModelData, params: dict, seed: int) -> np.ndarray:
                                            l2_regularization=params.get("l2_regularization", 0.0),
                                            min_samples_leaf=params.get("min_samples_leaf", 20),
                                            class_weight="balanced", early_stopping=False, random_state=seed)
-    return model.fit(xt, yt).predict_proba(x)[:, 1]
+    scores = model.fit(xt, yt, **_fit_kwargs(data)).predict_proba(x)[:, 1]
+    return (scores, model) if return_model else scores
 
 
-def label_propagation(data: ModelData, params: dict, seed: int) -> np.ndarray:
+def label_propagation(data: ModelData, params: dict, seed: int, return_model: bool = False):
     """Spread the train labels over the `similar` edges (Zhou et al. 2004, as in PyG's
     LabelPropagation): F <- alpha * S F + (1 - alpha) Y, with S the symmetrically normalized
     cosine-weighted adjacency and Y the one-hot train labels (zeros for other items).
@@ -84,7 +110,8 @@ def label_propagation(data: ModelData, params: dict, seed: int) -> np.ndarray:
     total = out.sum(dim=1)
     prior = float(data.y[data.masks["train"]].mean())
     score = torch.where(total > 0, out[:, 1] / total.clamp(min=1e-12), torch.full_like(total, prior))
-    return score.numpy().astype(float)
+    scores = score.numpy().astype(float)
+    return (scores, None) if return_model else scores
 
 
 BASELINES = {

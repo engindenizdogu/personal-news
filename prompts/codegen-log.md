@@ -26,6 +26,7 @@ Runtime prompts used by the pipeline (e.g. `enrich_v1.md`) are separate files in
 | Graph statistics notebook | `notebooks/graph_stats.ipynb` | LLM-generated | Counts, degrees, connectivity, centrality, homophily permutation test, chi-square tests; statistics chosen by the LLM from the author's list. v1 (Nov 28): topics and `similar`, per-relation item links and homophily, reading rewritten |
 | Connected vs. isolated (sparsity) | `src/pnews/sparsity.py`, `tests/test_sparsity.py` | LLM-generated | Label-free comparison (shift from the MLP) chosen by the author from the LLM's options; shift measures chosen by the LLM |
 | Attention explanations (explain) | `src/pnews/explain.py`, `tests/test_explain.py`; node names in `src/pnews/models/data.py` | LLM-generated | Re-fit check, head mean, layer choice, share vs. edge-share comparison and item choice rules chosen by the LLM |
+| Feed app (feed) | `src/pnews/feed.py`, `app/feed.py`, `config/feed.yml`, `tests/test_feed.py`; training weights in `src/pnews/models/baselines.py`, `gnn.py`, `data.py` | LLM-generated | Design decided with the author over several prompts (product view, ratings only on what the reader wants, discovery slot, version windows, retrain button running the v1 grid, persona labels kept as a fixed pool, single split, fetch button, no scheduler, v1 = best model on the reader's ratings, template context line); saved models per version (the author's choice, after a first version that re-fitted the recipe), team-draft interleaving and the exclusion rules for new items chosen by the LLM |
 | Scheduled fetch (schedule), removed Dec 5 | `src/pnews/schedule.py`, `tests/test_schedule.py` (deleted) | LLM-generated | launchd agent around `pnews.collect`; launchd and the 6-hour interval chosen by the LLM. Removed Dec 5 (author: collection only by hand) |
 
 Origin is one of: LLM-generated, handwritten, mixed.
@@ -418,3 +419,66 @@ Origin is one of: LLM-generated, handwritten, mixed.
   > yes, commit and build it, you can run it
 - **Choices made by the model (not specified in the prompts):** re-fit of the selected setting per seed with a check against the saved predictions (weights were not saved); mean over heads; last layer for the examples, both layers in the summary; attention share per neighbour type compared with the edge share (uniform attention); five examples by fixed rules (two top hits, lowest miss, top false alarm, top entity-isolated item); node names kept in `ModelData.info`
 - **Files produced/changed:** `src/pnews/explain.py`, `tests/test_explain.py` (new), `src/pnews/models/data.py`, `report/tables/results_v1_attention.md` / `.json` (new), `PROJECT_PLAN.md`, `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file
+
+### 2026-12-05 · Feed app (experimental extension)
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) via Claude Code
+- **Prompts (verbatim, in order; the model's questions and proposals in between are summarized in brackets):**
+  > I'm also thinking about making a simple streamlit webpage (could run locally) which will display new items. We can use the new labels as training data and train a new version. What do you think?
+
+  [The model proposed a ranked page plus rating every new item, with interleaving of v1 and v2.]
+
+  > 1. Labelling everything doesn't make sense. I think you are probably looking from an academic study perspective, in which case it makes sense to have equal comparisons. But I think of this as a product. I don't the professor will mind that. Think of any other social media. Likes and preferances are reinforced for the user without the user having to manually label everything again. However, your suggestion makes sense in one area. We could include random articles to foster 'discovery'.
+  >
+  > 2. Valid point. How do state of the art apps handle this? If we absolutely have to mix train and test, we could treat this part as an experimental study and not the original part of the project.
+  >
+  > 3. Similar to above comment.
+
+  > Couple of questions:
+  > - How would you define a 'rating session'? For reference, what I have in mind is, every new labelled article is saved and once the user decided to re-train, they can just press a button which does the versioning and training. This way new versions can also be created without much manual input (except labelling I mean). A user wants to train a third version, that's also fine.
+  > - I the page displays result from v1 results and I regrade it, that is also updated right?
+
+  > About the models, we can do the same way we did in v1. It doesn't have to finish during the live demo and that's ok. Then, we can select the best model. I'll just what we have previously built (and the versions) in the demo.
+  >
+  > I feel like removing previous labelled version would be better but do you think prior version would also work in favor of the model?
+
+  > Actually, keep b. The relative values should drop over time, I think that's good design. By the way, for this whole we've been discussing about, we shouldn't need an LLM labeller. Am I right? From now on it's all the user.
+  >
+  > I think a single split better for now. It is also the same way in v1 right?
+
+  > Ah right, I forgot about the enrichment and topic extraction steps.  Anything else before we start collection? By the way, we could also a button to fetch for updates on the streamlit page.
+
+  > Wait, I didn't mean to add a scheduler. It should be a manual triggered button on the webpage. You can fix the labelling part (number 1).
+
+  > You can remove the scheduler from this project. For now, let's only invoke collection manually: a button or the command
+
+  > commit it. anything else before we start implementation?
+
+  [The model asked which model represents v1, what the feed shows, and template vs. LLM for the per-item line.]
+
+  > 1. Best one for my ratings.
+  > 2. Deafult is ok.
+  > 3. For now template is ok.
+- **Choices made by the model (not specified in the prompts):** a version is a recipe (model, parameters, label snapshot, seeds) re-fitted on the current graph to score new items, checked against results_v1's saved predictions; team-draft interleaving of the newest and previous version; random discovery item at positions 5, 15, 25, ...; reader weight grid [3, 10]; validation = most recent 20% of the reader's ratings per source; exclusion rules for new items (Pew section-page titles, cosine ≥ 0.99 cross-posts); feed snapshot fixed between jobs; shown log once per item and window; ratings credited to the window and slot that first showed the item; background jobs with one-at-a-time lock; context line (topics, most similar liked item, entity shared with liked items); optional training weights in the models (none in results_v1)
+- **Files produced/changed:** `src/pnews/feed.py`, `app/feed.py`, `config/feed.yml`, `tests/test_feed.py` (new); `src/pnews/models/baselines.py`, `src/pnews/models/gnn.py`, `src/pnews/models/data.py` (weights, `flat_features`), `tests/test_models.py`; `data/versions/v1/` (v1 record and labels); `.gitignore`, `PROJECT_PLAN.md`, `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file
+
+### 2026-12-05 · Feed app: saved models per version
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) via Claude Code
+- **Prompts (verbatim):**
+  > Why don't we save model weights?
+
+  > so we don't have weights from v1 as well. How does re-fitting work? How do we ensure we get the same answers?
+
+  > So it's re training everytime. I get it and it works but I still think we should switch too saving models weights. We can keep them locally, we do not have to push (or maybe I'll only push the final models).
+- **Choices made by the model (not specified in the prompts):** what is saved per kind (PyTorch state dict with the edge-type layout, joblib for sklearn, the rate table for source-only, nothing for label propagation, which is re-run); models saved before `version.json` so a version is complete only with them; v1 fitted once and checked per seed against results_v1's saved predictions; re-fit from the recipe when models are missing; deterministic mode in `pnews.feed`
+- **Files changed:** `src/pnews/feed.py`, `src/pnews/models/baselines.py` (`return_model`), `config/feed.yml` (`v1_predictions`), `tests/test_feed.py`, `.gitignore`, `PROJECT_PLAN.md`, `README.md`, `VALIDATION_LOG.md`, this file
+
+### 2026-12-05 · Feed app: no fitting after a version's creation
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) via Claude Code
+- **Prompts (verbatim):**
+  > have you removed all 're-fit' related parts? if yes, I'll start training again.
+
+  > what is label propagation?
+
+  > ok that's fine, but why can't we remove other parts? I want a clean slate.
+- **Choices made by the model (not specified in the prompts):** v1 created by the first fetch or rebuild (fit, check, save, then `version.json`); missing models raise an error with a restore hint; label propagation left out of the feed's candidates rather than given a special path; the existing v1 and feed snapshot deleted and recreated
+- **Files changed:** `src/pnews/feed.py`, `app/feed.py`, `config/feed.yml`, `tests/test_feed.py`, `PROJECT_PLAN.md`, `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file

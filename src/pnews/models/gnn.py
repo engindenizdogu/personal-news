@@ -8,7 +8,8 @@ training loop, so they differ only in how a layer mixes information:
     transformer  TransformerConv: attention over neighbours, with a learned embedding of the
                  edge type (e.g. item-mentions-entity, topic-rev_about-item) in keys and values
 Training: full batch, binary cross-entropy on the train items (persona labels) with the
-positive class weighted by negatives/positives, Adam, early stopping on validation PR-AUC
+positive class weighted by negatives/positives (weighted counts and per-item loss weights when
+`data.weight` is set: feed app only), Adam, early stopping on validation PR-AUC
 (persona labels); the best epoch's weights are kept.
 """
 
@@ -88,8 +89,13 @@ def fit_predict(kind: str, data: ModelData, params: dict, seed: int, return_mode
     train = torch.from_numpy(data.masks["train"])
     val = data.masks["validation"]
     y = torch.from_numpy(data.y).float()
-    n_pos = float(y[train].sum())
-    pos_weight = torch.tensor((float(train.sum()) - n_pos) / max(n_pos, 1.0))
+    w = torch.from_numpy(data.weight).float() if data.weight is not None else None
+    if w is None:
+        n_pos = float(y[train].sum())
+        pos_weight = torch.tensor((float(train.sum()) - n_pos) / max(n_pos, 1.0))
+    else:
+        n_pos = float((w * y)[train].sum())
+        pos_weight = torch.tensor((float(w[train].sum()) - n_pos) / max(n_pos, 1e-12))
     opt = torch.optim.Adam(model.parameters(), lr=params["lr"], weight_decay=params.get("weight_decay", 5e-4))
 
     best, best_state, best_epoch, waited = -1.0, None, 0, 0
@@ -98,7 +104,8 @@ def fit_predict(kind: str, data: ModelData, params: dict, seed: int, return_mode
         model.train()
         opt.zero_grad()
         logits = model(g)
-        loss = F.binary_cross_entropy_with_logits(logits[train], y[train], pos_weight=pos_weight)
+        loss = F.binary_cross_entropy_with_logits(logits[train], y[train], pos_weight=pos_weight,
+                                                  weight=None if w is None else w[train] / w[train].mean())
         loss.backward()
         opt.step()
         model.eval()

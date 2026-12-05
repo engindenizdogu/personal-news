@@ -246,3 +246,24 @@ def test_real_config_loads():
     for m in cfg["models"]:
         if m["kind"] == "transformer":
             assert all(h % cfg["neural"]["heads"] == 0 for h in m["grid"]["hidden"])
+
+
+def test_weights_are_optional_and_change_the_fit():
+    import dataclasses
+
+    d = synthetic()
+    w_equal = dataclasses.replace(d, weight=np.ones(d.n_items))
+    rng = np.random.default_rng(1)
+    w_uneven = dataclasses.replace(d, weight=rng.choice([1.0, 10.0], size=d.n_items))
+    for kind, params in (("source_only", {"alpha": 1.0}), ("logreg", {"features": "emb", "C": 1.0}),
+                         ("random_forest", {"features": "emb", "n_estimators": 20}),
+                         ("gradient_boosting", {"features": "emb", "learning_rate": 0.1, "min_samples_leaf": 5})):
+        base = baselines.BASELINES[kind](d, params, 0)
+        if kind != "random_forest":  # sklearn's forest bootstrap treats a weight vector differently from none
+            assert np.allclose(baselines.BASELINES[kind](w_equal, params, 0), base, atol=1e-6), kind  # equal weights = none
+        assert not np.allclose(baselines.BASELINES[kind](w_uneven, params, 0), base), kind
+    nn = {"hidden": 16, "dropout": 0.0, "lr": 0.01, "epochs": 20, "patience": 30}
+    a, _ = gnn.fit_predict("gcn", d, nn, 0)
+    b, _ = gnn.fit_predict("gcn", w_equal, nn, 0)
+    c, _ = gnn.fit_predict("gcn", w_uneven, nn, 0)
+    assert np.allclose(a, b, atol=1e-5) and not np.allclose(a, c)

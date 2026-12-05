@@ -1,0 +1,305 @@
+"""Tests for pnews.feed on a small synthetic world in a temp folder (no real data, no API calls)."""
+
+import json
+import random
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+import pytest
+import yaml
+
+from pnews import feed
+
+FREEZE = "2026-11-28T05:00:00Z"
+
+
+def _write_jsonl(path: Path, rows: list[dict]) -> Path:
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    return path
+
+
+def world(tmp: Path) -> dict:
+    """30 old items (sources a, b; split train 0-17, validation 18-23, test 24-29, the test items
+    rated), 10 new items, a new Pew section page and a new cross-post of item 0."""
+    rng = np.random.default_rng(0)
+    feeds = [{"id": s, "name": s.upper(), "url": f"https://{s}/f"} for s in ("a", "b", "pew")]
+    n_old, n_new = 30, 10
+    emb = rng.normal(size=(n_old + n_new + 2, 8)).astype(np.float32)
+    emb[-1] = emb[0]  # the cross-post
+    items, ents, topics, persona, split, ratings, content = [], [], [], [], [], [], []
+    for k in range(n_old + n_new + 2):
+        iid = f"{k:016x}"
+        src = "pew" if k == n_old + n_new else "ab"[k % 2]
+        new = k >= n_old
+        title = "Methodology" if src == "pew" else f"Item {k}"
+        items.append({"item_id": iid, "source_id": src, "title": title, "summary": f"Summary {k}",
+                      "url": f"https://{src}/{k}", "published_at": f"2026-{11 if not new else 12}-{1 + k % 28:02d}T00:00:00+00:00",
+                      "first_seen_at": "2026-11-20T00:00:00Z" if not new else "2026-12-01T00:00:00Z"})
+        ents.append({"item_id": iid, "status": "ok", "entities": [{"entity_id": f"organization:e{k % 5}", "name": f"E{k % 5}",
+                                                                  "type": "organization"}]})
+        t = f"t{k % 2}"
+        topics.append({"item_id": iid, "status": "ok", "topics": [t], "probs": {"t0": 0.9 if t == "t0" else 0.1,
+                                                                               "t1": 0.9 if t == "t1" else 0.1}})
+        content.append({"item_id": iid, "text": f"Text of item {k}."})
+        if not new:
+            pos = bool(emb[k, 0] > 0)
+            persona.append({"item_id": iid, "label": "more_like_this" if pos else "neutral",
+                            "probs": {"more_like_this": 0.8 if pos else 0.2}})
+            split.append({"item_id": iid, "split": "train" if k < 18 else "validation" if k < 24 else "test"})
+            if k >= 24:
+                ratings.append({"item_id": iid, "rating": "more_like_this" if pos else "show_less",
+                                "rated_at": "2026-11-28T10:00:00+00:00"})
+    (tmp / "exclude.yml").write_text("version: x\nitems: []\n")
+    (tmp / "split.yml").write_text(f'freeze_at: "{FREEZE}"\n')
+    (tmp / "decisions.yml").write_text("max_input_words: 50\n")
+    models = {"version": "t", "labels": str(_write_jsonl(tmp / "persona.jsonl", persona)), "seeds": [1, 2],
+              "models": [{"name": "source_only", "kind": "source_only", "grid": {"alpha": [1.0]}},
+                         {"name": "logreg_emb", "kind": "logreg", "params": {"features": "emb"}, "grid": {"C": [0.1, 1.0]}},
+                         {"name": "label_propagation", "kind": "label_propagation", "params": {"weighted": True},
+                          "grid": {"alpha": [0.7], "num_layers": [10]}}]}
+    (tmp / "models.yml").write_text(yaml.safe_dump(models))
+    gcfg = {"split_file": str(_write_jsonl(tmp / "split.jsonl", split)), "exclude_file": str(tmp / "exclude.yml"),
+            "min_entity_items": 1, "max_entity_share": None, "similar": {"k": 3, "min_cosine": None}}
+    (tmp / "graph.yml").write_text(yaml.safe_dump(gcfg))
+    (tmp / "results_v1.json").write_text(json.dumps(
+        {"models": {"logreg_emb": {"selected": {"C": 1.0}, "test": {"reader": {"pr_auc": [0.5, 0.0]}}}}}))
+    cfg = feed.load_config(Path("config/feed.yml"))
+    cfg.update(models_config=str(tmp / "models.yml"), graph_config=str(tmp / "graph.yml"),
+               split_config=str(tmp / "split.yml"), results_v1=str(tmp / "results_v1.json"), v1_model="logreg_emb",
+               versions_dir=str(tmp / "versions"), feedback_file=str(tmp / "feedback" / "feedback.jsonl"),
+               shown_file=str(tmp / "feedback" / "shown.jsonl"), feed_dir=str(tmp / "feed"), page_size=4,
+               v1_predictions=str(tmp / "predictions.jsonl"),  # absent: the v1 check is skipped (tested separately)
+               discovery_every=4, discovery_offset=1)
+    inputs = {"gcfg": gcfg, "items": items, "entities": ents, "topics": topics,
+              "topic_list": [{"id": "t0"}, {"id": "t1"}], "feeds": feeds, "emb": emb,
+              "index": {i["item_id"]: k for k, i in enumerate(items)}}
+    paths = {"content": _write_jsonl(tmp / "content.jsonl", content), "input_config": tmp / "decisions.yml"}
+    return {"cfg": cfg, "inputs": inputs, "paths": paths, "ratings": _write_jsonl(tmp / "ratings.jsonl", ratings),
+            "new": [f"{k:016x}" for k in range(n_old, n_old + n_new)], "items": {i["item_id"]: i for i in items}}
+
+
+def at(day: int, hour: int = 12) -> datetime:
+    return datetime(2026, 12, day, hour, tzinfo=timezone.utc)
+
+
+# ---------------------------------------------------------------- pure functions
+
+
+def test_team_draft_takes_each_item_once_and_alternates():
+    a, b = list("abcdefgh"), list("hgfedcba")
+    out = feed.team_draft(a, b, random.Random(1))
+    assert sorted(i for i, _ in out) == sorted(a)
+    for k in range(2, len(out) + 1, 2):  # after every full round both teams have the same count
+        teams = [t for _, t in out[:k]]
+        assert teams.count("A") == teams.count("B")
+    assert out == feed.team_draft(a, b, random.Random(1))
+    assert feed.team_draft(a, None, random.Random(1)) == [(i, "A") for i in a]
+
+
+def test_arrange_puts_random_items_at_fixed_positions():
+    pool = [f"i{k}" for k in range(12)]
+    scores = {"v2": {i: k for k, i in enumerate(pool)}, "v1": {i: -k for k, i in enumerate(pool)}}
+    out = feed.arrange(pool, scores, ["v2", "v1"], seed=3, every=5, offset=2)
+    assert sorted(r["item_id"] for r in out) == sorted(pool)
+    assert [r["position"] for r in out if r["slot"] == "random"] == [3, 8]
+    assert {r["slot"] for r in out} == {"v2", "v1", "random"}
+    first_v2 = next(r["item_id"] for r in out if r["slot"] == "v2")
+    assert first_v2 == "i11"  # v2's top item
+
+
+def test_exclude_new_section_pages_and_cross_posts():
+    emb = np.array([[1, 0], [0, 1], [1, 0.001], [0.7, 0.7]], dtype=np.float32)
+    index = {"old": 0, "sec": 1, "dup": 2, "ok": 3}
+    new = [{"item_id": "sec", "source_id": "pew", "title": " Acknowledgements ", "first_seen_at": "x"},
+           {"item_id": "dup", "source_id": "a", "title": "Same post", "first_seen_at": "x"},
+           {"item_id": "ok", "source_id": "pew", "title": "A real Pew report on methodology debates", "first_seen_at": "x"}]
+    rules = feed.load_config(Path("config/feed.yml"))["exclude_rules"]
+    assert feed.exclude_new(new, ["old"], emb, index, rules) == {"sec": "report_section_page", "dup": "duplicate"}
+
+
+# ---------------------------------------------------------------- the whole cycle
+
+
+def test_rebuild_rate_train_rebuild(tmp_path):
+    w = world(tmp_path)
+    cfg, inputs, paths = w["cfg"], w["inputs"], w["paths"]
+    quiet = lambda *a, **k: None
+
+    # 1. v1 only: the new items minus the section page and the cross-post; random slot at position 2.
+    snap = feed.rebuild(cfg, now=at(2), inputs=inputs, ratings_path=w["ratings"], paths=paths, log=quiet)
+    assert snap["live"] == ["v1"] and snap["window"] == "v1"
+    assert sorted(snap["excluded"].values()) == ["duplicate", "report_section_page"]
+    assert sorted(r["item_id"] for r in snap["order"]) == sorted(w["new"])
+    assert [r["position"] for r in snap["order"] if r["slot"] == "random"] == [2, 6, 10]
+    v1_items = [r["item_id"] for r in snap["order"] if r["slot"] == "v1"]
+    assert v1_items == sorted(v1_items, key=lambda i: -snap["scores"]["v1"][i])
+    v1 = feed.load_version(Path(cfg["versions_dir"]) / "v1")
+    assert v1["params"]["C"] == 1.0 and {r["origin"] for r in v1["labels"]} == {"persona"}
+    assert all(feed.model_path(Path(cfg["versions_dir"]) / "v1", "logreg", s).exists() for s in v1["seeds"])
+
+    # 2. Rate the three newest new items of each source (the newest one more_like_this).
+    assert feed.log_shown(cfg, snap, [r["item_id"] for r in snap["order"][:4]], now=at(2)) == 4
+    assert feed.log_shown(cfg, snap, [r["item_id"] for r in snap["order"][:4]], now=at(2)) == 0  # once per window
+    rated = []
+    for src in ("a", "b"):
+        ids = sorted((i for i in w["new"] if w["items"][i]["source_id"] == src),
+                     key=lambda i: w["items"][i]["published_at"])[-3:]
+        for n, iid in enumerate(ids):
+            feed.record_rating(cfg, snap, iid, "more_like_this" if n == 2 else "show_less", now=at(2, 13))
+            rated.append(iid)
+    with pytest.raises(ValueError):
+        feed.record_rating(cfg, snap, w["new"][0], "love_it")
+
+    # 3. v2: reader ratings (old test items + feed) and persona labels on unrated old items.
+    d = feed.train_next(cfg, now=at(3), inputs=inputs, ratings_path=w["ratings"], log=quiet)
+    v2 = feed.load_version(d)
+    assert v2["version"] == "v2" and v2["reader_weight"] in cfg["reader_weight"]
+    labels = {r["item_id"]: r for r in v2["labels"]}
+    assert all(labels[i]["origin"] == "reader" for i in rated)
+    newest = [max((i for i in labels if labels[i]["origin"] == "reader" and w["items"][i]["source_id"] == s),
+                  key=lambda i: w["items"][i]["published_at"]) for s in ("a", "b")]
+    assert all(labels[i]["part"] == "validation" for i in newest)
+    assert sum(r["origin"] == "persona" for r in v2["labels"]) == 30 - 6  # old items minus the rated test items
+    cands = json.loads((d / "candidates.json").read_text())
+    assert len(cands) == 2 * len(cfg["reader_weight"])  # label propagation is not a candidate
+    assert "label_propagation" not in {c["model"] for c in cands}
+
+    # A rating after the cutoff is not in v2's labels.
+    later = next(i for i in w["new"] if i not in rated)
+    feed.record_rating(cfg, snap, later, "neutral", now=at(4))
+    assert later not in {r["item_id"] for r in feed.next_labels(cfg, {"item": []}, at(3), w["ratings"])}
+
+    # 4. v2 vs. v1 interleaved; window v2. Both versions score from their saved models: nothing is fitted.
+    assert all(feed.model_path(d, v2["kind"], s).exists() for s in v2["seeds"])
+    fits = []
+    real_fit = feed.fit_one
+    feed.fit_one = lambda *a: fits.append(a) or real_fit(*a)
+    try:
+        snap2 = feed.rebuild(cfg, now=at(5), inputs=inputs, ratings_path=w["ratings"], paths=paths, log=quiet)
+    finally:
+        feed.fit_one = real_fit
+    assert fits == []
+    assert all(snap2["scores"]["v1"][i] == snap["scores"]["v1"][i] for i in snap2["scores"]["v1"])
+    assert snap2["live"] == ["v2", "v1"] and snap2["window"] == "v2"
+    assert set(snap2["scores"]) == {"v1", "v2"}
+    assert {r["slot"] for r in snap2["order"]} <= {"v1", "v2", "random"}
+    assert len(snap2["order"]) == len(w["new"]) - len(rated) - 1
+
+    # 5. A re-rating keeps the slot and window it was first rated in; results count the latest rating.
+    row = feed.record_rating(cfg, snap2, rated[0], "more_like_this", now=at(5, 13))
+    assert row["window"] == "v1" and row["rerating"]
+    res = {(r["window"], r["slot"]): r for r in feed.window_results(cfg)}
+    assert sum(r["rated"] for r in res.values()) == len(rated) + 1
+    assert sum(r["liked"] for r in res.values()) == 3
+    assert sum(r["shown"] for r in res.values()) == 4
+    text = feed.report(cfg)
+    assert "| v1 |" in text and "| v2 |" in text
+
+
+def test_v2_needs_a_positive_validation_rating(tmp_path):
+    w = world(tmp_path)
+    ratings = [json.loads(l) for l in w["ratings"].read_text().splitlines()]
+    for r in ratings:
+        r["rating"] = "neutral"
+    _write_jsonl(w["ratings"], ratings)
+    with pytest.raises(SystemExit, match="no more_like_this"):
+        feed.train_next(w["cfg"], now=at(3), inputs=w["inputs"], ratings_path=w["ratings"], log=lambda *a: None)
+
+
+def test_context_line_uses_topics_similar_liked_items_and_shared_entities():
+    cfg = feed.load_config(Path("config/feed.yml"))
+    x = np.array([[1, 0], [0.9, 0.1], [0, 1], [0.95, 0.05]], dtype=np.float32)
+    x /= np.linalg.norm(x, axis=1, keepdims=True)
+    ctx = {"topics": {"new": ["ai_research"]}, "x": x, "index": {"new": 0, "liked1": 1, "liked2": 2, "liked3": 3},
+           "titles": {"liked1": "Liked one", "liked2": "Liked two", "liked3": "Liked three"},
+           "entities": {"new": [("organization:openai", "OpenAI")]}, "liked_entity_counts": {"organization:openai": 2}}
+    line = feed.context_line("new", ["liked1", "liked2", "liked3"], ctx, cfg)
+    assert line == "Topics: ai research · Similar to an item you liked: “Liked three” · Mentions OpenAI (in 2 items you liked)"
+    ctx["liked_entity_counts"] = {"organization:openai": 1}
+    assert "Mentions" not in feed.context_line("new", ["liked2"], ctx, cfg) and "Similar" not in feed.context_line("new", ["liked2"], ctx, cfg)
+
+
+def test_real_config_loads():
+    cfg = feed.load_config(Path("config/feed.yml"))
+    assert cfg["v1_model"] == "random_forest_emb_src_topics" and min(cfg["reader_weight"]) > 1
+
+
+def test_page_renders_and_records_a_rating(tmp_path, monkeypatch):
+    from streamlit.testing.v1 import AppTest
+
+    w = world(tmp_path)
+    cfg = w["cfg"]
+    snap = feed.rebuild(cfg, now=at(2), inputs=w["inputs"], ratings_path=w["ratings"], paths=w["paths"], log=lambda *a: None)
+    path = tmp_path / "feed.yml"
+    path.write_text(yaml.safe_dump(cfg))
+    monkeypatch.setenv("PNEWS_FEED_CONFIG", str(path))
+    app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app" / "feed.py"), default_timeout=30).run()
+    assert not app.exception
+    assert len(app.tabs) == 3
+    first = snap["order"][0]["item_id"]
+    next(b for b in app.button if b.key == f"{first}_more_like_this_None").click().run()
+    assert not app.exception
+    rows = feed.feedback_rows(cfg)
+    assert [(r["item_id"], r["rating"], r["window"]) for r in rows] == [(first, "more_like_this", "v1")]
+    assert len(feed.read_jsonl(Path(cfg["shown_file"]))) == cfg["page_size"] + 1  # the next item moved up
+    assert any(b.key == f"{first}_neutral_more_like_this" for b in app.button)  # now in History
+
+
+def _graph_data(w, labels, reader_weight=None):
+    hetero, nodes, _, _ = feed.build_feed_graph(w["cfg"], w["inputs"])
+    return feed.make_data(hetero, nodes, labels, reader_weight)
+
+
+@pytest.mark.parametrize("kind,params", [
+    ("source_only", {"alpha": 1.0}), ("logreg", {"features": "emb", "C": 1.0}),
+    ("random_forest", {"features": "emb_src_topics", "n_estimators": 20}),
+    ("gcn", {"hidden": 16, "dropout": 0.0, "lr": 0.01, "epochs": 15, "patience": 30}),
+    ("transformer", {"hidden": 16, "dropout": 0.0, "lr": 0.01, "epochs": 15, "patience": 30, "heads": 4})])
+def test_saved_models_reproduce_their_fit_and_score_a_grown_graph(tmp_path, kind, params):
+    w = world(tmp_path)
+    labels = feed.v1_labels(w["cfg"])
+    full = w["inputs"]
+    old_only = {**full, "items": [i for i in full["items"] if i["first_seen_at"] < FREEZE]}
+    small = _graph_data({**w, "inputs": old_only}, labels)  # the graph when the version was created
+    grown = _graph_data(w, labels)                           # later: the new items added
+    assert grown.n_items > small.n_items
+    version = {"version": "vt", "kind": kind, "params": params, "seeds": [1]}
+    scores, obj = feed.fit_one(version, small, 1)
+    path = feed.model_path(tmp_path / "vt", kind, 1)
+    feed.save_model(path, kind, obj)
+    assert np.allclose(feed.predict_saved(version, feed.load_model(path, kind), small), scores, atol=1e-6)
+    later = feed.predict_saved(version, feed.load_model(path, kind), grown)  # no training
+    assert len(later) == grown.n_items and np.isfinite(later).all()
+    if kind != "gcn" and kind != "transformer":  # flat models: old items keep their scores exactly
+        old = [grown.item_ids.index(i) for i in small.item_ids]
+        assert np.allclose(later[old], scores, atol=1e-6)
+
+
+def test_v1_is_created_once_and_checked_against_saved_predictions(tmp_path):
+    w = world(tmp_path)
+    cfg = w["cfg"]
+    hetero, nodes, _, _ = feed.build_feed_graph(cfg, w["inputs"])
+    recipe = {"version": "v1", "kind": "logreg", "params": {"features": "emb", "C": 1.0}, "seeds": [1, 2]}
+    data = feed.make_data(hetero, nodes, feed.v1_labels(cfg))
+    truth = {s: feed.fit_one(recipe, data, s)[0] for s in recipe["seeds"]}
+    val = [iid for iid, m in zip(data.item_ids, data.masks["validation"]) if m]
+    rows = [{"model": "logreg_emb", "seed": s, "item_id": iid, "score": round(float(truth[s][data.item_ids.index(iid)]), 6)}
+            for s in recipe["seeds"] for iid in val]
+    rows[0]["score"] += 0.01
+    _write_jsonl(Path(cfg["v1_predictions"]), rows)
+    d = Path(cfg["versions_dir"]) / "v1"
+    with pytest.raises(SystemExit, match="differs from results_v1"):
+        feed.create_v1(cfg, hetero, nodes, log=lambda *a: None)
+    assert not (d / "version.json").exists() and not feed.model_path(d, "logreg", 1).exists()  # nothing saved
+
+    rows[0]["score"] -= 0.01
+    _write_jsonl(Path(cfg["v1_predictions"]), rows)
+    feed.create_v1(cfg, hetero, nodes, log=lambda *a: None)
+    assert (d / "version.json").exists() and all(feed.model_path(d, "logreg", s).exists() for s in (1, 2))
+    v1 = feed.load_version(d)
+    assert np.allclose(feed.version_scores(v1, d, data), np.mean([truth[1], truth[2]], axis=0), atol=1e-6)
+
+    feed.model_path(d, "logreg", 2).unlink()  # missing models are an error, never re-fitted
+    with pytest.raises(SystemExit, match="no saved model for seeds \\[2\\]"):
+        feed.version_scores(v1, d, data)

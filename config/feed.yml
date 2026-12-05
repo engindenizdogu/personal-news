@@ -1,0 +1,42 @@
+# Feed app (app/feed.py, pnews.feed): the experimental extension in PROJECT_PLAN.md, decided with
+# the author Dec 5. Never read by the course evaluation (results_v1); data/ratings/ratings.jsonl is
+# only read here (v1's 364 test ratings become training data for v2), never written.
+
+models_config: config/models.yml        # models, grids and seeds: every version is trained the v1 way
+                                        # (except label propagation: no fitted model to save)
+graph_config: config/graph.yml          # graph v1 settings; the feed graph adds the new items to v1's items
+split_config: config/split.yml          # freeze_at: items collected later are "new" (feed items)
+results_v1: report/tables/results_v1.json
+v1_model: random_forest_emb_src_topics  # author Dec 5: v1's best model on the reader's ratings (test PR-AUC 0.506)
+v1_predictions: data/results/results_v1/predictions.jsonl  # v1's first fit must reproduce these (per seed)
+
+versions_dir: data/versions             # one folder per version: version.json, labels.jsonl, candidates.md (committed);
+                                        # models/ holds the fitted model per seed (git-ignored; push final ones by hand)
+feedback_file: data/feedback/feedback.jsonl  # the reader's ratings in the feed (committed; latest per item wins)
+shown_file: data/feedback/shown.jsonl        # items shown, once per item and window (committed)
+feed_dir: data/feed                     # feed snapshot, job status and job logs (git-ignored)
+
+seed: 626
+page_size: 20
+discovery_every: 10        # one random discovery item in every 10 positions (about 10%) ...
+discovery_offset: 4        # ... at positions 5, 15, 25, ... (1-based)
+reader_weight: [3, 10]     # grid: training weight of a reader rating; a persona label weighs 1
+validation_fraction: 0.2   # per source, the most recent share of the reader's ratings is validation
+since: "2026"              # passed to pnews.collect --since
+rater: author
+
+# Exclusion rules for new items (v1's items use config/exclude.yml, listed by hand).
+exclude_rules:
+  report_section_sources: [pew]
+  report_section_title: '(methodology|acknowledge?ments|appendix\b.*|topline.*|detailed tables)'
+  duplicate_min_cosine: 0.99   # a new item this close to an earlier item is a cross-post
+
+# Context line under each item (template, no LLM): similar liked item and shared entities.
+context:
+  min_cosine: 0.75             # as graph v1's similar edges
+  min_liked_items: 2           # an entity is mentioned if it appears in at least this many liked items
+
+labels:
+  more_like_this: More like this
+  neutral: Neutral
+  show_less: Show less

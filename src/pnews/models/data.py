@@ -40,6 +40,8 @@ class ModelData:
     similar_edge_index: np.ndarray          # item-item, both directions
     similar_weight: np.ndarray
     info: dict = field(default_factory=dict)
+    weight: np.ndarray | None = None        # per-item training weight (feed app: reader vs. persona); None = equal
+
 
     @property
     def n_items(self) -> int:
@@ -65,9 +67,20 @@ def prepare(hetero: HeteroData, nodes: dict, persona_rows: list[dict], ratings: 
     reader_y = np.array([int(ratings[i]["rating"] == positive) if (m and i in ratings) else -1
                          for i, m in zip(ids, masks["test"])], dtype=int)
 
+    und, features, sim_ei, sim_w = flat_features(hetero)
+    return ModelData(item_ids=ids, source_ids=[i["source_id"] for i in items], masks=masks, y=y,
+                     persona_label=persona_label, persona_prob=persona_prob, reader_y=reader_y,
+                     features=features, hetero=und, similar_edge_index=sim_ei, similar_weight=sim_w,
+                     info={"excluded_items": nodes.get("excluded_items", 0),
+                           "nodes": nodes})  # names and metadata per node, for explanations (no labels)
+
+
+def flat_features(hetero: HeteroData) -> tuple[HeteroData, dict[str, np.ndarray], np.ndarray, np.ndarray]:
+    """(undirected graph, flat feature sets, similar edge index and weights) from a graph with
+    forward edges. No labels involved."""
     und = ToUndirected()(hetero)
     emb = hetero["item"].x.numpy().astype(np.float32)
-    n = len(ids)
+    n = hetero["item"].num_nodes
     src = np.zeros((n, hetero["source"].num_nodes), dtype=np.float32)
     a, b = hetero[graph.FROM].edge_index.numpy()
     src[a, b] = 1.0
@@ -82,12 +95,7 @@ def prepare(hetero: HeteroData, nodes: dict, persona_rows: list[dict], ratings: 
         sim_w = und[graph.SIMILAR].edge_weight.numpy()
     else:
         sim_ei, sim_w = np.zeros((2, 0), dtype=np.int64), np.zeros(0, dtype=np.float32)
-
-    return ModelData(item_ids=ids, source_ids=[i["source_id"] for i in items], masks=masks, y=y,
-                     persona_label=persona_label, persona_prob=persona_prob, reader_y=reader_y,
-                     features=features, hetero=und, similar_edge_index=sim_ei, similar_weight=sim_w,
-                     info={"excluded_items": nodes.get("excluded_items", 0),
-                           "nodes": nodes})  # names and metadata per node, for explanations (no labels)
+    return und, features, sim_ei, sim_w
 
 
 def load(cfg: dict) -> ModelData:
