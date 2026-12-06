@@ -4,8 +4,9 @@ Run from the repo root:
     uv run streamlit run app/feed.py
 
 Sidebar: "Fetch updates" collects and processes new items (article text, entities, topics,
-embeddings) and rebuilds the feed; "Train a new version" trains the next version on every
-rating so far (long; runs in the background). Ratings go to data/feedback/feedback.jsonl.
+embeddings) and builds a new feed; "Train a new version" trains the next version on every
+rating so far (long; runs in the background). "Refresh" at the top of the feed re-reads it and
+your ratings and goes back to the first page; it scores nothing. Ratings go to data/feedback/feedback.jsonl.
 The page never shows which version placed an item.
 """
 
@@ -50,8 +51,6 @@ def job_panel() -> None:
     st.button("Train a new version", on_click=start, args=("train",), disabled=running, use_container_width=True,
               help="Trains the next version on all your ratings so far: every model and grid point, 5 seeds. "
                    "Can take an hour; you can keep rating.")
-    st.button("Rebuild feed", on_click=start, args=("rebuild",), disabled=running, use_container_width=True,
-              help="Score the items again and reshuffle the feed, without fetching.")
     if st.session_state.pop("job_error", None):
         st.warning("A job is already running.")
     if job:
@@ -117,7 +116,11 @@ with tab_feed:
         size = cfg["page_size"]
         pages = max(1, -(-len(unrated) // size))
         page = min(st.session_state.get("page", 0), pages - 1)
-        st.caption(f"{len(unrated)} unrated items · page {page + 1} of {pages} · feed built {snap['built_at'][:16]} UTC")
+        top = st.columns([4, 1])
+        top[0].caption(f"{len(unrated)} unrated items · page {page + 1} of {pages} · feed built {snap['built_at'][:16]} UTC")
+        if top[1].button("↻ Refresh", use_container_width=True, help="Show the top unrated items again (nothing is scored)"):
+            st.session_state.page = 0
+            st.rerun()
         if not unrated:
             st.success("You're through the feed. Fetch updates for new items.")
         shown = unrated[page * size:(page + 1) * size]

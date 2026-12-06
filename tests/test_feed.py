@@ -237,6 +237,7 @@ def test_page_renders_and_records_a_rating(tmp_path, monkeypatch):
     app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app" / "feed.py"), default_timeout=30).run()
     assert not app.exception
     assert len(app.tabs) == 3
+    assert any(b.label == "↻ Refresh" for b in app.button) and not any("Rebuild" in b.label for b in app.button)
     first = snap["order"][0]["item_id"]
     next(b for b in app.button if b.key == f"{first}_more_like_this_None").click().run()
     assert not app.exception
@@ -303,3 +304,18 @@ def test_v1_is_created_once_and_checked_against_saved_predictions(tmp_path):
     feed.model_path(d, "logreg", 2).unlink()  # missing models are an error, never re-fitted
     with pytest.raises(SystemExit, match="no saved model for seeds \\[2\\]"):
         feed.version_scores(v1, d, data)
+
+
+def test_rating_is_credited_to_the_slot_that_showed_the_item(tmp_path):
+    w = world(tmp_path)
+    cfg = w["cfg"]
+    snap = feed.rebuild(cfg, now=at(2), inputs=w["inputs"], ratings_path=w["ratings"], paths=w["paths"], log=lambda *a: None)
+    first = snap["order"][0]
+    feed.log_shown(cfg, snap, [first["item_id"]], now=at(2))
+    # A later fetch reshuffles the feed in the same window: the item now sits in another slot.
+    moved = {**snap, "order": [{**r, "slot": "random" if r["slot"] != "random" else "v1", "position": 99}
+                               if r["item_id"] == first["item_id"] else r for r in snap["order"]]}
+    row = feed.record_rating(cfg, moved, first["item_id"], "more_like_this", now=at(3))
+    assert (row["slot"], row["position"]) == (first["slot"], first["position"])
+    res = {r["slot"]: r for r in feed.window_results(cfg)}
+    assert res[first["slot"]]["shown"] == 1 and res[first["slot"]]["rated"] == 1

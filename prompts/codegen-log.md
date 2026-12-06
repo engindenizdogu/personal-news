@@ -482,3 +482,12 @@ Origin is one of: LLM-generated, handwritten, mixed.
   > ok that's fine, but why can't we remove other parts? I want a clean slate.
 - **Choices made by the model (not specified in the prompts):** v1 created by the first fetch or rebuild (fit, check, save, then `version.json`); missing models raise an error with a restore hint; label propagation left out of the feed's candidates rather than given a special path; the existing v1 and feed snapshot deleted and recreated
 - **Files changed:** `src/pnews/feed.py`, `app/feed.py`, `config/feed.yml`, `tests/test_feed.py`, `PROJECT_PLAN.md`, `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file
+
+### 2026-12-05 · Feed app: Refresh button, rating credit
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) via Claude Code
+- **Prompts (verbatim):**
+  > What is the 'rebuild feed' option?
+
+  > I think we can remove that button. We do not need to rebuild. Instead, switch that with a simple 'refresh' button which displays new unlabelled articles (just like refreshing a feed in an app). No need to score and build everything again.
+- **Choices made by the model (not specified in the prompts):** Refresh at the top of the feed (re-reads the snapshot and ratings, back to page 1); the `rebuild` command removed too (it remains the last step of fetch and train); a first rating credited to the slot that first showed the item in the current window (bug found while answering the first prompt)
+- **Files changed:** `src/pnews/feed.py`, `app/feed.py`, `tests/test_feed.py`, `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file

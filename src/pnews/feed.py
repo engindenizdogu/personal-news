@@ -12,7 +12,7 @@ Concepts
               ignored) and applied to new items: flat models predict from the item's features,
               graph models run once on the current graph (v1's items plus the new items) with
               their weights fixed, so a version is one fixed model; nothing is fitted after
-              creation (missing models are an error). v1 is created by the first fetch or rebuild
+              creation (missing models are an error). v1 is created by the first fetch
               and must reproduce results_v1's saved predictions. Label propagation is not a
               candidate: it has no parameters to save (it stays in results_v1).
     window    the time a version is the newest. Ratings made in a window score the versions shown
@@ -20,7 +20,9 @@ Concepts
     feed      unrated new items (collected after freeze_at): the newest version and the previous
               one interleaved by team draft (each item credited to the version that placed it),
               with a random discovery item at fixed positions. Frozen in a snapshot until the
-              next fetch, rebuild or train, so reloading the page never reshuffles it.
+              next fetch or train (each ends by rebuilding it), so reloading the page never
+              reshuffles it. A rating is credited to the slot that first showed the item in the
+              current window, so a reshuffle by a later fetch cannot move the credit.
 
 Labels for v2 and later, at the cutoff (the moment `train` starts): the reader's latest rating
 per item (data/ratings/ratings.jsonl and the feed's feedback file), and the persona labels on
@@ -28,9 +30,8 @@ v1's items the reader has not rated, which are a fixed pool (no persona labels f
 Per source, the most recent `validation_fraction` of the reader's ratings is validation.
 
 Usage (the page starts these as background jobs):
-    uv run python -m pnews.feed fetch     # collect, content, entities, topics, embeddings; then rebuild
-    uv run python -m pnews.feed rebuild   # score the new items with the live versions; new snapshot
-    uv run python -m pnews.feed train     # next version (all models, grid, 5 seeds; long); then rebuild
+    uv run python -m pnews.feed fetch     # collect, content, entities, topics, embeddings; then a new feed
+    uv run python -m pnews.feed train     # next version (all models, grid, 5 seeds; long); then a new feed
     uv run python -m pnews.feed report    # versions and per-window results -> report/tables/feed_versions.md
 """
 
@@ -619,15 +620,18 @@ def feedback_rows(cfg: dict) -> list[dict]:
 
 
 def record_rating(cfg: dict, snapshot: dict, item_id: str, label: str, now: datetime | None = None) -> dict:
-    """Append a rating. Its window, slot and position are where the item was first rated from (a
-    re-rating keeps them), so each item is credited to the version that showed it."""
+    """Append a rating, credited to the version (or random slot) that showed the item: a re-rating
+    keeps its first rating's window and slot; a first rating takes the slot that first showed the
+    item in the current window (shown log), else its place in the snapshot."""
     if label not in cfg["labels"]:
         raise ValueError(f"unknown label {label!r}")
     first = next((r for r in feedback_rows(cfg) if r["item_id"] == item_id), None)
     if first:
         place = {k: first[k] for k in ("window", "slot", "position", "scores")}
     else:
-        row = next((r for r in snapshot["order"] if r["item_id"] == item_id), None)
+        row = next((r for r in read_jsonl(Path(cfg["shown_file"]))
+                    if r["item_id"] == item_id and r["window"] == snapshot["window"]), None)
+        row = row or next((r for r in snapshot["order"] if r["item_id"] == item_id), None)
         if row is None:
             raise ValueError(f"{item_id} is not in the feed")
         place = {"window": snapshot["window"], "slot": row["slot"], "position": row["position"],
@@ -724,7 +728,7 @@ def job_status(cfg: dict) -> dict | None:
 
 def start_job(cfg: dict, kind: str) -> dict:
     """Run `python -m pnews.feed <kind>` in the background (one job at a time); output to a log file."""
-    if kind not in ("fetch", "rebuild", "train"):
+    if kind not in ("fetch", "train"):
         raise ValueError(kind)
     job = job_status(cfg)
     if job and job["state"] == "running":
@@ -768,7 +772,7 @@ def fetch(cfg: dict) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("command", choices=["fetch", "rebuild", "train", "report"])
+    ap.add_argument("command", choices=["fetch", "train", "report"])
     ap.add_argument("--config", type=Path, default=Path("config/feed.yml"))
     ap.add_argument("--tables", type=Path, default=Path("report/tables"))
     args = ap.parse_args(argv)
@@ -779,9 +783,6 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "fetch":
             code = fetch(cfg)
-        elif args.command == "rebuild":
-            rebuild(cfg)
-            code = 0
         elif args.command == "train":
             t0 = time.time()
             train_next(cfg)

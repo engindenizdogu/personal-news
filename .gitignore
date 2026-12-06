@@ -51,3 +51,6 @@ docs/lecture_notes/
 data/feed/
 # Fitted models per version (large; kept locally, final ones pushed by hand)
 data/versions/*/models/
+
+# Local backups (e.g. backups/v1_2026-12-05: v1 inputs and outputs)
+backups/
