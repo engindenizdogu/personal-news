@@ -26,7 +26,7 @@ Runtime prompts used by the pipeline (e.g. `enrich_v1.md`) are separate files in
 | Graph statistics notebook | `notebooks/graph_stats.ipynb` | LLM-generated | Counts, degrees, connectivity, centrality, homophily permutation test, chi-square tests; statistics chosen by the LLM from the author's list. v1 (Nov 28): topics and `similar`, per-relation item links and homophily, reading rewritten |
 | Connected vs. isolated (sparsity) | `src/pnews/sparsity.py`, `tests/test_sparsity.py` | LLM-generated | Label-free comparison (shift from the MLP) chosen by the author from the LLM's options; shift measures chosen by the LLM |
 | Attention explanations (explain) | `src/pnews/explain.py`, `tests/test_explain.py`; node names in `src/pnews/models/data.py` | LLM-generated | Re-fit check, head mean, layer choice, share vs. edge-share comparison and item choice rules chosen by the LLM |
-| Feed app (feed) | `src/pnews/feed.py`, `app/feed.py`, `config/feed.yml`, `tests/test_feed.py`; training weights in `src/pnews/models/baselines.py`, `gnn.py`, `data.py` | LLM-generated | Design decided with the author over several prompts (product view, ratings only on what the reader wants, discovery slot, version windows, retrain button running the v1 grid, persona labels kept as a fixed pool, single split, fetch button, no scheduler, v1 = best model on the reader's ratings, template context line); saved models per version (the author's choice, after a first version that re-fitted the recipe), team-draft interleaving and the exclusion rules for new items chosen by the LLM |
+| Feed app (feed) | `src/pnews/feed.py`, `src/pnews/feed_graph.py`, `app/feed.py`, `config/feed.yml`, `tests/test_feed.py`; training weights in `src/pnews/models/baselines.py`, `gnn.py`, `data.py` | LLM-generated | Design decided with the author over several prompts (product view, ratings only on what the reader wants, discovery slot, version windows, retrain button running the v1 grid, persona labels kept as a fixed pool, single split, fetch button, no scheduler, v1 = best model on the reader's ratings, template context line); saved models per version (the author's choice, after a first version that re-fitted the recipe), team-draft interleaving and the exclusion rules for new items chosen by the LLM |
 | Scheduled fetch (schedule), removed Dec 5 | `src/pnews/schedule.py`, `tests/test_schedule.py` (deleted) | LLM-generated | launchd agent around `pnews.collect`; launchd and the 6-hour interval chosen by the LLM. Removed Dec 5 (author: collection only by hand) |
 
 Origin is one of: LLM-generated, handwritten, mixed.
@@ -520,3 +520,29 @@ Origin is one of: LLM-generated, handwritten, mixed.
   > This is good, the history tab boxes are a little longer than needed though. You can also apply the same layout there.
 - **Choices made by the model (not specified in the prompts):** one `grid` helper for both tabs; History keeps newest first, read left to right
 - **Files changed:** `app/feed.py`, `README.md`, `VALIDATION_LOG.md`, this file
+
+### 2026-12-06 · Feed app: Graph tab
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) via Claude Code
+- **Prompts (verbatim):**
+  > commit it. let's work on adding the graph to a new tab.
+
+  Answers to the model's questions (What should the tab show? Interactive?):
+  > Whole graph but you can filter entities that only have 1 connections etc. similar to what we've implemented before.
+
+  > Interactive, pyvis (Recommended)
+- **Choices made by the model (not specified in the prompts):** layout computed once per feed snapshot (end of fetch and train, or on first view) and saved in `data/feed/graph.json`, so filters only hide nodes; seeded spring layout with graph v1's spacing; items coloured by the reader's latest rating (else new / v1 item), entity colour gold to keep green for liked items; filters (entity threshold slider, default 5; node types; all / new / rated items; similar edges off by default); labels only on sources, topics and entities in 30+ items; the tab draws only while open; pyvis node and edge lists filled directly (its `add_edge` is quadratic); vis-network inlined (works offline)
+- **Files changed:** `src/pnews/feed_graph.py` (new), `src/pnews/feed.py`, `app/feed.py`, `config/feed.yml`, `tests/test_feed.py`, `pyproject.toml`, `uv.lock` (pyvis), `README.md`, `CLAUDE.md`, `PROJECT_PLAN.md`, `VALIDATION_LOG.md`, this file
+
+### 2026-12-06 · Feed app: Graph tab, circles only
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) via Claude Code
+- **Prompts (verbatim):**
+  > when I set the slider to 50, I still see elements that say '10 items'. for example 1000-word philosophy. Is that correct? Also it may be easier for the user if all shapes were circles. Color are good.
+- **Choices made by the model (not specified in the prompts):** the slider stays entities-only (as built) with a help note saying so; legend symbols all circles
+- **Files changed:** `src/pnews/feed_graph.py`, `app/feed.py`, `README.md`, this file
+
+### 2026-12-06 · Feed app: Graph tab, click hides the rest
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) via Claude Code
+- **Prompts (verbatim):**
+  > One more thing: On click, is there an option to make the rest of the graph disappear instead of making them transparent in the background?
+- **Choices made by the model (not specified in the prompts):** own click handler instead of pyvis' highlight: hide all but the node and its neighbours (in the drawn graph), zoom to them; a click on a shown neighbour moves on; a click on empty space brings everything back
+- **Files changed:** `src/pnews/feed_graph.py`, `app/feed.py`, `tests/test_feed.py`, `README.md`, `VALIDATION_LOG.md`, this file

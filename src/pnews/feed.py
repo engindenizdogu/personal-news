@@ -74,7 +74,7 @@ def load_config(path: Path) -> dict:
     cfg = yaml.safe_load(path.read_text(encoding="utf-8"))
     missing = {"models_config", "graph_config", "split_config", "results_v1", "v1_model", "v1_predictions", "versions_dir",
                "feedback_file", "shown_file", "feed_dir", "seed", "page_size", "discovery_every", "discovery_offset",
-               "reader_weight", "validation_fraction", "since", "rater", "exclude_rules", "context", "labels"} - cfg.keys()
+               "reader_weight", "validation_fraction", "since", "rater", "exclude_rules", "context", "labels", "graph"} - cfg.keys()
     if missing:
         raise ValueError(f"{path}: missing {sorted(missing)}")
     if POSITIVE not in cfg["labels"]:
@@ -595,6 +595,8 @@ def rebuild(cfg: dict, now: datetime | None = None, inputs: dict | None = None, 
                      "published": (it.get("published_at") or "")[:10], "summary": it.get("summary") or "",
                      "text": inp["text"], "text_source": inp["text_source"],
                      "context": context_line(iid, liked, ctx, cfg)}
+    log(f"graph tab: laying out {len(nodes['item'])} items with their sources, topics and entities")
+    save_graph_view(cfg, hetero, nodes, new_ids, inputs, built_at)
     snapshot = {"built_at": built_at, "window": live[0], "live": live, "seed": seed, "order": order,
                 "scores": scores, "meta": meta, "excluded": dropped,
                 "counts": {"new_items": len(new_ids), "unrated": len(pool), "excluded": len(dropped)}}
@@ -605,6 +607,28 @@ def rebuild(cfg: dict, now: datetime | None = None, inputs: dict | None = None, 
     tmp.replace(out)
     log(f"feed: {len(pool)} unrated of {len(new_ids)} new items ({len(dropped)} excluded); live {', '.join(live)}")
     return snapshot
+
+
+def save_graph_view(cfg: dict, hetero, nodes: dict, new_ids: list[str], inputs: dict, built_at: str) -> dict:
+    """The Graph tab's saved graph and layout for this feed snapshot (see pnews.feed_graph)."""
+    from pnews import feed_graph
+
+    view = feed_graph.build_view(hetero, nodes, new_ids, {f["id"]: f["name"] for f in inputs["feeds"]}, built_at,
+                                 cfg["seed"], cfg["graph"]["layout_iterations"])
+    feed_graph.write_view(cfg, view)
+    return view
+
+
+def graph_view(cfg: dict, snapshot: dict) -> dict:
+    """The saved graph for this snapshot; laid out now if missing or older than the snapshot."""
+    from pnews import feed_graph
+
+    view = feed_graph.load_view(cfg)
+    if view and view["built_at"] == snapshot["built_at"]:
+        return view
+    inputs = load_inputs(cfg)
+    hetero, nodes, new_ids, _ = build_feed_graph(cfg, inputs)
+    return save_graph_view(cfg, hetero, nodes, new_ids, inputs, snapshot["built_at"])
 
 
 def load_snapshot(cfg: dict) -> dict | None:

@@ -36,6 +36,13 @@ context:
   min_cosine: 0.75             # as graph v1's similar edges
   min_liked_items: 2           # an entity is mentioned if it appears in at least this many liked items
 
+# Graph tab (pnews.feed_graph): the feed graph drawn with pyvis. The layout is computed once per
+# feed snapshot (end of fetch and train; ~45 s for ~5,000 nodes) and saved in data/feed/graph.json.
+graph:
+  layout_iterations: 100   # seeded spring layout (seed above)
+  min_entity_items: 5      # slider default: entities mentioned by at least this many items (graph v1 keeps 2+)
+  label_entities: 30       # entities mentioned by at least this many items show their name
+  height: 750              # px
 card_text_height: 340  # px; the text part of every card (title, summary, context), so all cards are the same size; longer text scrolls inside
 card_summary_chars: 240  # summary preview on a card; the whole text is under "Full text"
 labels:  # buttons, left to right

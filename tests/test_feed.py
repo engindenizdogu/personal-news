@@ -240,7 +240,8 @@ def test_page_renders_and_records_a_rating(tmp_path, monkeypatch):
     monkeypatch.setenv("PNEWS_FEED_CONFIG", str(path))
     app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app" / "feed.py"), default_timeout=30).run()
     assert not app.exception
-    assert len(app.tabs) == 3
+    assert len(app.tabs) == 4 and [t.label for t in app.tabs] == ["Feed", "History", "Graph", "Versions"]
+    assert not app.tabs[2].children  # the Graph tab draws only when open
     assert any(b.label == "↻ Refresh" for b in app.button) and not any("Rebuild" in b.label for b in app.button)
     first = snap["order"][0]["item_id"]
     next(b for b in app.button if b.key == f"{first}_None_rate_more_like_this").click().run()
@@ -332,3 +333,38 @@ def test_rating_is_credited_to_the_slot_that_showed_the_item(tmp_path):
     assert (row["slot"], row["position"]) == (first["slot"], first["position"])
     res = {r["slot"]: r for r in feed.window_results(cfg)}
     assert res[first["slot"]]["shown"] == 1 and res[first["slot"]]["rated"] == 1
+
+
+def test_graph_view_is_saved_with_the_feed_and_filtered(tmp_path):
+    from pnews import feed_graph
+
+    w = world(tmp_path)
+    cfg = w["cfg"]
+    snap = feed.rebuild(cfg, now=at(2), inputs=w["inputs"], ratings_path=w["ratings"], paths=w["paths"], log=lambda *a: None)
+    view = feed_graph.load_view(cfg)
+    assert view["built_at"] == snap["built_at"]
+    assert feed.graph_view(cfg, snap) == view  # current: not laid out again
+    rows = view["nodes"]
+    items = [r for r in rows if r["type"] == "item"]
+    assert {r["id"] for r in items if r["new"]} == set(w["new"])
+    assert {r["type"] for r in rows} == {"item", "source", "topic", "entity"}
+
+    rated = {w["new"][0]: "more_like_this", w["new"][1]: "show_less"}
+    kept, edges = feed_graph.select(view, rated, min_entity_items=2, types=set(feed_graph.TYPES), similar=True)
+    assert len(kept) == len(rows) - sum(r["type"] == "entity" and r["degree"] < 2 for r in rows)
+    assert any(e[2] == "similar" for e in edges)
+    kept, edges = feed_graph.select(view, rated, min_entity_items=2, types=set(feed_graph.TYPES), similar=False,
+                                    items="rated")
+    assert {rows[k]["id"] for k in kept if rows[k]["type"] == "item"} == set(rated)
+    assert all(e[2] != "similar" for e in edges)
+    assert all(rows[k]["type"] != "entity" or any(k in e[:2] for e in edges) for k in kept)  # no loose entities
+    kept, edges = feed_graph.select(view, rated, min_entity_items=10**6, types={"item", "entity"}, similar=False)
+    assert {rows[k]["type"] for k in kept} == {"item"} and not edges
+
+    # A title cannot break out of the page's script; items take the reader's rating colour.
+    view["nodes"][kept[0]]["label"] = "</script><script>alert(1)</script>"
+    kept, edges = feed_graph.select(view, rated, min_entity_items=2, types=set(feed_graph.TYPES), similar=False)
+    html = feed_graph.to_html(view, rated, kept, edges)
+    assert "<script>alert(1)" not in html and "alert(1)" in html
+    assert feed_graph.ITEM_COLORS["more_like_this"] in html and feed_graph.ITEM_COLORS["show_less"] in html
+    assert html.count(feed_graph.FOCUS_SCRIPT) == 1 and html.index(feed_graph.FOCUS_SCRIPT) < html.index("</body>")

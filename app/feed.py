@@ -14,8 +14,9 @@ import os
 from pathlib import Path
 
 import streamlit as st
+import streamlit.components.v1 as components
 
-from pnews import feed
+from pnews import feed, feed_graph
 from pnews.rating import md_escape, safe_url
 
 CONFIG = Path(os.environ.get("PNEWS_FEED_CONFIG", "config/feed.yml"))  # tests point this elsewhere
@@ -90,7 +91,9 @@ with st.sidebar:
     else:
         st.caption("No versions yet: the first fetch creates v1.")
 
-tab_feed, tab_history, tab_versions = st.tabs(["Feed", "History", "Versions"])
+# on_change="rerun" lets the Graph tab draw only while it is open (it is the heavy one).
+tab_feed, tab_history, tab_graph, tab_versions = st.tabs(["Feed", "History", "Graph", "Versions"], key="tab",
+                                                         on_change="rerun")
 
 
 def card(item_id: str, meta: dict, current: str | None = None) -> None:
@@ -162,6 +165,56 @@ with tab_history:
     meta = snap["meta"] if snap else {}
     grid([(r["item_id"], meta[r["item_id"]], r["rating"])
           for r in sorted(latest.values(), key=lambda r: r["rated_at"], reverse=True) if r["item_id"] in meta])
+
+# ---------------------------------------------------------------- graph
+TYPE_NAMES = {"item": "Items", "source": "Sources", "topic": "Topics", "entity": "Entities"}
+ITEM_SCOPES = {"all": "All items", "new": "New items", "rated": "Items you rated"}
+
+
+def legend() -> str:
+    dot = lambda color, text, shape="●": f"<span style='color:{color}'>{shape}</span> {text}"
+    parts = [dot(feed_graph.ITEM_COLORS[k], t) for k, t in feed_graph.ITEM_LEGEND.items()]
+    parts += [dot(feed_graph.NODE_COLORS[k], k) for k in ("source", "topic", "entity")]
+    return "<small>" + " &nbsp; ".join(parts) + "</small>"
+
+
+@st.fragment
+def graph_tab() -> None:
+    if not snap:
+        st.info("No feed yet. Click **Fetch updates** in the sidebar.")
+        return
+    gcfg = cfg["graph"]
+    view = feed_graph.load_view(cfg)
+    if not view or view["built_at"] != snap["built_at"]:
+        job = feed.job_status(cfg)
+        if job and job["state"] == "running":
+            if not view:
+                st.info("The graph is laid out at the end of the running job.")
+                return
+            st.caption("Showing the previous feed's graph; the running job lays out the new one.")
+        else:
+            with st.spinner("Laying out the graph (about a minute, once per feed)…"):
+                view = feed.graph_view(cfg, snap)
+    c = st.columns([3, 3, 2, 2], vertical_alignment="bottom")
+    min_items = c[0].slider("Entities mentioned by at least … items", 2, 50, gcfg["min_entity_items"],
+                            help="Applies to entities only; sources and topics are always shown while selected")
+    types = c[1].pills("Show", list(TYPE_NAMES), selection_mode="multi", default=list(TYPE_NAMES),
+                       format_func=TYPE_NAMES.get) or []
+    scope = c[2].selectbox("Items", list(ITEM_SCOPES), format_func=ITEM_SCOPES.get)
+    similar = c[3].toggle("Similar-item edges", value=False, help="Each item linked to its most similar items (7,000+ edges)")
+    ratings = {iid: r["rating"] for iid, r in feed.reader_ratings(cfg).items()}
+    kept, edges = feed_graph.select(view, ratings, min_entity_items=min_items, types=set(types), similar=similar,
+                                    items=scope)
+    st.caption(f"{len(kept):,} nodes · {len(edges):,} edges · scroll to zoom, drag to move, hover for details, "
+               "click a node to show only it and its neighbours (click empty space to go back)")
+    st.markdown(legend(), unsafe_allow_html=True)
+    components.html(feed_graph.to_html(view, ratings, kept, edges, height=gcfg["height"],
+                                       label_entities=gcfg["label_entities"]), height=gcfg["height"] + 20)
+
+
+with tab_graph:
+    if tab_graph.open:
+        graph_tab()
 
 # ---------------------------------------------------------------- versions and results
 with tab_versions:
