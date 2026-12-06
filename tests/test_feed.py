@@ -242,7 +242,7 @@ def test_page_renders_and_records_a_rating(tmp_path, monkeypatch):
     assert not app.exception
     assert len(app.tabs) == 4 and [t.label for t in app.tabs] == ["Feed", "History", "Graph", "Versions"]
     assert not app.tabs[2].children  # the Graph tab draws only when open
-    assert any(b.label == "↻ Refresh" for b in app.button) and not any("Rebuild" in b.label for b in app.button)
+    assert not any("Refresh" in b.label or "Rebuild" in b.label for b in app.button)
     first = snap["order"][0]["item_id"]
     next(b for b in app.button if b.key == f"{first}_None_rate_more_like_this").click().run()
     assert not app.exception

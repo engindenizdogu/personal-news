@@ -5,8 +5,8 @@ Run from the repo root:
 
 Sidebar: "Fetch updates" collects and processes new items (article text, entities, topics,
 embeddings) and builds a new feed; "Train a new version" trains the next version on every
-rating so far (long; runs in the background). "Refresh" at the top of the feed re-reads it and
-your ratings and goes back to the first page; it scores nothing. Ratings go to data/feedback/feedback.jsonl.
+rating so far (long; runs in the background). A rated item leaves the feed at once; the order
+changes only after a fetch or train. Ratings go to data/feedback/feedback.jsonl.
 The page never shows which version placed an item.
 """
 
@@ -137,11 +137,7 @@ with tab_feed:
         size = cfg["page_size"]
         pages = max(1, -(-len(unrated) // size))
         page = min(st.session_state.get("page", 0), pages - 1)
-        top = st.columns([4, 1])
-        top[0].caption(f"{len(unrated)} unrated items · page {page + 1} of {pages} · feed built {snap['built_at'][:16]} UTC")
-        if top[1].button("↻ Refresh", use_container_width=True, help="Show the top unrated items again (nothing is scored)"):
-            st.session_state.page = 0
-            st.rerun()
+        st.caption(f"{len(unrated)} unrated items · page {page + 1} of {pages} · feed built {snap['built_at'][:16]} UTC")
         if not unrated:
             st.success("You're through the feed. Fetch updates for new items.")
         shown = unrated[page * size:(page + 1) * size]

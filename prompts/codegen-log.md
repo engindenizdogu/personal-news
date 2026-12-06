@@ -546,3 +546,10 @@ Origin is one of: LLM-generated, handwritten, mixed.
   > One more thing: On click, is there an option to make the rest of the graph disappear instead of making them transparent in the background?
 - **Choices made by the model (not specified in the prompts):** own click handler instead of pyvis' highlight: hide all but the node and its neighbours (in the drawn graph), zoom to them; a click on a shown neighbour moves on; a click on empty space brings everything back
 - **Files changed:** `src/pnews/feed_graph.py`, `app/feed.py`, `tests/test_feed.py`, `README.md`, `VALIDATION_LOG.md`, this file
+
+### 2026-12-06 · Feed app: Refresh removed
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) via Claude Code
+- **Prompts (verbatim):**
+  > It seems like refresh button is not doing anything. Actually maybe we can remove it.
+- **Choices made by the model (not specified in the prompts):** none beyond the removal (the page caption stays)
+- **Files changed:** `app/feed.py`, `tests/test_feed.py`, `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file
