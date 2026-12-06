@@ -620,12 +620,14 @@ def feedback_rows(cfg: dict) -> list[dict]:
 
 
 def record_rating(cfg: dict, snapshot: dict, item_id: str, label: str, now: datetime | None = None) -> dict:
-    """Append a rating, credited to the version (or random slot) that showed the item: a re-rating
-    keeps its first rating's window and slot; a first rating takes the slot that first showed the
-    item in the current window (shown log), else its place in the snapshot."""
+    """Save a rating, credited to the version (or random slot) that showed the item. One row per
+    item: a re-rating replaces the row (the last label counts, earlier ones are not kept) and keeps
+    the first rating's window, slot and time (`first_rated_at`); a first rating takes the slot that
+    first showed the item in the current window (shown log), else its place in the snapshot."""
     if label not in cfg["labels"]:
         raise ValueError(f"unknown label {label!r}")
-    first = next((r for r in feedback_rows(cfg) if r["item_id"] == item_id), None)
+    rows = feedback_rows(cfg)
+    first = next((r for r in rows if r["item_id"] == item_id), None)
     if first:
         place = {k: first[k] for k in ("window", "slot", "position", "scores")}
     else:
@@ -636,14 +638,17 @@ def record_rating(cfg: dict, snapshot: dict, item_id: str, label: str, now: date
             raise ValueError(f"{item_id} is not in the feed")
         place = {"window": snapshot["window"], "slot": row["slot"], "position": row["position"],
                  "scores": {v: s[item_id] for v, s in snapshot["scores"].items() if item_id in s}}
-    out = {"item_id": item_id, "rating": label, "rated_at": now_iso(now), **place, "rater": cfg["rater"],
-           "app": "feed_v1", "rerating": first is not None}
-    append_jsonl(Path(cfg["feedback_file"]), out)
+    when = now_iso(now)
+    out = {"item_id": item_id, "rating": label, "rated_at": when,
+           "first_rated_at": first.get("first_rated_at", first["rated_at"]) if first else when,
+           **place, "rater": cfg["rater"], "app": "feed_v1", "rerating": first is not None}
+    write_jsonl(Path(cfg["feedback_file"]), [r for r in rows if r["item_id"] != item_id] + [out])
     return out
 
 
 def log_shown(cfg: dict, snapshot: dict, item_ids: list[str], now: datetime | None = None) -> int:
-    """Record that these feed items were shown, once per item and window. Returns rows added."""
+    """Record that these feed items were shown, once per item and window, with each live version's
+    score. Returns rows added."""
     path = Path(cfg["shown_file"])
     seen = {(r["window"], r["item_id"]) for r in read_jsonl(path)}
     place = {r["item_id"]: r for r in snapshot["order"]}
@@ -651,7 +656,8 @@ def log_shown(cfg: dict, snapshot: dict, item_ids: list[str], now: datetime | No
     for iid in item_ids:
         if (snapshot["window"], iid) not in seen and iid in place:
             append_jsonl(path, {"item_id": iid, "window": snapshot["window"], "slot": place[iid]["slot"],
-                                "position": place[iid]["position"], "shown_at": now_iso(now)})
+                                "position": place[iid]["position"], "shown_at": now_iso(now),
+                                "scores": {v: sc[iid] for v, sc in snapshot["scores"].items() if iid in sc}})
             added += 1
     return added
 

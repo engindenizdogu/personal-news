@@ -36,7 +36,9 @@ context:
   min_cosine: 0.75             # as graph v1's similar edges
   min_liked_items: 2           # an entity is mentioned if it appears in at least this many liked items
 
-labels:
-  more_like_this: More like this
-  neutral: Neutral
+card_text_height: 340  # px; the text part of every card (title, summary, context), so all cards are the same size; longer text scrolls inside
+card_summary_chars: 240  # summary preview on a card; the whole text is under "Full text"
+labels:  # buttons, left to right
   show_less: Show less
+  neutral: Neutral
+  more_like_this: More like this

@@ -491,3 +491,32 @@ Origin is one of: LLM-generated, handwritten, mixed.
   > I think we can remove that button. We do not need to rebuild. Instead, switch that with a simple 'refresh' button which displays new unlabelled articles (just like refreshing a feed in an app). No need to score and build everything again.
 - **Choices made by the model (not specified in the prompts):** Refresh at the top of the feed (re-reads the snapshot and ratings, back to page 1); the `rebuild` command removed too (it remains the last step of fetch and train); a first rating credited to the slot that first showed the item in the current window (bug found while answering the first prompt)
 - **Files changed:** `src/pnews/feed.py`, `app/feed.py`, `tests/test_feed.py`, `README.md`, `CLAUDE.md`, `VALIDATION_LOG.md`, this file
+
+### 2026-12-06 · Feed app: last label only, button order and colour
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) via Claude Code
+- **Prompts (verbatim):**
+  > Hmm, this is interesting. That 4 are the same item. I changed the labels. So we should only keep the last selected label. Also apply:
+  > - Move the 'more like this button to the right and make it green when clicked.
+- **Choices made by the model (not specified in the prompts):** the feedback file rewritten with one row per item on each rating (atomic replace), keeping the first rating's window, slot and time (`first_rated_at`); the existing rows collapsed the same way; button order Show less / Neutral / More like this (from the label order in `config/feed.yml`); green (#2e7d32) through CSS on the selected button, matched by its key
+- **Files changed:** `src/pnews/feed.py`, `app/feed.py`, `config/feed.yml`, `tests/test_feed.py`, `README.md`, `PROJECT_PLAN.md`, `VALIDATION_LOG.md`, this file; `data/feedback/feedback.jsonl` (4 rows → 1)
+
+### 2026-12-06 · Feed app: scores in the shown log, 2-column grid
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) via Claude Code
+- **Prompts (verbatim):**
+  > Could we see model scores in here as well? And possibly the home page? Also, let's make the home a 2 column grid
+- **Choices made by the model (not specified in the prompts):** scores per live version in each `shown.jsonl` row (as in `feedback.jsonl`); existing rows filled in from the snapshot that showed them; grid read row by row (positions 1–2 in the first row); page layout wide; scores on the page left for the author to decide (the page was designed not to show them)
+- **Files changed:** `src/pnews/feed.py`, `app/feed.py`, `tests/test_feed.py`, `README.md`, `VALIDATION_LOG.md`, this file; `data/feedback/shown.jsonl` (scores added)
+
+### 2026-12-06 · Feed app: same-size cards
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) via Claude Code
+- **Prompts (verbatim):**
+  > Keep them hidden, one more thing: Make the cards same size. Some are smaller some are larger
+- **Choices made by the model (not specified in the prompts):** a fixed-height text area per card (source, title, summary, context; longer text scrolls inside it) above the Full text expander and the buttons; summary preview cut to 240 characters; both in `config/feed.yml` (340 px chosen by measuring page 1 in headless Chrome); model scores stay off the page (author's answer)
+- **Files changed:** `app/feed.py`, `config/feed.yml`, `README.md`, `VALIDATION_LOG.md`, this file
+
+### 2026-12-06 · Feed app: History in the grid
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) via Claude Code
+- **Prompts (verbatim):**
+  > This is good, the history tab boxes are a little longer than needed though. You can also apply the same layout there.
+- **Choices made by the model (not specified in the prompts):** one `grid` helper for both tabs; History keeps newest first, read left to right
+- **Files changed:** `app/feed.py`, `README.md`, `VALIDATION_LOG.md`, this file

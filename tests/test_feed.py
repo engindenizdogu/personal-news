@@ -187,8 +187,12 @@ def test_rebuild_rate_train_rebuild(tmp_path):
     assert len(snap2["order"]) == len(w["new"]) - len(rated) - 1
 
     # 5. A re-rating keeps the slot and window it was first rated in; results count the latest rating.
+    before = len(feed.feedback_rows(cfg))
+    first_at = next(r["rated_at"] for r in feed.feedback_rows(cfg) if r["item_id"] == rated[0])
     row = feed.record_rating(cfg, snap2, rated[0], "more_like_this", now=at(5, 13))
-    assert row["window"] == "v1" and row["rerating"]
+    assert row["window"] == "v1" and row["rerating"] and row["first_rated_at"] == first_at
+    rows = feed.feedback_rows(cfg)
+    assert len(rows) == before and [r["rating"] for r in rows if r["item_id"] == rated[0]] == ["more_like_this"]
     res = {(r["window"], r["slot"]): r for r in feed.window_results(cfg)}
     assert sum(r["rated"] for r in res.values()) == len(rated) + 1
     assert sum(r["liked"] for r in res.values()) == 3
@@ -232,19 +236,28 @@ def test_page_renders_and_records_a_rating(tmp_path, monkeypatch):
     cfg = w["cfg"]
     snap = feed.rebuild(cfg, now=at(2), inputs=w["inputs"], ratings_path=w["ratings"], paths=w["paths"], log=lambda *a: None)
     path = tmp_path / "feed.yml"
-    path.write_text(yaml.safe_dump(cfg))
+    path.write_text(yaml.safe_dump(cfg, sort_keys=False))  # keep the button order
     monkeypatch.setenv("PNEWS_FEED_CONFIG", str(path))
     app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app" / "feed.py"), default_timeout=30).run()
     assert not app.exception
     assert len(app.tabs) == 3
     assert any(b.label == "↻ Refresh" for b in app.button) and not any("Rebuild" in b.label for b in app.button)
     first = snap["order"][0]["item_id"]
-    next(b for b in app.button if b.key == f"{first}_more_like_this_None").click().run()
+    next(b for b in app.button if b.key == f"{first}_None_rate_more_like_this").click().run()
     assert not app.exception
     rows = feed.feedback_rows(cfg)
     assert [(r["item_id"], r["rating"], r["window"]) for r in rows] == [(first, "more_like_this", "v1")]
-    assert len(feed.read_jsonl(Path(cfg["shown_file"]))) == cfg["page_size"] + 1  # the next item moved up
-    assert any(b.key == f"{first}_neutral_more_like_this" for b in app.button)  # now in History
+    shown = feed.read_jsonl(Path(cfg["shown_file"]))
+    assert len(shown) == cfg["page_size"] + 1  # the next item moved up
+    assert all(r["scores"] == {"v1": snap["scores"]["v1"][r["item_id"]]} for r in shown)
+    assert any(b.key == f"{first}_more_like_this_rate_neutral" for b in app.button)  # now in History
+    # Re-rating in History replaces the row: one row per item, the last label counts.
+    next(b for b in app.button if b.key == f"{first}_more_like_this_rate_show_less").click().run()
+    assert not app.exception
+    assert [(r["item_id"], r["rating"]) for r in feed.feedback_rows(cfg)] == [(first, "show_less")]
+    # Buttons left to right: Show less, Neutral, More like this.
+    assert [b.label for b in app.button if b.key and b.key.startswith(f"{first}_show_less_rate_")] == \
+        ["Show less", "Neutral", "More like this"]
 
 
 def _graph_data(w, labels, reader_weight=None):

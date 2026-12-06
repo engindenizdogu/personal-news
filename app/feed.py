@@ -20,9 +20,16 @@ from pnews.rating import md_escape, safe_url
 
 CONFIG = Path(os.environ.get("PNEWS_FEED_CONFIG", "config/feed.yml"))  # tests point this elsewhere
 
-st.set_page_config(page_title="personal-news feed", layout="centered")
+st.set_page_config(page_title="personal-news feed", layout="wide")
 cfg = feed.load_config(CONFIG)
-labels = cfg["labels"]
+labels = cfg["labels"]  # buttons, left to right
+# A selected "More like this" is green (button keys end in "_rate_<label>", see card()).
+st.markdown("""<style>
+[class*="_rate_more_like_this"] button[data-testid="stBaseButton-primary"] {
+  background-color: #2e7d32; border-color: #2e7d32; color: #fff; }
+[class*="_rate_more_like_this"] button[data-testid="stBaseButton-primary"]:hover {
+  background-color: #1b5e20; border-color: #1b5e20; color: #fff; }
+</style>""", unsafe_allow_html=True)
 
 
 def snapshot() -> dict | None:
@@ -88,22 +95,33 @@ tab_feed, tab_history, tab_versions = st.tabs(["Feed", "History", "Versions"])
 
 def card(item_id: str, meta: dict, current: str | None = None) -> None:
     with st.container(border=True):
-        st.caption(f"{meta['source']} · {meta['published']}")
-        url = safe_url(meta.get("url"))
-        title = md_escape(meta["title"])
-        st.markdown(f"**[{title}]({url})**" if url else f"**{title}**")
-        if meta.get("summary"):
-            st.markdown(md_escape(meta["summary"][:400]) + ("…" if len(meta["summary"]) > 400 else ""))
-        if meta.get("context"):
-            st.caption(md_escape(meta["context"]))
+        # Fixed-height text area so every card is the same size; longer text scrolls inside it.
+        with st.container(height=cfg.get("card_text_height", 270), border=False):
+            st.caption(f"{meta['source']} · {meta['published']}")
+            url = safe_url(meta.get("url"))
+            title = md_escape(meta["title"])
+            st.markdown(f"**[{title}]({url})**" if url else f"**{title}**")
+            if meta.get("summary"):
+                n = cfg.get("card_summary_chars", 240)
+                st.markdown(md_escape(meta["summary"][:n].rstrip()) + ("…" if len(meta["summary"]) > n else ""))
+            if meta.get("context"):
+                st.caption(md_escape(meta["context"]))
         with st.expander("Full text"):
             if meta["text_source"] != "article":
                 st.caption("No article text could be fetched; this is the feed summary.")
             st.markdown(md_escape(meta["text"]).replace("\n", "\n\n") or "_(no text)_")
         cols = st.columns(len(labels))
         for col, (key, text) in zip(cols, labels.items()):
-            col.button(text, key=f"{item_id}_{key}_{current}", on_click=rate, args=(item_id, key),
+            col.button(text, key=f"{item_id}_{current}_rate_{key}", on_click=rate, args=(item_id, key),
                        use_container_width=True, type="primary" if current == key else "secondary")
+
+
+def grid(cards: list[tuple[str, dict, str | None]]) -> None:
+    """Cards in a 2-column grid, read left to right, then down."""
+    for row in range(0, len(cards), 2):
+        for col, (iid, meta, current) in zip(st.columns(2), cards[row:row + 2]):
+            with col:
+                card(iid, meta, current)
 
 
 # ---------------------------------------------------------------- feed
@@ -125,8 +143,7 @@ with tab_feed:
             st.success("You're through the feed. Fetch updates for new items.")
         shown = unrated[page * size:(page + 1) * size]
         feed.log_shown(cfg, snap, shown)
-        for iid in shown:
-            card(iid, snap["meta"][iid])
+        grid([(iid, snap["meta"][iid], None) for iid in shown])
         nav = st.columns(2)
         if nav[0].button("← Previous page", disabled=page == 0, use_container_width=True):
             st.session_state.page = page - 1
@@ -143,9 +160,8 @@ with tab_history:
     if not latest:
         st.info("Items you rate in the feed show up here, newest first. Click another button to change a rating.")
     meta = snap["meta"] if snap else {}
-    for r in sorted(latest.values(), key=lambda r: r["rated_at"], reverse=True):
-        if r["item_id"] in meta:
-            card(r["item_id"], meta[r["item_id"]], current=r["rating"])
+    grid([(r["item_id"], meta[r["item_id"]], r["rating"])
+          for r in sorted(latest.values(), key=lambda r: r["rated_at"], reverse=True) if r["item_id"] in meta])
 
 # ---------------------------------------------------------------- versions and results
 with tab_versions:
