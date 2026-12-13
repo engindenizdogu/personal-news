@@ -56,3 +56,6 @@ data/versions/*/models/
 
 # Local backups (e.g. backups/v1_2026-12-05: v1 inputs and outputs)
 backups/
+
+# Submission files
+submission/
