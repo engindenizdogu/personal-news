@@ -1,0 +1,15 @@
+# Train / validation / test split (pnews.split). Decided Nov 27 (PROJECT_PLAN.md, step 7).
+version: split_v1
+
+# Collection freeze: only items collected (first_seen_at) up to this time are used.
+# 2026-11-28T05:00Z = end of Nov 27 in New York; the last collect run was 04:26Z.
+freeze_at: "2026-11-28T05:00:00Z"
+
+# Per-source cap: the most recent N items of each source by publish time. No randomness.
+cap_per_source: 150
+
+# Within each source, by publish time: oldest -> train, then validation, newest -> test.
+# Counts per source: test = round(n * test), validation = round(n * validation), train = the rest.
+fractions:
+  validation: 0.15
+  test: 0.25

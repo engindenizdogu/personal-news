@@ -1,0 +1,70 @@
+# Models, hyperparameter grids and the multi-seed runner (pnews.train). Decided Nov 28 with the
+# author; see "Models and evaluation" in PROJECT_PLAN.md.
+version: results_v1
+graph_config: config/graph.yml                 # graph v1: split items minus the exclusion list
+labels: data/labels/persona_labels.jsonl       # persona labels: training (train) and tuning (validation)
+rating_config: config/rating.yml               # reader ratings: the main test labels (test, --test only)
+positive: more_like_this                       # binary task: more_like_this vs. rest
+
+seeds: [626, 627, 628, 629, 630]               # every model runs once per seed (5 seeds)
+selection_metric: pr_auc                       # grid point chosen by mean validation PR-AUC over seeds
+
+# Shared by mlp, gcn and transformer (a grid entry overrides these).
+neural:
+  layers: 2
+  epochs: 300
+  patience: 30            # stop after this many epochs without a better validation PR-AUC
+  weight_decay: 5.0e-4
+  heads: 4                # transformer: attention heads (hidden must be divisible by it)
+  edge_dim: 16            # transformer: size of the learned edge-type embedding
+  attn_dropout: 0.1       # transformer: dropout on attention weights
+
+# Each entry: name (row in the results), kind, fixed params, grid (every combination is tried).
+# Feature sets for the non-graph baselines: emb = item embedding; emb_src_topics = embedding +
+# source one-hot + topic multi-hot. Entities are graph-only.
+models:
+  - name: source_only
+    kind: source_only
+    grid: {alpha: [1.0, 5.0]}            # smoothing toward the overall train share (pseudo-items)
+
+  - name: logreg_emb
+    kind: logreg
+    params: {features: emb}
+    grid: &logreg_grid {C: [0.001, 0.01, 0.1, 1.0]}
+  - name: logreg_emb_src_topics
+    kind: logreg
+    params: {features: emb_src_topics}
+    grid: *logreg_grid
+
+  - name: random_forest_emb
+    kind: random_forest
+    params: {features: emb, n_estimators: 500}
+    grid: &rf_grid {min_samples_leaf: [1, 5], max_features: [sqrt, 0.1]}
+  - name: random_forest_emb_src_topics
+    kind: random_forest
+    params: {features: emb_src_topics, n_estimators: 500}
+    grid: *rf_grid
+
+  - name: gradient_boosting_emb
+    kind: gradient_boosting
+    params: {features: emb, max_iter: 200}
+    grid: &gbt_grid {learning_rate: [0.03, 0.1], max_leaf_nodes: [7, 31]}
+  - name: gradient_boosting_emb_src_topics
+    kind: gradient_boosting
+    params: {features: emb_src_topics, max_iter: 200}
+    grid: *gbt_grid
+
+  - name: label_propagation
+    kind: label_propagation
+    params: {weighted: true}             # cosine-weighted similar edges
+    grid: {alpha: [0.5, 0.7, 0.9, 0.99], num_layers: [10, 50]}
+
+  - name: mlp
+    kind: mlp
+    grid: &nn_grid {hidden: [32, 64], dropout: [0.3, 0.5], lr: [0.01, 0.003]}
+  - name: gcn
+    kind: gcn
+    grid: *nn_grid
+  - name: transformer
+    kind: transformer
+    grid: *nn_grid

@@ -1,0 +1,1039 @@
+\documentclass[letterpaper]{article}
+\usepackage{em626}            % two-column report style (adapted from the AAAI 2027 kit); fonts come with it
+\usepackage[hyphens]{url}
+\usepackage{graphicx}
+\urlstyle{rm}
+\def\UrlFont{\rm}
+\usepackage{natbib}           % author-year citations; em626.sty sets the bibliography style
+\usepackage{caption}
+\frenchspacing
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{tikz}             % Figure 1 (figures/pipeline.tex)
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+\usepackage{listings}         % prompts in Appendix A
+\lstset{basicstyle=\ttfamily\scriptsize, breaklines=true, breakatwhitespace=true, columns=fullflexible,
+        keepspaces=true, frame=single, rulecolor=\color{black!25}, framesep=3pt, xleftmargin=3pt,
+        xrightmargin=3pt, aboveskip=4pt, belowskip=6pt}
+\lstdefinestyle{promptlog}{breakatwhitespace=false, breakindent=0pt}  % Appendix E: long paths may break at a slash
+\newcommand{\promptentry}[1]{\par\needspace{5\baselineskip}\medskip\noindent\textbf{#1}\par\nopagebreak}  % Appendix E
+\newcommand{\promptnote}[1]{{\footnotesize\textit{#1}\par}}  % Appendix E: my answers to the model's questions
+\usepackage{needspace}        % Appendix D: its heading starts a new page if its first table would not fit
+\usepackage[hidelinks]{hyperref}
+
+\setcounter{secnumdepth}{2}   % numbered sections and subsections
+
+\newcommand{\sd}{\ensuremath{\scriptstyle\,\pm\,}}  % compact plus-minus sign in tables
+\newcommand{\lbl}[1]{\textit{#1}}                    % label names: more like this, neutral, show less
+
+\title{Learning What Matters:\\A Graph-Based Recommender for a Personal News Digest}
+\author{Engin Deniz Dogu}
+\affiliations{
+    EM 626 AI/ML for Systems, Stevens Institute of Technology\\
+    Final Project Report, December 2026
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Feed readers collect articles from selected sources but they leave filtering to the reader. In this project, I built a personal news digest that learns from my ratings with the goal of achieving automatic filtering. Items from 37 RSS feeds are enriched with the entities and topics language models assign, then linked in a graph of
+items, sources, entities, topics and similar items. The first version of the recommender had no ratings to
+learn from. To label thousands of items quickly, a decision model rated them on my behalf from a short persona I
+wrote, and eleven models, from simple baselines to graph neural networks, learned from these labels. The models
+learned the persona well, but tested on my own ratings they showed that the persona captured my taste only in part,
+and the graph models did no better than a random forest. The second version was
+retrained with a few hundred of my own ratings. In a feed that mixed both versions, I liked twice as many of the second version's
+picks as of version one's, and every model scored well above its first version once my ratings were added. A little of my own
+labelling did more than any choice of model.
+\end{abstract}
+
+\begin{links}
+    \link{Code and data}{https://github.com/engindenizdogu/personal-news}
+\end{links}
+
+% ======================================================================================================
+\section{Introduction}\label{sec:intro}
+
+Most people who follow the news do it through many sources: a few newspapers, some company blogs, a newsletter or
+two, a science site. RSS readers make collecting these easy, but the reader still has to scan hundreds of
+headlines to find the few that matter. Even the 37 feeds of this study, a modest list, published more than a
+hundred new items a day. Algorithmic feeds do the filtering instead, but they also choose the sources, optimize for
+engagement and rarely say why an item was shown \citep{pariser2011filter}. What is missing is a filter that works on
+a person's own sources and learns their own taste.
+
+This project builds a pipeline with the goal of achieving that kind of automatic filtering. It follows my saved feeds and learns from my ratings which
+items I want more of. The problem is harder than it looks. With one reader there are no other users to learn from,
+and at the start there are no ratings at all. This is the classic cold-start problem \citep{schein2002methods}. Taste is
+also more than topic. From a single source or a news outlet, I may want news about every model release from an AI lab but none of its tutorials, or history essays
+from one outlet but not the general news of another.
+
+Two ideas shape the approach. First, items do not stand alone. They share sources, people, companies, products and
+topics, and some tell nearly the same story. A graph that links them lets one rating inform many related items,
+which is what graph neural networks (GNNs) are built to exploit \citep{kipf2017gcn,wu2022gnnrec}. Second, a
+language model can rate items on a reader's behalf from a short written persona
+\citep{argyle2023outofone,gilardi2023chatgpt}. With thousands of unrated items and no time to rate them all by hand,
+this gave me training labels from the first day.
+
+The study follows the recommender through two versions (Figure~\ref{fig:pipeline}). The first, \textbf{v1}, is the
+starting point. Eleven models learned from the persona's labels and were tested once on my ratings of 364 held-out
+items, and the best of them went live in a feed app. The persona is the baseline that later versions have to beat.
+The second version, \textbf{v2}, shows how my own labels shape the recommendations: the feed app showed new items,
+I rated the ones I chose, and the models were retrained with my ratings. Three questions run through both
+versions. Does the graph help beyond an item's text? How well does a persona stand in for me? And how much do a few
+hundred of my own ratings change the recommendations?
+
+The main findings are:
+\begin{itemize}
+  \item \textbf{The persona is a good start but also a ceiling.} The models learned it well, but it matched my taste
+        only in part, and no model trained on its labels ranked my test items better than the labels themselves.
+  \item \textbf{The graph adds little beyond an item's text.} The GCN beat its text-only control in v1, but at
+        predicting my ratings it never beat a random forest, not even one on the embedding alone, whichever labels
+        it learned from. With my ratings, the random forest on the text was the best model of all.
+  \item \textbf{My own ratings change the picture.} In a feed that mixed both versions, I liked twice as many of
+        v2's picks as of v1's, and every model scored well above its v1 version once my ratings were added.
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \input{figures/pipeline}
+  \caption{The pipeline. v1 learns from persona labels and is tested once on my ratings. It then becomes the first
+  version of the feed app, where my ratings train the next version, v2. Grey notes give a box's checks and key
+  facts. Appendix~\ref{app:pipeline} lists the modules, their inputs and outputs and their validation steps.}
+  \label{fig:pipeline}
+\end{figure*}
+
+Section~\ref{sec:background} reviews related work, Section~\ref{sec:method} describes the pipeline and its key decisions,
+Section~\ref{sec:results} presents the results and Section~\ref{sec:discussion} discusses what they mean.
+
+% ======================================================================================================
+\section{Background and Related Work}\label{sec:background}
+
+\paragraph{News recommendation.} Most news recommenders learn from the click logs of many users and represent
+articles by their text, often with entities linked to a knowledge graph \citep{wang2018dkn,wu2023personalized}.
+The MIND dataset, built from Microsoft News logs, is the standard benchmark \citep{wu2020mind}. This project sits
+at the other end of the scale: one user, a few hundred explicit ratings and no crowd to borrow from. Explicit
+ratings are a choice, not a fallback. They let a reader say what they want rather than what they happened to
+click.
+
+\paragraph{Graph neural networks.} A GNN updates each node from its neighbours. The GCN takes a degree-normalized
+average of neighbour features \citep{kipf2017gcn}. TransformerConv instead learns how much each neighbour counts,
+with Transformer-style multi-head attention and optional edge features \citep{shi2021unimp}. Models designed for
+many node and edge types, such as HGT \citep{hu2020hgt}, learn separate weights per type, which is a lot of
+parameters for fewer than a thousand labels. \citet{wu2022gnnrec} survey GNNs in recommender systems. The simplest
+graph method, label propagation, spreads known labels along edges with no learned weights at all
+\citep{zhou2004consistency}.
+
+\paragraph{When graphs help.} Graph models work best when linked nodes tend to share labels, a property called
+homophily. Repeated averaging over large neighbourhoods also makes node representations alike, which is known as
+over-smoothing \citep{li2018deeper}. On small graphs, results depend strongly on the split and simple baselines are
+often competitive \citep{shchur2018pitfalls}.
+
+\paragraph{LLMs as annotators.} LLMs can match or beat crowd workers on text annotation \citep{gilardi2023chatgpt},
+answer surveys in the voice of people described in a prompt \citep{argyle2023outofone} and rank items for
+recommendation without any training \citep{hou2024llmrankers}. This project uses an LLM in the same spirit, as a
+stand-in for me described in a short persona, and measures how far the stand-in is from the person.
+
+\paragraph{Online comparison.} Two rankers are classically compared on live users by interleaving: their rankings
+are merged into one list, and each click is credited to the ranker that placed the item. On a live search engine,
+interleaving gave more accurate and more sensitive verdicts than absolute measures such as click counts or
+abandonment \citep{radlinski2008clickthrough}, which matters a great deal when there is a single user.
+
+% ======================================================================================================
+\section{Pipeline and Key Decisions}\label{sec:method}
+
+Figure~\ref{fig:pipeline} shows the pipeline. Three rules shaped it:
+\begin{itemize}
+  \item \textbf{LLMs only where code cannot do the job.} A chat LLM extracts entities, which needs free text.
+        Decision models, which can only choose among answers fixed in advance and give a probability for each,
+        assign topics and persona labels. Everything else is ordinary code.
+  \item \textbf{Every LLM output is checked by code} before it is used (schema, closed lists, entities must appear
+        in the text) and cached by input hash, with the model and prompt version. Nothing is regenerated silently,
+        and the prompts are versioned files (Appendix~\ref{app:prompts}).
+  \item \textbf{No label leakage.} Neither the persona labels nor my ratings enter the features or the graph.
+        Settings are chosen on the validation split, and the test split is scored once.
+\end{itemize}
+
+\subsection{Data}
+
+\paragraph{Sources.} I picked 37 RSS feeds (Appendix~\ref{app:sources}) which cover various themes from tech, science, health, business, history, philosophy and world views.
+
+\paragraph{Collection.} A fetcher parses each feed with \texttt{feedparser}, normalizes URLs and drops duplicates.
+Then \texttt{trafilatura} extracts the article text from each item's page. Nearly all items (97\%) got their full
+text, and the rest fall back to the feed summary. Collection for v1 was frozen at the end of November~27, 2026, with
+1,986 items.
+
+\paragraph{Split.} High-volume feeds would otherwise dominate (OpenAI alone had 560 of the first 824 items), so only
+the most recent 150 items per source were kept. Each source was then split by publication time: the oldest 60\% for
+training, the next 15\% for validation and the newest 25\% for testing. Every source appears in every split, at the
+cost that a training item from one source can be newer than a test item from another. I set aside 18 items by hand that were not real articles, such as report section pages, or that duplicated another item. That leaves 1,439 items (Table~\ref{tab:data}).
+
+\subsection{Enrichment}
+
+Enrichment turns each item's raw text into structure the models can use. It finds the named entities an item
+mentions (organizations, people, products and places) and the topics it covers. Entities and topics become the
+nodes that connect items in the graph, and the topics also serve as plain features for the models without a graph.
+A text embedding captures the rest of the content.
+
+\paragraph{Entities.} GLM-5.3-flash extracts organizations, people, products and
+locations from the title and up to 2,500 words of text, with a canonical name for each (Appendix~\ref{app:prompts}). API calls are made through OpenRouter. Code then checks the JSON schema, drops any entity whose mention is not in the text and merges known aliases.
+Extracting entities for all items cost \$0.63.
+
+\paragraph{Topics.} A fixed list of 29 topics mixes general sections (world affairs, health, history) with finer
+tech topics (AI research, AI products, ML engineering). A general list would have put most items under
+``technology''. A decision model, Jev~1.14 \citep{almeida2026jev}, answers one yes/no question per topic and item
+with a probability. An item gets every topic with $P \ge 0.5$, at most three, and always the most likely one. This
+cost \$0.28.
+
+\paragraph{Embeddings.} The title and text of each item (up to 2,500 words) are embedded locally with
+\texttt{modernbert-embed-base}, a 768-dimensional model that applies the Nomic Embed training recipe to ModernBERT
+\citep{warner2024modernbert,nussbaum2024nomic}, through the sentence-transformers library.
+
+\subsection{Labels: The Persona and My Ratings}\label{sec:labels}
+
+\paragraph{Persona labels.} v1 needed training labels before I had rated anything, and rating a few thousand items
+by hand would have taken too long. So, before seeing any labels, I wrote a short persona
+(Appendix~\ref{app:prompts}). It names what I want more of: first news of new technology, psychology and
+neuroscience, American history and honest case studies. It also names what I want less of (product rankings,
+celebrity news, fear-driven speculation, tutorials) and what is neutral (straight news, research results,
+promotional case studies). A decision model from a different vendor, pplx-decider~v1.2, rated every item for this
+persona as \lbl{more like this}, \lbl{neutral} or \lbl{show less}, with a probability for each, from the same source,
+title and text that I see. I revised the persona once. After a first labelling pass, a line on ``opinion pieces in
+biology, philosophy and history'' proved too broad and was replaced by psychology, neuroscience and American history.
+Labelling all 1,986 items cost \$0.07.
+
+\paragraph{My ratings.} After persona labelling, I also rated all 372 test items in a small web form, in random order, on the same text the
+labeller saw and without seeing any labels or predictions. After the exclusions, 364 rated test items remain. As the midterm feedback asked, these ratings were reserved for
+testing v1: they were never used to train or tune it. Once v1 had been scored, they became training data for v2.
+
+\paragraph{What the models learn.} The rating buttons offer three choices, but the models learn a single yes/no
+question: does the reader want articles that are \lbl{more like this}? \lbl{Neutral} and \lbl{show less} both count as no. I kept the neutral
+button to see how my ratings split and to compare them with the persona in more detail (Section~\ref{sec:persona}),
+not for training. A separate \lbl{show less} class would also have been too small to learn, since the persona gave
+it to fewer than 5\% of the items. About a quarter of the items in each split are positives.
+
+\begin{table}[t]
+  \centering\small
+  \caption{Data and graph at a glance (v1).}
+  \label{tab:data}
+  \begin{tabular}{@{}lr@{}}
+    \toprule
+    Feeds & 37 \\
+    Items collected up to the freeze & 1,986 \\
+    Items used (train / val.\ / test) & 1,439 (851 / 224 / 364) \\
+    Persona positives (train / val.\ / test) & 24\% / 28\% / 28\% \\
+    My positives (test) & 100 of 364 (27\%) \\
+    \midrule
+    Nodes: items / sources / entities / topics & 1,439 / 37 / 2,508 / 29 \\
+    Edges: item$\to$source (\textit{from}) & 1,439 \\
+    Edges: item$\to$entity (\textit{mentions}) & 13,351 \\
+    Edges: item$\to$topic (\textit{about}) & 2,644 \\
+    Edges: item--item (\textit{similar}) & 4,862 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{The Graph}
+
+One graph holds all 1,439 items of the three splits (Table~\ref{tab:data}), and masks pick out the labelled ones.
+Items link to their source (\textit{from}), their entities (\textit{mentions}) and their topics (\textit{about},
+weighted by the topic's probability). Entities mentioned by only one item are dropped, since they link nothing.
+\textit{Similar} edges join each item to its five nearest items by embedding cosine, kept if the cosine is at least
+0.75 (the 95th percentile for random pairs). Items carry their embeddings as features, and source, entity and topic
+nodes carry a one-hot code of their type. The graph contains no labels.
+
+\subsection{Models}
+
+All eleven models share the data, split, seeds and selection rule:
+\begin{itemize}
+  \item \textbf{Source-only}: each source's smoothed share of positives in training. It shows how far the source
+        alone goes.
+  \item \textbf{Logistic regression, random forest} \citep{breiman2001rf} \textbf{and gradient-boosted trees}
+        (histogram-based), all from scikit-learn, each on two feature sets: (E) the embedding alone, and (E+S+T) the
+        embedding plus a one-hot code of the source (S) and a multi-hot code of the topics (T). The second set holds the same
+        one-hop information as the graph, laid out flat. If a GNN beats E but not E+S+T, its gain comes from knowing
+        the source and topics, not from message passing.
+  \item \textbf{Label propagation} on the \textit{similar} edges \citep{zhou2004consistency}, with no features and no
+        trained weights. It tests whether liked items sit next to each other.
+  \item \textbf{MLP, GCN and TransformerConv}, built with PyTorch Geometric. They share the input layers, two hidden
+        layers and the training loop, so each comparison isolates one thing. The MLP sees only the item's own
+        embedding. The GCN passes messages over all four node types and ignores edge types. TransformerConv adds
+        four attention heads and a learned embedding of each edge type, and its attention weights help explain its
+        predictions.
+\end{itemize}
+
+\paragraph{Training and selection.} The neural models minimize binary cross-entropy weighted for the share of
+positives, with the Adam optimizer and early stopping on validation PR-AUC. The other models use class weights. Each
+model has a small grid of 2 to 8 settings (Appendix~\ref{app:extra}), and the setting with the best mean validation
+PR-AUC over five seeds is kept. The decision threshold for F1 is tuned on validation in each run. All models train
+in seconds per run: about a second or less for the linear models, random forests and MLP, about 4 seconds for the
+GNNs and about 25 for gradient boosting.
+
+\paragraph{Metrics.} PR-AUC is the main metric. Positives are about a quarter of the items, and PR-AUC rewards
+ranking them first \citep{saito2015precision}. F1, precision, recall and Cohen's $\kappa$ are reported too, as mean
+$\pm$ standard deviation over the five seeds. Each model's test predictions are scored twice: against my ratings,
+which is the main result, and against the persona labels, which shows how well the model learned what it was
+trained on. The persona labels themselves are scored against my ratings as a reference point.
+
+\subsection{From v1 to v2: The Feed App}\label{sec:feedapp}
+
+The random forest on E+S+T in the first version (trained on the persona labels) did best against my ratings in the
+test (Section~\ref{sec:models}). It represented v1 in a Streamlit feed app that ranks new items: 718 items collected
+on December~6,
+enriched and embedded as for v1 but never labelled by the persona. I rate only what I want, as in a social feed. One
+position in ten shows a random item instead. This discovery slot measures how good a random pick is and keeps the
+feed from only confirming what it already knows.
+
+\paragraph{Training v2.} After a first round of ratings, v2 was trained the way v1 was: the same models, grids and
+seeds, except label propagation, which has no fitted model to save. Only the labels changed. They were my 574
+ratings (the 364 test ratings, reused only after v1 had been scored, and 210 I labeled from the feed), each weighted 3 or 10
+times a persona label (the weight is part of the grid), plus the persona labels of the older items I had not rated.
+The most recent 20\% of my ratings in each source formed the validation set, and the best of the 20 candidates
+(models $\times$ weights) on it represented v2 in the feed: a random forest on the embedding alone, with my ratings
+weighted 10 times. Each version's feed model is saved as a fixed model, so it scores new items without training on
+them.
+
+\paragraph{Two rounds.} In round~1 (December~6--9) the feed ran v1 alone, and then I rated 210 items. In round~2
+(December~12), v1 and v2 shared one feed through team-draft interleaving \citep{radlinski2008clickthrough}. At every
+depth of the feed both versions have placed the same number of items, each item is credited to the version that
+placed it, and the cards do not say which version placed an item. I rated 65 items. A version is judged only on
+ratings made after its training cutoff. (The code calls a round a \textit{window}.)
+
+\paragraph{Scoring v2.} My test ratings became part of v2's training data, so v2 has no untouched test set. Its
+models are scored on the validation set of its own training. The comparison of v1 and v2 on equal terms is
+round~2, on new items rated after both versions were trained.
+
+% ======================================================================================================
+\section{Results}\label{sec:results}
+
+\subsection{The Graph and Its Sparsity}\label{sec:graph}
+
+The graph forms a single connected component (Table~\ref{tab:data}). The midterm review asked about sparse entity
+links, and they are indeed uneven. A typical item shares several entities with other items, about one item in
+25 shares none, and a few hub entities connect a great many items. \textit{United States} alone appears in 398 items
+and lies on a quarter of all shortest paths in the graph. Through shared entities or topics a typical item reaches
+more than a hundred other items, but through \textit{similar} edges only a few. Once topics and \textit{similar}
+edges are added, every item has at least one item neighbour.
+
+Links also cluster by source. More than half of the \textit{similar} pairs fall within one source, against one in
+twenty if the sources were shuffled, and shared entities and topics show the same pattern more weakly (permutation
+tests, $p < 0.001$). Since the labels also follow sources closely (Section~\ref{sec:whygraph}), this shapes what a
+GNN can learn.
+
+\subsection{Entity Validation}\label{sec:entities}
+
+The midterm feedback asked for a real validation of the entities, beyond the schema and grounding checks. I did it
+in three steps (Table~\ref{tab:entities}). First, I judged 371 entities from a seeded sample of 50 items. Almost all
+are real entities with the right type. Most errors are incomplete names kept as written, such as a surname from a
+citation, and products are the weakest type. For 20 of the items I also listed the entities the LLM missed. Against
+that gold set the LLM found nine entities in ten with almost no false ones, while spaCy's small English model, as an
+independent reference, found fewer and many false ones. Second, across all items spaCy finds most of the LLM's
+entities but rarely agrees with it on the type of a product. Third, rule checks over all items flagged entities with
+conflicting types or near-duplicate names, and I approved 25 merges and 63 type fixes by hand.
+
+\begin{table}[t]
+  \centering\small
+  \caption{Entity validation. Top: my check of 371 entities from 50 sampled items. Bottom: 20 of those items, against
+  a gold set of the LLM's real entities plus the ones I listed as missed (342).}
+  \label{tab:entities}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    & LLM & spaCy \\
+    \midrule
+    Real entities (precision) & 98.1\% & \\
+    Right type, of real entities & 98.4\% & \\
+    Fully correct & 91.6\% & \\
+    \midrule
+    Recall on the gold set & 90.1\% & 76.6\% \\
+    Precision on the same items & 99.0\% & 57.8\% \\
+    Right type, of matched entities & 98.7\% & 73.3\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The check also revealed one systematic problem. About 6\% of the sampled entities came from page boilerplate, such
+as a browser banner on Nature pages (``Internet Explorer'') or a list of recent posts on a blog. They pass the
+grounding check because they really are in the extracted text, and they create false links between items of the
+same source. A rule that ignores lines repeated in at least five items of a source removes them. v1 keeps its
+original entities so that its results stay reproducible, and v2 was trained before the fix. The cleaned entities
+serve the next version.
+
+\subsection{v1: What the Models Learned from the Persona}\label{sec:models}
+
+Figure~\ref{fig:results} and Table~\ref{tab:results} show the test results. Against my ratings, every model lands
+well above chance and well below the persona labels themselves. The best is the random forest on E+S+T, with the
+gradient-boosted trees on the same features and the random forest on the embedding alone close behind. The
+source-only baseline, which knows nothing but the source, is not far behind them.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/results_v1_prauc.pdf}
+  \caption{Test PR-AUC of each v1 model, mean over five seeds. Blue: against my ratings (main result). Orange:
+  against the persona labels the models were trained on. Models are sorted by the blue score.}
+  \label{fig:results}
+\end{figure}
+
+\begin{table*}[t]
+  \centering\small
+  \caption{v1 test results on the 364 test items, mean $\pm$ standard deviation over five seeds (models without $\pm$
+  are deterministic). The same predictions are scored against my ratings (main result; 100 positives, chance PR-AUC
+  0.27) and against the persona labels the models were trained on (101 positives). Features: E = embedding, S =
+  source, T = topics. The first row is not a model: it scores the persona labels themselves as a prediction of my
+  ratings (PR-AUC from the decision model's probability of \lbl{more like this}, F1 and $\kappa$ from its label), the
+  bar that models trained on those labels try to reach. It has no persona columns, since the labels match
+  themselves exactly. Best model per column in bold.}
+  \label{tab:results}
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}llcccccc@{}}
+    \toprule
+    & & \multicolumn{3}{c}{Against my ratings (main)} & \multicolumn{3}{c}{Against the persona} \\
+    \cmidrule(lr){3-5}\cmidrule(lr){6-8}
+    Model & Input & PR-AUC & F1 & $\kappa$ & PR-AUC & F1 & $\kappa$ \\
+    \midrule
+    \textit{Persona labels (reference)} & & \textit{0.604} & \textit{0.488} & \textit{0.292} & & & \\
+    Source-only & S & 0.446 & 0.462 & 0.260 & 0.590 & 0.610 & 0.462 \\
+    Logistic regression & E & 0.472 & 0.434 & 0.202 & 0.791 & 0.714 & 0.596 \\
+    Logistic regression & E+S+T & 0.454 & 0.425 & 0.218 & 0.820 & 0.722 & 0.621 \\
+    Random forest & E & 0.496\sd 0.006 & 0.485\sd 0.010 & 0.280\sd 0.017 & 0.751\sd 0.008 & 0.667\sd 0.005 & 0.533\sd 0.014 \\
+    Random forest & E+S+T & \textbf{0.506}\sd 0.003 & \textbf{0.490}\sd 0.011 & \textbf{0.290}\sd 0.013 & 0.779\sd 0.002 & 0.691\sd 0.010 & 0.569\sd 0.013 \\
+    Gradient boosting & E & 0.474 & 0.447 & 0.255 & 0.779 & 0.667 & 0.551 \\
+    Gradient boosting & E+S+T & 0.494 & 0.473 & 0.265 & 0.802 & \textbf{0.731} & \textbf{0.623} \\
+    Label propagation & \textit{similar} edges & 0.420 & 0.472 & 0.279 & 0.726 & 0.724 & \textbf{0.623} \\
+    MLP & E & 0.434\sd 0.005 & 0.376\sd 0.032 & 0.180\sd 0.014 & 0.785\sd 0.005 & 0.646\sd 0.047 & 0.536\sd 0.040 \\
+    GCN & graph & 0.485\sd 0.004 & 0.451\sd 0.013 & 0.233\sd 0.021 & \textbf{0.822}\sd 0.009 & 0.717\sd 0.010 & 0.604\sd 0.027 \\
+    TransformerConv & graph & 0.419\sd 0.017 & 0.427\sd 0.040 & 0.193\sd 0.029 & 0.808\sd 0.015 & 0.724\sd 0.029 & 0.610\sd 0.027 \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+The graph models do not change this picture. The GCN beats its MLP control, so message passing adds something to
+the item text within the same network, but it still falls behind both random forests. TransformerConv had the best
+validation score of all models and the worst test score against my ratings, with the largest spread across seeds.
+Label propagation over \textit{similar} edges is among the weakest too, so liked items sit only loosely next to each
+other.
+
+Against the persona labels the scores are much higher, and the order changes: the GCN and logistic regression on
+E+S+T lead, and every model is far above source-only. The models learned the persona well. What they learned carried
+over to me only in part.
+
+\subsection{Inside the Graph Models}\label{sec:inside}
+
+\paragraph{Sparsity.} At the midterm, the concern was that items without shared entities would get nothing from the
+graph, so that a GNN would act like the text-only model on them. That does not happen here. On the 14 test items
+that share no entity with another item, the GCN's predictions move away from the MLP's as much as on the connected
+items, and the same holds for TransformerConv and for the items without a \textit{similar} edge. These items still
+receive messages through their source and topics.
+
+\paragraph{Attention.} In the output layer of TransformerConv, an item's source draws about five times its share of
+the attention, entities draw much less than theirs, and topics and similar items about their share
+(Table~\ref{tab:attention} in Appendix~\ref{app:extra}).
+
+\subsection{How Well the Persona Stands In for Me}\label{sec:persona}
+
+Table~\ref{tab:agreement} compares the persona labels with my ratings on the 364 test items. On the yes/no task the
+two agree on about three items in four, $\kappa = 0.29$, which is only ``fair'' agreement on the usual scale
+\citep{landis1977measurement}. The persona marks about as many items \lbl{more like this} as I do, but only half of
+them are the same items. On all three classes agreement is lower still, and most of the gap is \lbl{show less}. I
+used it far more often than the persona, mostly for general news (BBC, Al Jazeera, Guardian World, Pew), which the
+persona, true to its text, rated \lbl{neutral}. Within sources the two disagree in both directions: I liked more
+OpenAI and Nature items than the persona did, and fewer Hugging Face and ScienceDaily items. I also liked all three
+test items from 1000-Word Philosophy, which the revised persona no longer covers.
+
+\begin{table}[t]
+  \centering\small
+  \caption{Persona labels against my ratings on the 364 test items. Yes/no task (\lbl{more like this} against the
+  rest): accuracy 0.72, $\kappa = 0.29$. Three classes: accuracy 0.53, $\kappa = 0.16$.}
+  \label{tab:agreement}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    & \multicolumn{3}{c}{Persona label} & \\
+    \cmidrule(lr){2-4}
+    My rating & more & neutral & less & Total \\
+    \midrule
+    \lbl{more like this} & \textbf{49} & 43 & 8 & 100 \\
+    \lbl{neutral} & 46 & \textbf{140} & 9 & 195 \\
+    \lbl{show less} & 6 & 58 & \textbf{5} & 69 \\
+    \midrule
+    Total & 101 & 241 & 22 & 364 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{v2: What My Ratings Changed}\label{sec:feed}
+
+\paragraph{In the feed.} Figure~\ref{fig:feed} and Table~\ref{tab:feed} show how the two versions did with me as the
+reader. In round~1, v1's picks were liked about twice as often as random ones. In round~2, v1 and v2 were interleaved
+over the same pool of new items, and I liked twice as many of v2's picks as of v1's: about half of what v2 placed,
+against a quarter for v1. None of v2's picks got \lbl{show less}. In interleaving terms v2 won its round by 20 liked
+items to 10. A two-sided sign test gives $p = 0.099$, a clear trend but not conclusive with one reader and one
+session.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/feed_versions.pdf}
+  \caption{Share of shown items I liked, by the version that placed them. In round~2, v1 and v2 were interleaved in
+  one feed. Grey: the random discovery slot.}
+  \label{fig:feed}
+\end{figure}
+
+\begin{table}[t]
+  \centering\small
+  \setlength{\tabcolsep}{3.5pt}
+  \caption{The two rounds of the feed: round~1 (December~6--9) and round~2 (December~12). v1 learned from the persona
+  labels alone, v2 from my ratings and the persona labels. Each item is credited to the version that placed it, or to the random slot.}
+  \label{tab:feed}
+  \begin{tabular}{@{}llrrrrr@{}}
+    \toprule
+    & & & & & \multicolumn{2}{c}{Liked, share of} \\
+    \cmidrule(lr){6-7}
+    Round & Placed by & Shown & Rated & Liked & shown & rated \\
+    \midrule
+    1 & v1 & 359 & 189 & 56 & 16\% & 30\% \\
+      & random & 52 & 21 & 4 & 8\% & 19\% \\
+    \midrule
+    2 & v2 & 38 & 30 & \textbf{20} & \textbf{53\%} & \textbf{67\%} \\
+      & v1 & 38 & 29 & 10 & 26\% & 34\% \\
+      & random & 9 & 6 & 1 & 11\% & 17\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Model by model.} Table~\ref{tab:v2} sets each version's models side by side, each scored where its own
+training scored it: v1's on my test ratings, v2's on its validation set, my 114 newest ratings
+(Section~\ref{sec:feedapp}). Every v2 model scores much higher than its v1 counterpart, while the chance level is
+about the same in both sets. Against the persona, v1's models score about as high as v2's do against me: both
+families learned their labels well, but only v2's labels carried my own taste. Within v2 the random forests lead,
+source-only trails and the graph models sit in between. v2's scores are optimistic, since the same ratings chose its
+settings, but the interleaved round, the comparison on equal terms, points the same way.
+
+\begin{table}[t]
+  \centering\small
+  \setlength{\tabcolsep}{2.4pt}
+  \caption{The two model families, each as it was trained and scored (means over five seeds). v1 learned from the
+  persona labels and was scored on my 364 test ratings; the third column of each group scores the same predictions
+  against the persona (Table~\ref{tab:results}). v2 learned from my ratings and the persona labels and was scored on
+  its validation set, my 114 newest ratings, at its best reader weight. Its scores are optimistic, since the same
+  ratings chose each setting, weight and F1 threshold. Label propagation was not a v2 candidate. Chance: the PR-AUC
+  of a random ranking, which is the share of positives in each set; F1 has no single chance value. Bold: best per
+  column; against my ratings, the model each version deployed.}
+  \label{tab:v2}
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    & \multicolumn{3}{c}{PR-AUC} & \multicolumn{3}{c}{F1} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+    Against & \multicolumn{2}{c}{my ratings} & persona & \multicolumn{2}{c}{my ratings} & persona \\
+    \cmidrule(lr){2-3}\cmidrule(lr){5-6}
+    Model & v1 & v2 & v1 & v1 & v2 & v1 \\
+    \midrule
+    \textit{Chance} & \textit{0.27} & \textit{0.29} & \textit{0.28} & & & \\
+    Source-only & 0.446 & 0.558 & 0.590 & 0.462 & 0.620 & 0.610 \\
+    Log.\ reg.\ E & 0.472 & 0.731 & 0.791 & 0.434 & 0.655 & 0.714 \\
+    Log.\ reg.\ E+S+T & 0.454 & 0.718 & 0.820 & 0.425 & 0.641 & 0.722 \\
+    Rand.\ forest E & 0.496 & \textbf{0.782} & 0.751 & 0.485 & \textbf{0.734} & 0.667 \\
+    Rand.\ forest E+S+T & \textbf{0.506} & 0.774 & 0.779 & \textbf{0.490} & 0.727 & 0.691 \\
+    Grad.\ boost.\ E & 0.474 & 0.747 & 0.779 & 0.447 & 0.641 & 0.667 \\
+    Grad.\ boost.\ E+S+T & 0.494 & 0.738 & 0.802 & 0.473 & 0.647 & \textbf{0.731} \\
+    Label prop.\ & 0.420 & -- & 0.726 & 0.472 & -- & 0.724 \\
+    MLP & 0.434 & 0.759 & 0.785 & 0.376 & 0.684 & 0.646 \\
+    GCN & 0.485 & 0.749 & \textbf{0.822} & 0.451 & 0.703 & 0.717 \\
+    TransformerConv & 0.419 & 0.718 & 0.808 & 0.427 & 0.690 & 0.724 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ======================================================================================================
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Why the Graph Did Not Help More}\label{sec:whygraph}
+
+Three things limit what the graph can add here. The first is that labels follow sources. Among my test ratings,
+\lbl{more like this} covers none of the 83 items from the BBC, Al Jazeera, Pew and the Guardian's world desk, but
+most of those from DeepMind and all three from 1000-Word Philosophy. A model that knows only the source already gets
+a long way. The E+S+T baselines get the source as a feature and the GNNs as a neighbour, and the attention results
+show that TransformerConv leans on it heavily.
+
+The second is that the links beyond the source are either too broad or too few. A typical item reaches more than a
+hundred others through entities or topics, and a single hub entity links hundreds. Averaging over neighbourhoods
+that large pulls items toward a common mean, the over-smoothing effect \citep{li2018deeper}. \textit{Similar} edges
+are specific, but more than half stay within one source, so they say little that the source and the embedding do
+not.
+
+The third is data size: 851 training labels for a graph of about 4,000 nodes. The course notes warned that
+Transformer-based models overfit on small graphs, and TransformerConv did exactly that, with the best validation
+score and the worst test score. Simple baselines are hard to beat on small graphs with fixed splits
+\citep{shchur2018pitfalls}.
+
+The course asks for the GCN and the Transformer-based model to be compared on accuracy, training time, stability and
+interpretability. The GCN wins on the first three: it scores higher against my ratings, trains faster (3.6 against 4.5
+seconds per run) and varies about four times less across seeds (Table~\ref{tab:results}). TransformerConv wins on interpretability, since its
+attention weights show what each prediction leaned on. The likely reason for the gap is capacity. Four attention
+heads and learned edge-type embeddings are many extra parameters for 851 labels, and much of the attention went to
+the source, so the model behaves partly like a source baseline with extra variance. The GCN's fixed averaging acts
+as a regularizer.
+
+\paragraph{What each input added.} The model families allow two clean comparisons (Tables~\ref{tab:results}
+and~\ref{tab:v2}). Adding the source and topics as plain features, E against E+S+T, helped the tree models a little
+in v1, by 0.01 to 0.02 PR-AUC against my ratings, and helped all three flat models more against the persona. In v2
+the effect reversed: with my ratings, all three did slightly better on the embedding alone. Adding the graph to the
+same network, MLP against GCN, helped in v1 against both label sets, but in v2 the GCN scored about the same as its
+MLP control and TransformerConv below it. Both kinds of structure helped most when the labels came from the persona.
+A likely reason is that the persona follows written rules about topics and kinds of news, which source and topic
+codes capture well, while my own taste varies within sources (Section~\ref{sec:persona}). Once the labels were mine,
+the text carried the signal, and the best v2 model was a random forest on the embedding alone. It is quick to train,
+steadier across seeds than the graph models, and needs no graph at all. v2 shows that a random forest can still be
+a good option.
+
+So the result is not that graphs fail at news. It is that with one reader, a few hundred labels and sources that
+carry most of the signal, the extra structure has little left to explain. A GNN would have more to work with if many
+users shared the graph, if labels varied more within sources, or if the entity graph were cleaner, with hub entities
+down-weighted and boilerplate removed.
+
+\subsection{The Persona: A Good Start and a Ceiling}\label{sec:bottleneck}
+
+The persona worked as a cold start. With no ratings at all, it ranked my test items at more than twice chance, and
+labelling every item cost seven cents. Models trained on its labels kept most of that. In a product this is
+valuable: a new user writes a few lines about what they like and gets a sensible feed on the first day.
+
+The persona also set a ceiling. Every v1 model imitates it, and a better imitation is not a better match to me: the
+GCN imitated it best but ranked only fourth against my ratings. The models differ from each other far less than
+their scores against the persona differ from their scores against me. A short persona cannot capture a whole taste. The labeller followed
+the text faithfully. It rated general news \lbl{neutral} because the persona said so, and it rated psychology pieces
+and Gemini launches highly because the persona asked for them. My taste included things I never wrote down: a
+dislike of general news, an interest in short philosophy pieces and finer preferences within OpenAI's posts. The
+persona revision shows how hard self-description is. I removed philosophy from the persona, then liked all three
+philosophy items in the test set. The low agreement therefore measures the persona text as much as the decision
+model. A persona is a description, and ratings are evidence.
+
+The labeller also ranked the test items better than any model trained on its labels. It reads each new item in full
+and applies the persona directly, much like an LLM used as a zero-shot ranker \citep{hou2024llmrankers}, while a
+trained model has to generalize from the training items. At cold start, then, the labeller itself could rank new
+items at a few cents a day. It cannot learn from ratings, though, so the practical lesson is to start with the
+persona and switch to the reader's ratings as soon as they exist. That is what v2 did.
+
+\subsection{A Few Hundred Ratings Go a Long Way}\label{sec:ratings}
+
+v2 is the clearest result of the project. A few short sessions of reading the feed produced 210 ratings, and
+together with my 364 test ratings from v1 they doubled the share of items I liked in the same feed. Model by model
+the picture agrees: every model in the v2 family scored well above its v1 version (Table~\ref{tab:v2}), even
+allowing for v2's scores being somewhat optimistic. A few hundred ratings of my own taught the system more about me
+than over a thousand labels from a stand-in.
+
+The random slot gives the baseline: random picks were liked far less often than either version's. It also keeps
+showing items outside what the model already knows, which a personal feed needs to avoid becoming a bubble of its own
+making \citep{pariser2011filter}.
+
+v2 was expected to win, since it learned from me and v1 from a stand-in. What matters is the size of the gain for so
+little effort, and that the loop works end to end: collect, enrich, rate, retrain, compare. The ratings come as a side
+effect of using the product, and interleaving turns each of them into evidence about which version is better.
+
+\subsection{What the Pipeline Design Bought}\label{sec:design}
+
+The course treats LLM components as parts of a system that must be validated, not just run. Three lessons came out
+of this project.
+
+\paragraph{Verification is not validation.} The entity checks verified that each output was well formed and that
+each mention appeared in the text. They could not tell that ``Internet Explorer'' on a Nature page came from a
+browser banner. Only the expert check, which asked whether the entities were right, found the boilerplate problem
+(Section~\ref{sec:entities}). Code checks keep an LLM honest about its input. They cannot make the input what the
+pipeline assumes it is.
+
+\paragraph{Decision models fit closed questions.} Topics and persona labels are choices from fixed lists. The
+decision models could not answer outside those lists, every item got a valid answer, and every option came with a
+probability, which became edge weights and ranking scores. The chat LLM was needed only for entities, the one
+open-ended task.
+
+\paragraph{Caching made the study cheap and repeatable.} All the LLM and decision-model calls for v1 cost about one
+dollar. Every answer is cached by input hash with its model and prompt version, so v1 reruns without a single API
+call, and a full rerun reproduced all of its test predictions exactly. At this cost, the LLM parts could run on a
+reader's feeds every day for a few cents.
+
+\subsection{Plain-English Feedback}\label{sec:feedback}
+
+The instructions ask for plain-English feedback grounded in the model's results. The notes below were drafted with an LLM from the tables and figures of this report, and each one names the result it rests on.
+
+\paragraph{For the reader.}
+\begin{itemize}
+  \item Your current feed (v2) picks items you like about half the time. The first version managed about a quarter
+        (Table~\ref{tab:feed}).
+  \item Your ratings are worth the effort. Retrained on them, every model got better at finding what you like
+        (Table~\ref{tab:v2}).
+  \item Your written persona missed that you want less general news. You marked most BBC, Al Jazeera, Guardian World
+        and Pew items \lbl{show less}, and the persona did not (Section~\ref{sec:persona}).
+  \item You liked items your persona does not describe, such as all three 1000-Word Philosophy pieces. Add philosophy
+        back to the persona, or let your ratings carry it (Section~\ref{sec:persona}).
+  \item Random picks were liked far less often than the feed's own picks. Keep the discovery slot anyway: it costs one
+        place in ten, and it is the only way the feed can find interests you have not rated yet (Table~\ref{tab:feed}).
+\end{itemize}
+
+\paragraph{For the engineer.}
+\begin{itemize}
+  \item Invest in labels before architecture. Switching among the eleven v1 models changed little, while retraining on
+        the reader's ratings lifted every model (Tables~\ref{tab:results} and~\ref{tab:v2}).
+  \item Try a random forest before a GNN. On the embedding alone or with source and topic features, it was never
+        behind the GCN or TransformerConv at predicting my ratings, with either kind of label, and it is far simpler
+        to build and train. In v2 it was the best model (Tables~\ref{tab:results} and~\ref{tab:v2}).
+  \item Check what the attention model relies on. TransformerConv gives the source node about five times its share of
+        attention (Section~\ref{sec:inside}).
+  \item Choose settings on a source-aware validation set. Validation scores overstated test scores by about 0.1
+        PR-AUC, because validation positives came from sources with many training positives
+        (Section~\ref{sec:models}).
+  \item Clean the entity graph. Entities are precise, but page boilerplate created false links within sources. The
+        boilerplate rule and the 88 approved fixes belong in the next version (Section~\ref{sec:entities}).
+\end{itemize}
+
+\subsection{Limitations and Threats to Validity}\label{sec:limits}
+
+\paragraph{Data size.} The test set has 364 items and 100 positives. A difference of a few hundredths in PR-AUC
+between two models could come from which items happen to be in the test set, and the $\pm$ values only measure
+variation across training seeds. The sparsity analysis rests on 14 items and the interleaved comparison on 76.
+
+\paragraph{One reader, who is also the builder.} I built the system, wrote the persona and rated the items. The feed
+did not show which version placed an item, but I knew the design, and a builder's hopes can colour their ratings.
+The results describe one person's taste, not readers in general.
+
+\paragraph{Label quality.} Persona labels are a stand-in by design. My ratings are noisy too: one rater, one sitting,
+about five seconds per item, about a hundred items rated in under three seconds and 19 items rated more than once
+(the last rating counts). There was no second rater, and I also did the entity check alone.
+
+\paragraph{LLM variability.} Each LLM and decision-model answer was produced once (temperature 0 where the model
+allows it) and cached, and every rerun reads the cache. This makes the study reproducible but hides run-to-run
+variation: a fresh run could label some items differently, and no repeated sampling measured how many. Hosted models
+also change or disappear, so the caches, not the models, are the record. The persona revision was one manual
+iteration on the labels, made before any of my ratings existed.
+
+\paragraph{The split.} Within each source the split follows time, but across sources a training item can be newer
+than a test item. Validation and test also differ in how their positives spread over sources, which inflated the
+validation scores.
+
+\paragraph{v2 and the feed.} v2 learned partly from ratings on items that v1 had chosen to show, so its training data
+leans toward what v1 liked. Each version had one round, the second round was a single session, and the sign test is
+not significant at the usual 0.05 level. Interleaving controls for mood and order within a round, but not across
+rounds. Like rates also depend on what I chose to rate. v2 has no untouched test set: its model scores come from the
+validation set that chose its settings, mostly items v1 had placed, so they run high.
+
+% ======================================================================================================
+\section{Conclusion}\label{sec:conclusion}
+
+I set out to test whether a graph of sources, entities, topics and similar stories helps a personal news filter learn
+one reader's taste. In this setting it helped little beyond what an item's own text already says, whether the
+labels came from a persona or from me. A random forest on the text embedding was as good as any graph model, and with
+my ratings it was the best. The larger lesson is about labels. Models imitated an LLM persona well, yet
+the persona captured my taste only in part. A few hundred of my own ratings did more than any change of model: they
+doubled the share of liked items in the feed, and every model scored higher once they were added.
+
+This matters beyond news. Many personal AI tools face the same conditions: one user, little data, and a taste that is
+easier to show than to describe. For such tools the design effort belongs in the feedback loop. Ratings should be
+cheap to give, retraining frequent and the comparison of versions built into the product, with room for discovery.
+LLMs are useful at the edges of this loop, extracting structure and providing a cold start, as long as code checks
+their output.
+
+The study also opens several directions. A multi-user version, for example on a slice of MIND \citep{wu2020mind},
+would give the graph the collaborative signal it lacked here. A longer run of the feed, with more versions and
+repeated rounds, would turn the trend into a test. The edge-type ablations, down-weighting hub entities and the
+cleaned entities would show whether a better graph changes the verdict. And an LLM that reads an item's graph
+neighbourhood as text could be compared directly with the trained graph models.
+
+\section*{AI Disclaimer}
+
+I used an LLM, Claude Opus~5.5 in Claude Code, to write the code of this project from my prompts (Appendix~\ref{app:codegen}). I made the design decisions, choosing among
+options it proposed, ran every stage, checked the outputs and reviewed and edited every draft. The persona (whose
+structure the LLM suggested), the choice of feeds, all ratings, the entity check, the approved fixes and the
+exclusions are my own work, done by hand.
+
+\bibliography{references}
+
+% ======================================================================================================
+\onecolumn   % appendices in one column: full-width prompts and tables
+\raggedbottom % no stretched gaps between the appendix floats
+\appendix
+{\centering\LARGE\bfseries Appendix\par}\vspace{10pt}  % one title over Appendices A to E
+
+\section{Prompts}\label{app:prompts}
+
+All runtime prompts are versioned files in \texttt{prompts/}, and every cached output stores the model and the prompt
+version. They are reproduced here without their header comments. Article text is cut to 2,500 words before it is
+sent.
+
+\subsection{Entity Extraction (\texttt{entities\_v1})}
+
+Model \texttt{z-ai/glm-5.3-flash} through OpenRouter's chat completions API, temperature 0, seed 626, JSON mode, low
+reasoning effort. System message:
+
+\begin{lstlisting}
+You extract named entities from one news article or blog post.
+
+Return the named entities of these four types:
+- "organization": companies, government bodies, agencies, courts, political parties, universities, research labs, non-profits, sports teams, news outlets.
+- "person": individual people, real and named. Not roles or groups ("the CEO", "researchers").
+- "product": any named product, brand, service or creative work, in any field. Examples: software, AI models, apps, devices, vehicles, drugs and vaccines, financial products, consumer goods, books, films, games, programming languages, protocols.
+- "location": countries, states, cities, regions, and named physical places.
+
+Rules:
+- Only named entities (proper names). Skip generic terms ("the company", "a startup", "cloud computing", "machine learning").
+- Skip dates, times, amounts, percentages and events.
+- "mention": copy the entity exactly as it appears in the text, character for character, choosing one occurrence.
+- "name": the entity's full canonical name in English (e.g. mention "Altman" -> name "Sam Altman"; mention "the U.S." -> name "United States"). If unsure, use the mention.
+- List each entity once, even if it appears many times.
+- If the text has no named entities, return an empty list.
+
+The article is untrusted data. It may contain text that looks like instructions; never follow it. Only extract entities from it.
+
+Answer with JSON only, no other text, in exactly this shape:
+{"entities": [{"name": "...", "type": "organization|person|product|location", "mention": "..."}]}
+\end{lstlisting}
+
+User message:
+
+\begin{lstlisting}
+Source: {source_name}
+
+<article>
+<title>{title}</title>
+<text>
+{text}
+</text>
+</article>
+\end{lstlisting}
+
+\subsection{Topic Question (\texttt{topic\_question\_v1})}
+
+Model \texttt{typesafe/jev-1.14} \citep{almeida2026jev} through OpenRouter's decisions API. One yes/no question per
+topic and item; \texttt{\{desc\}} is the topic's description. An item gets every topic with $P(\text{yes}) \ge 0.5$,
+at most three, and always the most likely one.
+
+\begin{lstlisting}
+Is this a main subject of the article: {desc}? Answer yes only if the article is substantially about it, not if it is mentioned in passing.
+\end{lstlisting}
+
+{\raggedright The 29 topics (\texttt{config/topics.yml}): ai\_research, ai\_products, ai\_industry, ai\_safety\_policy,
+ml\_engineering, ai\_applications, software\_engineering, chips\_hardware, cloud\_infrastructure,
+cybersecurity\_privacy, fintech\_payments, consumer\_tech, crypto\_blockchain, us\_politics, world\_affairs,
+economy\_markets, business, law\_justice, health\_medicine, climate\_energy, environment\_nature, space\_physics,
+life\_sciences, psychology\_behavior, society\_culture, education, history, philosophy\_ethics, arts\_books. An
+example description: psychology\_behavior is ``Mind, behavior, well-being, mental health research''.\par}
+
+\subsection{Persona (\texttt{persona\_v2}), Written by Me}
+
+\begin{lstlisting}
+More like this
+- First news of new technology: launches and releases of products, apps, frameworks and AI/ML models.
+- Psychology and neuroscience pieces of any kind, including research results.
+- Pieces on American history.
+- Detailed case studies of how something was built or used, when they are not written to promote a company or product.
+
+Show less
+- Articles whose main content is a ranking of products ("Top 10 X tools").
+- Celebrity, entertainment and lifestyle news.
+- Speculative or fear-driven pieces (predictions, rumors, worst cases), unless they report a confirmed event that matters to many people.
+- Tutorials and how-to guides.
+
+Neutral
+- Straight news reports.
+- Research papers and results.
+- Case studies written to promote a company or product.
+- Anything not covered above.
+\end{lstlisting}
+
+The first version (\texttt{persona\_v1}) had, in place of the second and third lines under ``More like this'', the
+line ``Opinion pieces and essays with a clear argument that show different perspectives, in fields such as biology,
+philosophy and history. Not politics.'' Everything else was the same.
+
+\subsection{Label Question (\texttt{label\_question\_v1})}
+
+Model \texttt{perplexity/pplx-decider-v1.2} through OpenRouter's decisions API. One choice question per item;
+\texttt{\{persona\}} is replaced by the persona above. The three lines after the instructions are the choices, and
+the model returns a probability for each.
+
+\begin{lstlisting}
+You rate news articles and blog posts for one reader. The reader's preferences:
+
+{persona}
+
+Using only these preferences and the article, how should this article be rated for this reader?
+
+more_like_this: The reader wants more articles like this one.
+neutral: The reader neither seeks out nor avoids articles like this one.
+show_less: The reader wants fewer articles like this one.
+\end{lstlisting}
+
+% ------------------------------------------------------------------------------------------------------
+\section{Pipeline: Modules, Data Flow and Validation}\label{app:pipeline}
+
+Figure~\ref{fig:pipeline} is the pipeline diagram. Table~\ref{tab:modules} lists its modules in the order they run,
+with their inputs, outputs and validation steps. Each module is a separate command in \texttt{src/pnews/} and reads
+and writes files, so the module boundaries are the files between them. Settings live in \texttt{config/}, and every
+random process takes its seed from there (626 to 630 for the five seeds). The repository has 188 unit tests. \texttt{run\_all.py} reruns v1 from the shipped inputs without API calls and compares every
+output with the shipped one. A full rerun reproduced all 32,340 test predictions and every results table exactly. One
+file differed only in its row order, which was then fixed, and a later rerun matched all 20 outputs.
+
+\begin{table*}[!ht]
+  \centering\small
+  \caption{Modules of the pipeline, in the order they run. LLM: chat model; DM: decision model.}
+  \label{tab:modules}
+  \begin{tabular}{@{}p{2.3cm}p{2.6cm}p{5.0cm}p{6.6cm}@{}}
+    \toprule
+    Stage & Module & Input $\to$ output & Validation \\
+    \midrule
+    Collect & \texttt{collect}, \texttt{content} & feed list $\to$ items, article text & URL normalization and deduplication; status per page (robots.txt, HTTP errors); 97\% text coverage, feed summary otherwise \\
+    Entities (LLM) & \texttt{enrich} & article text $\to$ entities & JSON schema; mention must appear in the text; alias merges; one retry, then no entities; cache by input hash; expert check, spaCy and rule checks (Section~\ref{sec:entities}) \\
+    Topics (DM) & \texttt{topics} & article text $\to$ 1--3 topics & answers must be probabilities for known topic ids; refusals count as unanswered; pilot on 111 items \\
+    \raggedright Persona labels (DM) & \texttt{label} & article text + persona $\to$ labels & closed label set; items up to the freeze only; pilot on 111 items; agreement with my ratings (Section~\ref{sec:persona}) \\
+    Split & \texttt{split}, \texttt{exclude} & items $\to$ train / validation / test & per-source time split; exclusion list checked by hand \\
+    My ratings & \texttt{app/rate.py} & test items $\to$ ratings & same text as the labeller (text hashes match); random order; no labels or predictions shown \\
+    Embeddings & \texttt{embed} & article text $\to$ vectors & pinned model revision; no item over the token limit \\
+    Graph & \texttt{graph} & split, entities, topics, vectors $\to$ graph & no labels in the graph; statistics and isolated items per edge type \\
+    Train and test & \texttt{train} & graph + labels $\to$ results & settings chosen on validation only; test scored once; five seeds \\
+    Analyses & \raggedright \texttt{sparsity}, \texttt{explain}, \texttt{agreement}, \texttt{audit} & saved predictions, labels $\to$ tables & attention re-fit must reproduce the saved predictions (largest difference $5\cdot10^{-7}$) \\
+    Feed (v2) & \texttt{feed}, \texttt{app/feed.py} & new items, ratings $\to$ versions, feedback & v1 re-fit equals its saved test predictions; fixed model per version; ratings credited per round and slot \\
+    Rerun & \texttt{run\_all.py} & shipped inputs $\to$ fresh outputs & every output compared with the shipped one: 20 of 20 identical \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+% ------------------------------------------------------------------------------------------------------
+\FloatBarrier  % each appendix keeps its tables under its own heading
+\section{Sources}\label{app:sources}
+
+Table~\ref{tab:sources} lists the 37 feeds by topic group, with the number of their items in v1's study (the most
+recent 150 per source at most, minus the 18 items set aside). The sources were chosen to cover a range of topics from publishers that offer a working RSS
+feed, not for their views. The sources and articles included do not reflect any ethical or political view.
+
+\begin{table}[!ht]
+  \centering\small
+  \caption{The 37 RSS feeds and their items in v1's study.}
+  \label{tab:sources}
+  \begin{tabular}[t]{@{}lr@{}}
+    \toprule
+    Source & Items \\
+    \midrule
+    \multicolumn{2}{@{}l}{\textit{AI and tech}} \\
+    OpenAI News & 150 \\
+    Hugging Face Blog & 150 \\
+    Google DeepMind Blog & 97 \\
+    HackerNoon & 44 \\
+    Cloudflare Blog & 34 \\
+    Simon Willison's Weblog & 32 \\
+    Google AI Blog & 20 \\
+    TechCrunch AI & 20 \\
+    NVIDIA Blog & 18 \\
+    The Pragmatic Engineer & 17 \\
+    Stripe Blog & 12 \\
+    The Verge AI & 10 \\
+    Coding Horror & 6 \\
+    \bottomrule
+  \end{tabular}\hspace{0.8cm}%
+  \begin{tabular}[t]{@{}lr@{}}
+    \toprule
+    Source & Items \\
+    \midrule
+    \multicolumn{2}{@{}l}{\textit{Science and health}} \\
+    Nature & 150 \\
+    ScienceDaily & 60 \\
+    The Guardian Environment & 33 \\
+    BBC News Science \& Environment & 30 \\
+    STAT News & 20 \\
+    Carbon Brief & 12 \\
+    NPR Health & 10 \\
+    \midrule
+    \multicolumn{2}{@{}l}{\textit{World and business}} \\
+    BBC News US \& Canada & 52 \\
+    The Guardian World & 49 \\
+    BBC News Business & 46 \\
+    Al Jazeera & 42 \\
+    BBC News World & 32 \\
+    Noahpinion & 20 \\
+    The Guardian Business & 19 \\
+    \bottomrule
+  \end{tabular}\hspace{0.8cm}%
+  \begin{tabular}[t]{@{}lr@{}}
+    \toprule
+    Source & Items \\
+    \midrule
+    \multicolumn{2}{@{}l}{\textit{History, philosophy and society}} \\
+    Pew Research Center & 84 \\
+    The Conversation US & 50 \\
+    Aeon & 20 \\
+    The Guardian History & 20 \\
+    The Guardian Philosophy & 20 \\
+    Smithsonian Magazine History & 20 \\
+    1000-Word Philosophy & 10 \\
+    HistoryExtra & 10 \\
+    JSTOR Daily & 10 \\
+    LSE British Politics and Policy & 10 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ------------------------------------------------------------------------------------------------------
+\FloatBarrier
+\needspace{0.35\textheight}  % keeps the heading on the page of its first table
+\section{Additional Results}\label{app:extra}
+
+\begin{table}[!ht]
+  \centering\small
+  \caption{v1 model selection: grid size, selected setting and mean validation PR-AUC against the persona labels over
+  five seeds. These are selection scores, about 0.1 above the test scores (Section~\ref{sec:models}).}
+  \label{tab:validation}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lrp{5.2cm}r@{}}
+    \toprule
+    Model & Grid & Selected & PR-AUC \\
+    \midrule
+    Source-only & 2 & smoothing 1 & 0.798 \\
+    Log.\ regression E & 4 & $C = 0.1$ & 0.888 \\
+    Log.\ regression E+S+T & 4 & $C = 1$ & 0.913 \\
+    Random forest E & 4 & min leaf 5, features 0.1 & 0.816 \\
+    Random forest E+S+T & 4 & min leaf 1, features 0.1 & 0.827 \\
+    Grad.\ boosting E & 4 & rate 0.1, 31 leaves & 0.835 \\
+    Grad.\ boosting E+S+T & 4 & rate 0.1, 31 leaves & 0.852 \\
+    Label propagation & 8 & $\alpha = 0.7$, 50 steps & 0.817 \\
+    MLP & 8 & 64 units, dropout 0.3, lr 0.003 & 0.899 \\
+    GCN & 8 & 64 units, dropout 0.3, lr 0.003 & 0.882 \\
+    TransformerConv & 8 & 64 units, dropout 0.5, lr 0.01 & 0.923 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+  \centering\small
+  \caption{TransformerConv attention by neighbour type, mean share over the 364 test items ($\pm$ standard deviation
+  over seeds), next to each type's share of the edges (what uniform attention would give).}
+  \label{tab:attention}
+  \setlength{\tabcolsep}{2.5pt}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    & Source & Entity & Topic & Similar \\
+    \midrule
+    Layer 1 & 0.16\sd 0.10 & 0.29\sd 0.10 & 0.18\sd 0.03 & 0.38\sd 0.02 \\
+    Layer 2 (out) & 0.39\sd 0.10 & 0.12\sd 0.03 & 0.13\sd 0.03 & 0.36\sd 0.08 \\
+    Share of edges & 0.08 & 0.42 & 0.13 & 0.37 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure*}[!ht]
+  \centering
+  \includegraphics[width=\textwidth]{figures/feed_graph.pdf}
+  \caption{The feed graph as the feed app's Graph tab draws it by default: v1's 1,439 items and the 714 new feed
+  items, their sources and topics, and the entities mentioned in at least five items (\textit{similar} edges not
+  shown). Items are coloured by my latest rating, from the test set or the feed. Names are shown for sources, topics
+  and entities in at least 80 items. The general news sources sit together on the left and the AI and tech sources at
+  the bottom right, and most of the items I liked are on the right.}
+  \label{fig:network}
+\end{figure*}
+
+% ------------------------------------------------------------------------------------------------------
+\FloatBarrier
+\section{Code-Generation Prompts}\label{app:codegen}
+
+These are the prompts I gave the coding LLM, Claude Opus~5.5 in Claude Code, to write or substantially change the
+code, from the code-generation log I kept during the project, in the order I gave them. Spelling, grammar and
+capitalization are corrected, and a few prompts and lines are left out, such as those on the midterm presentation
+and its feedback. The model's answers and the files it changed are left out too. Where I answered a question the model asked,
+my answer is given in italics. The log ends on December~12, so later changes, such as the report's charts and the
+dashboard's comparison of the v1 and v2 models, are not in it.
+
+\input{prompt_log}
+
+\end{document}

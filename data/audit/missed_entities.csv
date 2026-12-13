@@ -1,0 +1,35 @@
+item_id,name,type,mention,note
+602899769fc8e252,BBC Action Line,organization,BBC Action Line,boilerplate (support-line footer)
+19655ef2727b672a,Andre Gallois,person,"Gallois, Andre",author of Identity Over Time (further reading)
+19655ef2727b672a,Ryan Wasserman,person,"Wasserman, Ryan",author of Material Constitution (further reading)
+19655ef2727b672a,Identity Over Time,product,Identity Over Time,SEP entry
+19655ef2727b672a,Material Constitution,product,Material Constitution,SEP entry
+4b90d1c2e71be4d3,Milburn Review,product,Milburn Review,report; also referred to as the Review
+4b90d1c2e71be4d3,Opportunity Guarantee,product,Opportunity Guarantee,proposed policy programme; product is the closest type
+4b90d1c2e71be4d3,Youth Opportunity Service,organization,Youth Opportunity Service,proposed new service body
+171b94fafc685f0b,White House,organization,White House,refers to the administration (headline)
+171b94fafc685f0b,United States House of Representatives,organization,House,closed House hearings
+171b94fafc685f0b,Democratic Party,organization,Democrat,adjectival (Democrat-led government)
+23f542bdd380a7cb,Switzerland,location,Swiss,adjectival (Swiss non-profit foundation)
+fdb214f3720f8692,Europe,location,Europe,
+8d14ce6d5d32a06a,Java,product,Java 11,
+8d14ce6d5d32a06a,United States,location,US,
+8d14ce6d5d32a06a,The Pulse,product,The Pulse,newsletter series (title and intro)
+8d14ce6d5d32a06a,Twisting the rules of building software: Bending Spoons,product,Twisting the rules of building software: Bending Spoons,podcast episode title
+375747a6de45ad41,Antonia Namnath,person,Antonia Namnath,
+ebd2cc693d314cde,Noah Smith,person,Noah,article author; first name only in the title
+803beb022f0e1d66,Google Pixel,product,Pixel,Pixel phones (product line)
+803beb022f0e1d66,Google Search,product,Google search,
+d9a4ed87b4632d0b,Europe,location,Europe,
+d9a4ed87b4632d0b,Council of State of Belgium,organization,council of state,Belgium's highest administrative court; lowercase in text
+1ced7b421570c90b,Europe,location,Europe,muscular Christianity in Europe
+1ced7b421570c90b,Western Europe,location,Western Europe,
+1ced7b421570c90b,Northern Europe,location,Northern Europe,
+1ced7b421570c90b,Holy Land,location,Holy Land,
+32dc5f9754dbd41b,Time Library,organization,Time library,public library in Bryne
+32dc5f9754dbd41b,Norway national football team,organization,Norwegian football team,
+32dc5f9754dbd41b,Denmark,location,Danish,adjectival (Danish rule)
+baf94fe5a24764b6,Katie Palmer,person,Katie Palmer,
+baf94fe5a24764b6,First Opinion,product,First Opinion,STAT opinion section
+2e39c269ad1f341e,Southeast Asia,location,south-east Asian,adjectival
+2e39c269ad1f341e,IPCC Sixth Assessment Report,product,sixth assessment report,lowercase in text

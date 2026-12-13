@@ -1,0 +1,70 @@
+% Figure 1 of main.tex: the pipeline, v1 (top lane) and the feed loop that trained v2 (bottom lane). Needs TikZ with the libraries
+% positioning, arrows.meta, fit, backgrounds and calc (loaded in main.tex).
+% The figure spans the full text width (7 in). The gaps on either side of column C (Enrich, Embed) are twice
+% the others, so the forks after Collect and before the graph leave room for an arrowhead after the bend (\fork).
+\begin{tikzpicture}[
+    font=\sffamily\scriptsize,
+    box/.style={draw=black!45, fill=white, rounded corners=2pt, align=center, text width=23mm,
+                minimum height=11mm, inner sep=2pt, line width=0.5pt},
+    llm/.style={box, draw=blue!65!black, fill=blue!7},
+    human/.style={box, draw=orange!85!black, fill=orange!12},
+    chk/.style={font=\sffamily\tiny\itshape, text=black!55},
+    arr/.style={-{Latex[length=1.5mm,width=1.2mm]}, draw=black!60, line width=0.5pt},
+    lane/.style={fill=black!3, draw=black!12, rounded corners=4pt},
+    lanetitle/.style={font=\sffamily\scriptsize\bfseries, text=black!70, anchor=north west},
+  ]
+  \newcommand{\chk}[1]{\\[-0.5pt]{\sffamily\tiny\itshape\color{black!55}#1}}
+  % box 2.46 cm wide with its border; gaps 3.5 mm, 7 mm around column C
+  \def\colA{0}\def\colB{2.81}\def\colC{5.97}\def\colD{9.13}\def\colE{11.94}\def\colF{14.75}
+  \def\fork{0.30}
+  % ---------------- v1 ----------------
+  \node[box]   (feeds)   at (\colA, 0)     {\textbf{37 RSS feeds}\\ chosen by hand};
+  \node[box]   (collect) at (\colB, 0)     {\textbf{Collect}\\ items + article text\chk{dedupe; frozen Nov 27}};
+  \node[llm]   (enrich)  at (\colC, 0.80)  {\textbf{Enrich}\\ entities and topics\chk{schema, in-text check, cache}};
+  \node[box]   (embed)   at (\colC, -0.88) {\textbf{Embed}\\ local text model};
+  \node[box]   (graph)   at (\colD, 0)     {\textbf{Build the graph}\\ items, sources, entities, topics, similar items\chk{no labels in the graph}};
+  \node[box]   (train)   at (\colE, 0)     {\textbf{Train}\\ 11 models $\times$ 5 seeds\chk{settings chosen on validation}};
+  \node[box]   (test)    at (\colF, 0)     {\textbf{Test}\\ PR-AUC, F1, $\kappa$\chk{scored once}};
+  \node[human] (persona) at (\colD, -2.35) {\textbf{Persona}\\ a short text I wrote};
+  \node[llm]   (plabels) at (\colE, -2.35) {\textbf{Persona labels}\\ for training and validation items};
+  \node[human] (ratings) at (\colF, -2.35) {\textbf{My ratings}\\ 364 test items, by hand};
+  \draw[arr] (feeds) -- (collect);
+  \draw[arr] (collect.east) -- ++(\fork,0) |- (enrich.west);
+  \draw[arr] (collect.east) -- ++(\fork,0) |- (embed.west);
+  \draw[arr] (enrich.east) -- ++(\fork,0) |- (graph.west);
+  \draw[arr] (embed.east) -- ++(\fork,0) |- (graph.west);
+  \draw[arr] (graph) -- (train);
+  \draw[arr] (train) -- (test);
+  \draw[arr] (persona) -- (plabels);
+  \draw[arr] (plabels) -- (train);
+  \draw[arr] (ratings) -- (test);
+  % ---------------- v2 ----------------
+  \node[box]   (new)     at (\colA, -4.85) {\textbf{New items}\\ 718, collected Dec 6};
+  \node[llm]   (enrich2) at (\colB, -4.85) {\textbf{Enrich and embed}\\ as for v1};
+  \node[box]   (feed)    at (\colC, -4.85) {\textbf{Feed}\\ two versions\\ interleaved, plus\\ 10\% random\chk{starts with v1}};
+  \node[human] (rate)    at (\colD, -4.85) {\textbf{Rate}\\ I rate only what I choose};
+  \node[box]   (retrain) at (\colE, -4.85) {\textbf{Retrain v$_{n+1}$}\\ my ratings ($\times w$) + persona labels};
+  \node[box]   (compare) at (\colF, -4.85) {\textbf{Compare versions}\\ whose picks I liked};
+  \draw[arr] (new) -- (enrich2);
+  \draw[arr] (enrich2) -- (feed);
+  \draw[arr] (feed) -- (rate);
+  \draw[arr] (rate) -- (retrain);
+  \draw[arr] (rate.north) -- ++(0,0.32) -| (compare.north);
+  \coordinate (loop) at ($(feed.south)+(0,-0.28)$);
+  \draw[arr] (retrain.south) |- node[pos=0.75, below, chk] {the next version goes live} (loop) -- (feed.south);
+  \coordinate (lane2top) at ($(new.north)+(0,0.55)$);
+  \coordinate (lane2bottom) at ($(loop)+(0,-0.42)$);
+  % ---------------- lanes and legend ----------------
+  \begin{scope}[on background layer]
+    \node[lane, fit=(feeds)(enrich)(embed)(test)(ratings), inner xsep=2.5mm, inner ysep=2mm,
+          label={[lanetitle]north west:v1: persona labels, tested on my ratings}] (lane1) {};
+    \node[lane, fit=(new)(compare)(lane2top)(lane2bottom), inner xsep=2.5mm, inner ysep=0mm,
+          label={[lanetitle]north west:v2: feed app, my ratings added}] (lane2) {};
+  \end{scope}
+  \node[box, text width=8mm, minimum height=3mm, font=\sffamily\tiny] (k1) at ($(lane2.south)+(-3.42,-0.38)$) {};
+  \node[right=0.5mm of k1, font=\sffamily\tiny] (t1) {code};
+  \node[llm, text width=8mm, minimum height=3mm, right=3mm of t1] (k2) {};
+  \node[right=0.5mm of k2, font=\sffamily\tiny] (t2) {LLM or decision model};
+  \node[human, text width=8mm, minimum height=3mm, right=3mm of t2] (k3) {};
+  \node[right=0.5mm of k3, font=\sffamily\tiny] (t3) {me, by hand};
+\end{tikzpicture}%

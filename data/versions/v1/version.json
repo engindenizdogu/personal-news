@@ -1,0 +1,33 @@
+{
+  "version": "v1",
+  "created_at": "2026-12-05T22:43:44+00:00",
+  "cutoff": "2026-11-28T05:00:00+00:00",
+  "model": "random_forest_emb_src_topics",
+  "kind": "random_forest",
+  "params": {
+    "features": "emb_src_topics",
+    "n_estimators": 500,
+    "min_samples_leaf": 1,
+    "max_features": 0.1
+  },
+  "seeds": [
+    626,
+    627,
+    628,
+    629,
+    630
+  ],
+  "reader_weight": null,
+  "label_counts": {
+    "persona_train": {
+      "items": 851,
+      "more_like_this": 202
+    },
+    "persona_validation": {
+      "items": 224,
+      "more_like_this": 62
+    }
+  },
+  "git_commit": "a85bb8a",
+  "selection": "author, Dec 5: results_v1's best model on the reader's ratings (test PR-AUC 0.506); trained on persona labels as in results_v1"
+}

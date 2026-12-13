@@ -1,0 +1,28 @@
+# Items left out of training and scoring (pnews.exclude). The split (data/splits/split_v1.jsonl)
+# is not changed: these items keep their split row, and pnews.graph and pnews.agreement drop them.
+# Decided with the author on Nov 28 after looking at graph v1. Listed by hand, from two checks:
+# - report_section_page: Pew report sections published as feed items (Methodology,
+#   Acknowledgments, Appendix); not articles. Every one in the split.
+# - duplicate: the same post on two feeds (Google AI blog and DeepMind, cosine 1.000); the
+#   copy outside train is dropped, so no test item has an identical twin in train.
+# Do not edit by label or rating: entries come only from titles, sources and text.
+version: exclude_v1
+items:
+  - {item_id: 30894b3402db7700, reason: report_section_page, split: train, title: "Methodology"}
+  - {item_id: ffb307d7f627ddf8, reason: report_section_page, split: train, title: "Acknowledgments"}
+  - {item_id: c2c346ae2f1a3236, reason: report_section_page, split: train, title: "Acknowledgments"}
+  - {item_id: 77515aa26cc22e8b, reason: report_section_page, split: train, title: "Methodology"}
+  - {item_id: db65e723dc1bcbbd, reason: report_section_page, split: train, title: "Appendix"}
+  - {item_id: 6c12a89030f13cf6, reason: report_section_page, split: train, title: "Appendix: Detailed Tables"}
+  - {item_id: 313f77aa62a60d0a, reason: report_section_page, split: train, title: "Acknowledgements"}
+  - {item_id: bcf8ddce9189bed4, reason: report_section_page, split: train, title: "Methodology"}
+  - {item_id: aa9c27cdf23b8c04, reason: report_section_page, split: validation, title: "Methodology"}
+  - {item_id: f87cfe7e800af127, reason: report_section_page, split: validation, title: "Acknowledgments"}
+  - {item_id: 74ae68d14d0c3d92, reason: report_section_page, split: test, title: "Acknowledgments"}
+  - {item_id: e4b54d4c2fccd669, reason: report_section_page, split: test, title: "Methodology"}
+  - {item_id: 8b887a751bb1c54a, reason: report_section_page, split: test, title: "Acknowledgments"}
+  - {item_id: 0f67f4392a9882fa, reason: report_section_page, split: test, title: "Methodology"}
+  - {item_id: 90eb2c06123d9176, reason: report_section_page, split: test, title: "Acknowledgments"}
+  - {item_id: d8cd24887fd6b7f0, reason: report_section_page, split: test, title: "Methodology"}
+  - {item_id: 1750855042e8ceec, reason: duplicate, split: test, title: "Gemini Omni 1.2 Flash: Fast and cost-effective with longer clips", duplicate_of: 485654c1f98a7cdc}
+  - {item_id: 4e31b829ae688591, reason: duplicate, split: test, title: "Gemini 4 Argon: Built to solve your hardest problems", duplicate_of: ed1be8ea5f53c737}

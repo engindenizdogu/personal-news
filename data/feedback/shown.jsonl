@@ -1,0 +1,496 @@
+{"item_id": "b609acd62fea2333", "window": "v1", "slot": "v1", "position": 1, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.8796}}
+{"item_id": "a946de570e778246", "window": "v1", "slot": "v1", "position": 2, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.818}}
+{"item_id": "5eca8860eaebf67e", "window": "v1", "slot": "v1", "position": 3, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.7576}}
+{"item_id": "e9d4642a1f7c3555", "window": "v1", "slot": "v1", "position": 4, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.7}}
+{"item_id": "73375a9b84686a18", "window": "v1", "slot": "random", "position": 5, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.0356}}
+{"item_id": "bc09f180e80506c3", "window": "v1", "slot": "v1", "position": 6, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.6868}}
+{"item_id": "cbe7fe7c43bf2c42", "window": "v1", "slot": "v1", "position": 7, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.6684}}
+{"item_id": "cbe7fe7c43bf2c42", "window": "v1", "slot": "v1", "position": 7, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.6684}}
+{"item_id": "5671c367d856b08c", "window": "v1", "slot": "v1", "position": 8, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.6516}}
+{"item_id": "5671c367d856b08c", "window": "v1", "slot": "v1", "position": 8, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.6516}}
+{"item_id": "c7ef57665e5e9d64", "window": "v1", "slot": "v1", "position": 9, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.6412}}
+{"item_id": "c7ef57665e5e9d64", "window": "v1", "slot": "v1", "position": 9, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.6412}}
+{"item_id": "c86dc9c84cf7f490", "window": "v1", "slot": "v1", "position": 10, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.64}}
+{"item_id": "c86dc9c84cf7f490", "window": "v1", "slot": "v1", "position": 10, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.64}}
+{"item_id": "656acef1de1c10b2", "window": "v1", "slot": "v1", "position": 11, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.6308}}
+{"item_id": "656acef1de1c10b2", "window": "v1", "slot": "v1", "position": 11, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.6308}}
+{"item_id": "9fcc5748ec26c1b3", "window": "v1", "slot": "v1", "position": 12, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.6304}}
+{"item_id": "9fcc5748ec26c1b3", "window": "v1", "slot": "v1", "position": 12, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.6304}}
+{"item_id": "ebd0cfe65adb5a4c", "window": "v1", "slot": "v1", "position": 13, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.6112}}
+{"item_id": "ebd0cfe65adb5a4c", "window": "v1", "slot": "v1", "position": 13, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.6112}}
+{"item_id": "d8ce1ccdf4ac4fcb", "window": "v1", "slot": "v1", "position": 14, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.6104}}
+{"item_id": "d8ce1ccdf4ac4fcb", "window": "v1", "slot": "v1", "position": 14, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.6104}}
+{"item_id": "994a36cdc617e60e", "window": "v1", "slot": "random", "position": 15, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.3004}}
+{"item_id": "994a36cdc617e60e", "window": "v1", "slot": "random", "position": 15, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.3004}}
+{"item_id": "10d2162787d225eb", "window": "v1", "slot": "v1", "position": 16, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.6024}}
+{"item_id": "10d2162787d225eb", "window": "v1", "slot": "v1", "position": 16, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.6024}}
+{"item_id": "6852b0c2f6764cdd", "window": "v1", "slot": "v1", "position": 17, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.598}}
+{"item_id": "6852b0c2f6764cdd", "window": "v1", "slot": "v1", "position": 17, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.598}}
+{"item_id": "bca1cbf98923deb0", "window": "v1", "slot": "v1", "position": 18, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.5976}}
+{"item_id": "bca1cbf98923deb0", "window": "v1", "slot": "v1", "position": 18, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.5976}}
+{"item_id": "46277a20dae0ff0a", "window": "v1", "slot": "v1", "position": 19, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.5776}}
+{"item_id": "46277a20dae0ff0a", "window": "v1", "slot": "v1", "position": 19, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.5776}}
+{"item_id": "36e2399f9cd89ad6", "window": "v1", "slot": "v1", "position": 20, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.5732}}
+{"item_id": "36e2399f9cd89ad6", "window": "v1", "slot": "v1", "position": 20, "shown_at": "2026-12-06T03:43:38+00:00", "scores": {"v1": 0.5732}}
+{"item_id": "eb7234ae0282710d", "window": "v1", "slot": "v1", "position": 21, "shown_at": "2026-12-06T03:45:17+00:00", "scores": {"v1": 0.5676}}
+{"item_id": "09824f11674c20af", "window": "v1", "slot": "v1", "position": 22, "shown_at": "2026-12-06T03:45:17+00:00", "scores": {"v1": 0.5608}}
+{"item_id": "5d5d31cc0d8f9aa8", "window": "v1", "slot": "v1", "position": 23, "shown_at": "2026-12-06T03:45:17+00:00", "scores": {"v1": 0.5548}}
+{"item_id": "149ffec52895f1ca", "window": "v1", "slot": "v1", "position": 24, "shown_at": "2026-12-06T03:45:17+00:00", "scores": {"v1": 0.5452}}
+{"item_id": "6cf8b869c530c267", "window": "v1", "slot": "random", "position": 25, "shown_at": "2026-12-06T03:45:17+00:00", "scores": {"v1": 0.1548}}
+{"item_id": "3fae9eb3c3040db1", "window": "v1", "slot": "v1", "position": 26, "shown_at": "2026-12-06T03:45:17+00:00", "scores": {"v1": 0.5452}}
+{"item_id": "26a48ef67e2ddeb1", "window": "v1", "slot": "v1", "position": 27, "shown_at": "2026-12-06T03:45:17+00:00", "scores": {"v1": 0.5448}}
+{"item_id": "e3b2144841ea91fe", "window": "v1", "slot": "v1", "position": 28, "shown_at": "2026-12-06T03:45:17+00:00", "scores": {"v1": 0.5364}}
+{"item_id": "2d2735a204cee46e", "window": "v1", "slot": "v1", "position": 29, "shown_at": "2026-12-06T03:45:17+00:00", "scores": {"v1": 0.5352}}
+{"item_id": "8a3a6b050a30c2cc", "window": "v1", "slot": "v1", "position": 30, "shown_at": "2026-12-06T03:45:17+00:00", "scores": {"v1": 0.532}}
+{"item_id": "2bbf74d7e4bb1312", "window": "v1", "slot": "v1", "position": 31, "shown_at": "2026-12-06T03:45:17+00:00", "scores": {"v1": 0.5304}}
+{"item_id": "237a347245eb6605", "window": "v1", "slot": "v1", "position": 32, "shown_at": "2026-12-06T03:45:17+00:00", "scores": {"v1": 0.5264}}
+{"item_id": "4346a676d698d15a", "window": "v1", "slot": "v1", "position": 33, "shown_at": "2026-12-06T03:45:17+00:00", "scores": {"v1": 0.5232}}
+{"item_id": "8a7311d1a47a0b3c", "window": "v1", "slot": "v1", "position": 34, "shown_at": "2026-12-06T03:45:17+00:00", "scores": {"v1": 0.5232}}
+{"item_id": "e09a2755a881163e", "window": "v1", "slot": "random", "position": 35, "shown_at": "2026-12-06T03:45:17+00:00", "scores": {"v1": 0.14}}
+{"item_id": "bbca157462792c02", "window": "v1", "slot": "v1", "position": 36, "shown_at": "2026-12-06T03:45:17+00:00", "scores": {"v1": 0.5196}}
+{"item_id": "1e64b36b869d8d72", "window": "v1", "slot": "v1", "position": 37, "shown_at": "2026-12-06T03:45:17+00:00", "scores": {"v1": 0.5184}}
+{"item_id": "53409c740667698f", "window": "v1", "slot": "v1", "position": 38, "shown_at": "2026-12-06T03:45:17+00:00", "scores": {"v1": 0.514}}
+{"item_id": "8edc021ed3b536e5", "window": "v1", "slot": "v1", "position": 39, "shown_at": "2026-12-06T03:45:17+00:00", "scores": {"v1": 0.512}}
+{"item_id": "5e0ab50437b6d30a", "window": "v1", "slot": "v1", "position": 40, "shown_at": "2026-12-06T03:45:17+00:00", "scores": {"v1": 0.5076}}
+{"item_id": "62e8e92eeec2c78a", "window": "v1", "slot": "v1", "position": 41, "shown_at": "2026-12-06T03:45:32+00:00", "scores": {"v1": 0.5068}}
+{"item_id": "495d0e9c03ac15af", "window": "v1", "slot": "v1", "position": 42, "shown_at": "2026-12-06T03:45:43+00:00", "scores": {"v1": 0.5044}}
+{"item_id": "88329a5d803f1a97", "window": "v1", "slot": "v1", "position": 43, "shown_at": "2026-12-06T03:45:55+00:00", "scores": {"v1": 0.5008}}
+{"item_id": "0d7d2ed84f91dc41", "window": "v1", "slot": "v1", "position": 44, "shown_at": "2026-12-06T03:45:55+00:00", "scores": {"v1": 0.4984}}
+{"item_id": "2bb2675d87d0ed42", "window": "v1", "slot": "random", "position": 45, "shown_at": "2026-12-06T03:45:55+00:00", "scores": {"v1": 0.1}}
+{"item_id": "d55d33eb3a814097", "window": "v1", "slot": "v1", "position": 46, "shown_at": "2026-12-06T03:45:55+00:00", "scores": {"v1": 0.4948}}
+{"item_id": "e4cec6c9ac7277f2", "window": "v1", "slot": "v1", "position": 47, "shown_at": "2026-12-06T03:45:55+00:00", "scores": {"v1": 0.4872}}
+{"item_id": "acf05e8ac772d33a", "window": "v1", "slot": "v1", "position": 48, "shown_at": "2026-12-06T03:45:55+00:00", "scores": {"v1": 0.486}}
+{"item_id": "35412a744210492e", "window": "v1", "slot": "v1", "position": 49, "shown_at": "2026-12-06T03:45:55+00:00", "scores": {"v1": 0.4832}}
+{"item_id": "67a52419f846f6a7", "window": "v1", "slot": "v1", "position": 50, "shown_at": "2026-12-06T03:45:55+00:00", "scores": {"v1": 0.4768}}
+{"item_id": "af6f245f558be2b2", "window": "v1", "slot": "v1", "position": 51, "shown_at": "2026-12-06T03:45:55+00:00", "scores": {"v1": 0.4744}}
+{"item_id": "2e598992e77a1b9f", "window": "v1", "slot": "v1", "position": 52, "shown_at": "2026-12-06T03:45:55+00:00", "scores": {"v1": 0.4624}}
+{"item_id": "16452e534a99b4b6", "window": "v1", "slot": "v1", "position": 53, "shown_at": "2026-12-06T03:45:55+00:00", "scores": {"v1": 0.4608}}
+{"item_id": "675c26ded30521bf", "window": "v1", "slot": "v1", "position": 54, "shown_at": "2026-12-06T03:45:55+00:00", "scores": {"v1": 0.4536}}
+{"item_id": "18db355e53ab7875", "window": "v1", "slot": "random", "position": 55, "shown_at": "2026-12-06T03:45:55+00:00", "scores": {"v1": 0.0572}}
+{"item_id": "e7b90f5342d2b9ee", "window": "v1", "slot": "v1", "position": 56, "shown_at": "2026-12-06T03:45:55+00:00", "scores": {"v1": 0.4372}}
+{"item_id": "27c75adeb8cb3002", "window": "v1", "slot": "v1", "position": 57, "shown_at": "2026-12-06T03:45:55+00:00", "scores": {"v1": 0.436}}
+{"item_id": "0578a492dd719d53", "window": "v1", "slot": "v1", "position": 58, "shown_at": "2026-12-06T03:45:55+00:00", "scores": {"v1": 0.4224}}
+{"item_id": "64bab967eb8d853d", "window": "v1", "slot": "v1", "position": 59, "shown_at": "2026-12-06T03:45:55+00:00", "scores": {"v1": 0.4128}}
+{"item_id": "a659648f06ee7134", "window": "v1", "slot": "v1", "position": 60, "shown_at": "2026-12-06T03:45:55+00:00", "scores": {"v1": 0.3988}}
+{"item_id": "f2c38da7d2028bdc", "window": "v1", "slot": "v1", "position": 61, "shown_at": "2026-12-06T03:45:55+00:00", "scores": {"v1": 0.3984}}
+{"item_id": "151a0506ebc8a5b9", "window": "v1", "slot": "v1", "position": 62, "shown_at": "2026-12-06T03:45:55+00:00", "scores": {"v1": 0.3892}}
+{"item_id": "8fe571ad384ef01f", "window": "v1", "slot": "v1", "position": 63, "shown_at": "2026-12-06T03:46:27+00:00", "scores": {"v1": 0.3868}}
+{"item_id": "cf1eed00b1ee7b21", "window": "v1", "slot": "v1", "position": 64, "shown_at": "2026-12-06T03:46:27+00:00", "scores": {"v1": 0.384}}
+{"item_id": "34a4014ef5fc1552", "window": "v1", "slot": "random", "position": 65, "shown_at": "2026-12-06T03:46:27+00:00", "scores": {"v1": 0.126}}
+{"item_id": "dbf35d5e725ab051", "window": "v1", "slot": "v1", "position": 66, "shown_at": "2026-12-06T03:46:27+00:00", "scores": {"v1": 0.3812}}
+{"item_id": "02aec8b53abe4b23", "window": "v1", "slot": "v1", "position": 67, "shown_at": "2026-12-06T03:46:27+00:00", "scores": {"v1": 0.3796}}
+{"item_id": "8831e8d032eb7d1b", "window": "v1", "slot": "v1", "position": 68, "shown_at": "2026-12-06T03:46:27+00:00", "scores": {"v1": 0.3784}}
+{"item_id": "c9d1424256ca7b6d", "window": "v1", "slot": "v1", "position": 69, "shown_at": "2026-12-06T03:46:27+00:00", "scores": {"v1": 0.3736}}
+{"item_id": "678895b0d8a40fac", "window": "v1", "slot": "v1", "position": 70, "shown_at": "2026-12-06T03:46:27+00:00", "scores": {"v1": 0.3668}}
+{"item_id": "91c5cd0f751fadf6", "window": "v1", "slot": "v1", "position": 71, "shown_at": "2026-12-06T03:46:27+00:00", "scores": {"v1": 0.3632}}
+{"item_id": "7dc22b3a9b14a10f", "window": "v1", "slot": "v1", "position": 72, "shown_at": "2026-12-06T03:46:27+00:00", "scores": {"v1": 0.358}}
+{"item_id": "a65a484546ff728e", "window": "v1", "slot": "v1", "position": 73, "shown_at": "2026-12-06T03:46:27+00:00", "scores": {"v1": 0.3544}}
+{"item_id": "f0d06026cbd4add2", "window": "v1", "slot": "v1", "position": 74, "shown_at": "2026-12-06T03:46:27+00:00", "scores": {"v1": 0.354}}
+{"item_id": "e40216362a24f97b", "window": "v1", "slot": "random", "position": 75, "shown_at": "2026-12-06T03:46:27+00:00", "scores": {"v1": 0.0688}}
+{"item_id": "8d911eb36001a8ea", "window": "v1", "slot": "v1", "position": 76, "shown_at": "2026-12-06T03:46:27+00:00", "scores": {"v1": 0.3536}}
+{"item_id": "78d57873489cee8d", "window": "v1", "slot": "v1", "position": 77, "shown_at": "2026-12-06T03:46:27+00:00", "scores": {"v1": 0.352}}
+{"item_id": "7dd96501f27b5a89", "window": "v1", "slot": "v1", "position": 78, "shown_at": "2026-12-06T03:46:27+00:00", "scores": {"v1": 0.348}}
+{"item_id": "c342853d324ffd16", "window": "v1", "slot": "v1", "position": 79, "shown_at": "2026-12-06T03:46:27+00:00", "scores": {"v1": 0.3472}}
+{"item_id": "f3e48e7762387075", "window": "v1", "slot": "v1", "position": 80, "shown_at": "2026-12-06T03:46:27+00:00", "scores": {"v1": 0.3456}}
+{"item_id": "bb738e779d08737a", "window": "v1", "slot": "v1", "position": 81, "shown_at": "2026-12-06T03:46:27+00:00", "scores": {"v1": 0.3396}}
+{"item_id": "edaed740a3692733", "window": "v1", "slot": "v1", "position": 82, "shown_at": "2026-12-06T03:46:27+00:00", "scores": {"v1": 0.338}}
+{"item_id": "02c0e132355fab30", "window": "v1", "slot": "v1", "position": 83, "shown_at": "2026-12-06T03:49:34+00:00", "scores": {"v1": 0.336}}
+{"item_id": "08fba4038b5b168c", "window": "v1", "slot": "v1", "position": 84, "shown_at": "2026-12-06T03:49:34+00:00", "scores": {"v1": 0.3352}}
+{"item_id": "ccac8c2cf4ff8c06", "window": "v1", "slot": "random", "position": 85, "shown_at": "2026-12-06T03:49:34+00:00", "scores": {"v1": 0.1232}}
+{"item_id": "3b96f228cdc578f5", "window": "v1", "slot": "v1", "position": 86, "shown_at": "2026-12-06T03:49:34+00:00", "scores": {"v1": 0.332}}
+{"item_id": "d5586bff1aad9fb6", "window": "v1", "slot": "v1", "position": 87, "shown_at": "2026-12-06T03:49:34+00:00", "scores": {"v1": 0.3312}}
+{"item_id": "dd611a3cdd8199a1", "window": "v1", "slot": "v1", "position": 88, "shown_at": "2026-12-06T03:49:34+00:00", "scores": {"v1": 0.3288}}
+{"item_id": "907cc0af4675d67b", "window": "v1", "slot": "v1", "position": 89, "shown_at": "2026-12-06T03:49:57+00:00", "scores": {"v1": 0.3284}}
+{"item_id": "868629a362e99bcf", "window": "v1", "slot": "v1", "position": 90, "shown_at": "2026-12-06T03:50:11+00:00", "scores": {"v1": 0.3252}}
+{"item_id": "cea3339115bab570", "window": "v1", "slot": "v1", "position": 91, "shown_at": "2026-12-06T03:50:11+00:00", "scores": {"v1": 0.322}}
+{"item_id": "87c3c2278d266f92", "window": "v1", "slot": "v1", "position": 92, "shown_at": "2026-12-06T03:50:11+00:00", "scores": {"v1": 0.318}}
+{"item_id": "8808231aa85923f2", "window": "v1", "slot": "v1", "position": 93, "shown_at": "2026-12-06T03:50:11+00:00", "scores": {"v1": 0.3176}}
+{"item_id": "dd91bbeb33a53508", "window": "v1", "slot": "v1", "position": 94, "shown_at": "2026-12-06T03:50:11+00:00", "scores": {"v1": 0.316}}
+{"item_id": "a6c94e852fef56ef", "window": "v1", "slot": "random", "position": 95, "shown_at": "2026-12-06T03:50:11+00:00", "scores": {"v1": 0.14}}
+{"item_id": "a5773842b7deb5e1", "window": "v1", "slot": "v1", "position": 96, "shown_at": "2026-12-06T03:50:11+00:00", "scores": {"v1": 0.3108}}
+{"item_id": "40767f2242060206", "window": "v1", "slot": "v1", "position": 97, "shown_at": "2026-12-06T03:50:11+00:00", "scores": {"v1": 0.3104}}
+{"item_id": "7bbbb31517cedfc7", "window": "v1", "slot": "v1", "position": 98, "shown_at": "2026-12-06T03:50:11+00:00", "scores": {"v1": 0.308}}
+{"item_id": "c0c7287ee59eac7c", "window": "v1", "slot": "v1", "position": 99, "shown_at": "2026-12-06T03:50:11+00:00", "scores": {"v1": 0.3072}}
+{"item_id": "b0b0d8a03e09294c", "window": "v1", "slot": "v1", "position": 100, "shown_at": "2026-12-06T03:50:11+00:00", "scores": {"v1": 0.298}}
+{"item_id": "b29cd02dde08de01", "window": "v1", "slot": "v1", "position": 101, "shown_at": "2026-12-06T03:50:11+00:00", "scores": {"v1": 0.296}}
+{"item_id": "0bcfbb05561d3975", "window": "v1", "slot": "v1", "position": 102, "shown_at": "2026-12-06T03:50:11+00:00", "scores": {"v1": 0.2892}}
+{"item_id": "dd6cc6381668701e", "window": "v1", "slot": "v1", "position": 103, "shown_at": "2026-12-06T03:50:11+00:00", "scores": {"v1": 0.2876}}
+{"item_id": "fbb260e201080c97", "window": "v1", "slot": "v1", "position": 104, "shown_at": "2026-12-06T03:50:11+00:00", "scores": {"v1": 0.2872}}
+{"item_id": "079951d3d42f9e29", "window": "v1", "slot": "random", "position": 105, "shown_at": "2026-12-06T03:50:11+00:00", "scores": {"v1": 0.1484}}
+{"item_id": "2f0b0c13230e059f", "window": "v1", "slot": "v1", "position": 106, "shown_at": "2026-12-06T03:50:11+00:00", "scores": {"v1": 0.284}}
+{"item_id": "7486f92aee53bd2c", "window": "v1", "slot": "v1", "position": 107, "shown_at": "2026-12-06T03:50:11+00:00", "scores": {"v1": 0.2836}}
+{"item_id": "3e795496b893343b", "window": "v1", "slot": "v1", "position": 108, "shown_at": "2026-12-06T03:50:11+00:00", "scores": {"v1": 0.2828}}
+{"item_id": "68dfe2304dd50580", "window": "v1", "slot": "v1", "position": 109, "shown_at": "2026-12-06T03:50:11+00:00", "scores": {"v1": 0.2824}}
+{"item_id": "1400c41c1a4dc28a", "window": "v1", "slot": "v1", "position": 110, "shown_at": "2026-12-06T03:52:31+00:00", "scores": {"v1": 0.2816}}
+{"item_id": "6b09676be765c23a", "window": "v1", "slot": "v1", "position": 111, "shown_at": "2026-12-06T03:52:35+00:00", "scores": {"v1": 0.2792}}
+{"item_id": "167cc122864d48b1", "window": "v1", "slot": "v1", "position": 112, "shown_at": "2026-12-06T03:52:54+00:00", "scores": {"v1": 0.2784}}
+{"item_id": "8ae6dd69c90c5249", "window": "v1", "slot": "v1", "position": 113, "shown_at": "2026-12-06T03:56:09+00:00", "scores": {"v1": 0.2728}}
+{"item_id": "5909e510e8a619ac", "window": "v1", "slot": "v1", "position": 114, "shown_at": "2026-12-06T03:56:25+00:00", "scores": {"v1": 0.2704}}
+{"item_id": "051c5f8f83c78e38", "window": "v1", "slot": "random", "position": 115, "shown_at": "2026-12-06T03:56:48+00:00", "scores": {"v1": 0.064}}
+{"item_id": "b7bcbd75411bbe93", "window": "v1", "slot": "v1", "position": 116, "shown_at": "2026-12-06T03:56:51+00:00", "scores": {"v1": 0.27}}
+{"item_id": "e079ec726cf17149", "window": "v1", "slot": "v1", "position": 117, "shown_at": "2026-12-06T03:57:35+00:00", "scores": {"v1": 0.2672}}
+{"item_id": "05e8dd64aa9ba199", "window": "v1", "slot": "v1", "position": 118, "shown_at": "2026-12-06T03:57:42+00:00", "scores": {"v1": 0.2668}}
+{"item_id": "c09eccbf9d3a9560", "window": "v1", "slot": "v1", "position": 119, "shown_at": "2026-12-06T03:57:42+00:00", "scores": {"v1": 0.2664}}
+{"item_id": "03bf9941505230c1", "window": "v1", "slot": "v1", "position": 120, "shown_at": "2026-12-06T03:57:42+00:00", "scores": {"v1": 0.266}}
+{"item_id": "68d9070a5a671331", "window": "v1", "slot": "v1", "position": 121, "shown_at": "2026-12-06T03:57:42+00:00", "scores": {"v1": 0.2648}}
+{"item_id": "e3c6b8025fa07f3c", "window": "v1", "slot": "v1", "position": 122, "shown_at": "2026-12-06T03:57:42+00:00", "scores": {"v1": 0.2636}}
+{"item_id": "82de6834b71dfd10", "window": "v1", "slot": "v1", "position": 123, "shown_at": "2026-12-06T03:57:42+00:00", "scores": {"v1": 0.2616}}
+{"item_id": "9657d65aeea6ceaa", "window": "v1", "slot": "v1", "position": 124, "shown_at": "2026-12-06T03:57:42+00:00", "scores": {"v1": 0.2604}}
+{"item_id": "85389af7e3619f6c", "window": "v1", "slot": "random", "position": 125, "shown_at": "2026-12-06T03:57:42+00:00", "scores": {"v1": 0.1096}}
+{"item_id": "368912ce04ef6d83", "window": "v1", "slot": "v1", "position": 126, "shown_at": "2026-12-06T03:57:42+00:00", "scores": {"v1": 0.2532}}
+{"item_id": "bb2937d591a96ddb", "window": "v1", "slot": "v1", "position": 127, "shown_at": "2026-12-06T03:57:42+00:00", "scores": {"v1": 0.2532}}
+{"item_id": "4044c23321c899e4", "window": "v1", "slot": "v1", "position": 128, "shown_at": "2026-12-06T03:57:42+00:00", "scores": {"v1": 0.2516}}
+{"item_id": "4d233fcb8e8623e4", "window": "v1", "slot": "v1", "position": 129, "shown_at": "2026-12-06T03:57:42+00:00", "scores": {"v1": 0.2516}}
+{"item_id": "f1cf5d764aac9b17", "window": "v1", "slot": "v1", "position": 130, "shown_at": "2026-12-06T03:57:42+00:00", "scores": {"v1": 0.2516}}
+{"item_id": "02667c64598aba37", "window": "v1", "slot": "v1", "position": 131, "shown_at": "2026-12-06T03:57:42+00:00", "scores": {"v1": 0.2488}}
+{"item_id": "b1f1e6e6755f9039", "window": "v1", "slot": "v1", "position": 132, "shown_at": "2026-12-06T03:57:42+00:00", "scores": {"v1": 0.2472}}
+{"item_id": "945434b71ed25cba", "window": "v1", "slot": "v1", "position": 133, "shown_at": "2026-12-06T03:57:42+00:00", "scores": {"v1": 0.2456}}
+{"item_id": "f6c152274030b8c9", "window": "v1", "slot": "v1", "position": 134, "shown_at": "2026-12-06T03:57:42+00:00", "scores": {"v1": 0.2424}}
+{"item_id": "3d6aeb19888b3994", "window": "v1", "slot": "random", "position": 135, "shown_at": "2026-12-06T03:57:42+00:00", "scores": {"v1": 0.0344}}
+{"item_id": "af41d4956ef9c12e", "window": "v1", "slot": "v1", "position": 136, "shown_at": "2026-12-06T03:57:42+00:00", "scores": {"v1": 0.2396}}
+{"item_id": "f72d1d4093660015", "window": "v1", "slot": "v1", "position": 137, "shown_at": "2026-12-06T03:57:42+00:00", "scores": {"v1": 0.238}}
+{"item_id": "e7e2040268e2874f", "window": "v1", "slot": "v1", "position": 138, "shown_at": "2026-12-06T03:57:47+00:00", "scores": {"v1": 0.2372}}
+{"item_id": "6e34899d8b9ce241", "window": "v1", "slot": "v1", "position": 139, "shown_at": "2026-12-06T03:58:15+00:00", "scores": {"v1": 0.2352}}
+{"item_id": "d56323d202f84056", "window": "v1", "slot": "v1", "position": 140, "shown_at": "2026-12-06T17:36:35+00:00", "scores": {"v1": 0.2348}}
+{"item_id": "6d3d708d12833fdd", "window": "v1", "slot": "v1", "position": 141, "shown_at": "2026-12-06T17:36:35+00:00", "scores": {"v1": 0.2336}}
+{"item_id": "9f8eae63351919b1", "window": "v1", "slot": "v1", "position": 142, "shown_at": "2026-12-06T17:36:35+00:00", "scores": {"v1": 0.2316}}
+{"item_id": "dc4cb3f87d8d8730", "window": "v1", "slot": "v1", "position": 143, "shown_at": "2026-12-06T17:36:35+00:00", "scores": {"v1": 0.2296}}
+{"item_id": "36e724c1e0046a5f", "window": "v1", "slot": "v1", "position": 144, "shown_at": "2026-12-06T17:36:35+00:00", "scores": {"v1": 0.2268}}
+{"item_id": "201e50fc8fa205aa", "window": "v1", "slot": "random", "position": 145, "shown_at": "2026-12-06T17:36:35+00:00", "scores": {"v1": 0.034}}
+{"item_id": "83d44e86e84d605a", "window": "v1", "slot": "v1", "position": 146, "shown_at": "2026-12-06T17:36:35+00:00", "scores": {"v1": 0.2264}}
+{"item_id": "b90973fa6fe19ded", "window": "v1", "slot": "v1", "position": 147, "shown_at": "2026-12-06T17:36:35+00:00", "scores": {"v1": 0.2264}}
+{"item_id": "b45fd67fdcde66b1", "window": "v1", "slot": "v1", "position": 148, "shown_at": "2026-12-06T17:36:35+00:00", "scores": {"v1": 0.224}}
+{"item_id": "58fbde8f74509fae", "window": "v1", "slot": "v1", "position": 149, "shown_at": "2026-12-06T17:36:41+00:00", "scores": {"v1": 0.2236}}
+{"item_id": "8cb8d24c4bcdb318", "window": "v1", "slot": "v1", "position": 150, "shown_at": "2026-12-06T17:37:19+00:00", "scores": {"v1": 0.2224}}
+{"item_id": "50f8a0ecae24601e", "window": "v1", "slot": "v1", "position": 151, "shown_at": "2026-12-06T17:37:19+00:00", "scores": {"v1": 0.2212}}
+{"item_id": "fd5eb2565256e2d9", "window": "v1", "slot": "v1", "position": 152, "shown_at": "2026-12-06T17:37:19+00:00", "scores": {"v1": 0.2212}}
+{"item_id": "bb9ddd23cff84d4c", "window": "v1", "slot": "v1", "position": 153, "shown_at": "2026-12-06T17:37:19+00:00", "scores": {"v1": 0.2188}}
+{"item_id": "ed05f77fc7f4b57a", "window": "v1", "slot": "v1", "position": 154, "shown_at": "2026-12-06T17:37:19+00:00", "scores": {"v1": 0.2172}}
+{"item_id": "cd2d842c5aecd553", "window": "v1", "slot": "random", "position": 155, "shown_at": "2026-12-06T17:37:19+00:00", "scores": {"v1": 0.1944}}
+{"item_id": "47b612ee39c780eb", "window": "v1", "slot": "v1", "position": 156, "shown_at": "2026-12-06T17:37:19+00:00", "scores": {"v1": 0.216}}
+{"item_id": "10a15bd10f4f9324", "window": "v1", "slot": "v1", "position": 157, "shown_at": "2026-12-06T17:37:19+00:00", "scores": {"v1": 0.2152}}
+{"item_id": "c13dbcaa2d0ed210", "window": "v1", "slot": "v1", "position": 158, "shown_at": "2026-12-06T17:37:19+00:00", "scores": {"v1": 0.2152}}
+{"item_id": "c6bbd1e18e0da2d4", "window": "v1", "slot": "v1", "position": 159, "shown_at": "2026-12-06T17:37:19+00:00", "scores": {"v1": 0.2136}}
+{"item_id": "90e2876551028159", "window": "v1", "slot": "v1", "position": 160, "shown_at": "2026-12-06T17:37:19+00:00", "scores": {"v1": 0.2132}}
+{"item_id": "16bd9e0b63326ac4", "window": "v1", "slot": "v1", "position": 161, "shown_at": "2026-12-06T17:37:19+00:00", "scores": {"v1": 0.2128}}
+{"item_id": "961dba5d683d9f88", "window": "v1", "slot": "v1", "position": 162, "shown_at": "2026-12-06T17:37:19+00:00", "scores": {"v1": 0.212}}
+{"item_id": "42f64c4daef0331f", "window": "v1", "slot": "v1", "position": 163, "shown_at": "2026-12-06T17:37:19+00:00", "scores": {"v1": 0.2112}}
+{"item_id": "915acb6610f4eb96", "window": "v1", "slot": "v1", "position": 164, "shown_at": "2026-12-06T17:37:19+00:00", "scores": {"v1": 0.2092}}
+{"item_id": "b0a3d098405883bf", "window": "v1", "slot": "random", "position": 165, "shown_at": "2026-12-06T17:37:19+00:00", "scores": {"v1": 0.04}}
+{"item_id": "a65997361acd0e0f", "window": "v1", "slot": "v1", "position": 166, "shown_at": "2026-12-06T17:37:19+00:00", "scores": {"v1": 0.2084}}
+{"item_id": "5a617c9373f6446e", "window": "v1", "slot": "v1", "position": 167, "shown_at": "2026-12-06T17:37:19+00:00", "scores": {"v1": 0.2068}}
+{"item_id": "a1f1ba25014fd4f5", "window": "v1", "slot": "v1", "position": 168, "shown_at": "2026-12-06T17:37:19+00:00", "scores": {"v1": 0.2068}}
+{"item_id": "081c9d1c4017a96c", "window": "v1", "slot": "v1", "position": 169, "shown_at": "2026-12-06T17:37:19+00:00", "scores": {"v1": 0.2064}}
+{"item_id": "2ff13c7bc1061fa6", "window": "v1", "slot": "v1", "position": 170, "shown_at": "2026-12-06T17:37:35+00:00", "scores": {"v1": 0.206}}
+{"item_id": "3c4994a57e302a7f", "window": "v1", "slot": "v1", "position": 171, "shown_at": "2026-12-06T17:37:55+00:00", "scores": {"v1": 0.2052}}
+{"item_id": "cd517c11c6c7ce2d", "window": "v1", "slot": "v1", "position": 172, "shown_at": "2026-12-06T17:38:08+00:00", "scores": {"v1": 0.2028}}
+{"item_id": "1376e1fabf130375", "window": "v1", "slot": "v1", "position": 173, "shown_at": "2026-12-06T18:31:55+00:00", "scores": {"v1": 0.2024}}
+{"item_id": "f4593de4cbe6a932", "window": "v1", "slot": "v1", "position": 174, "shown_at": "2026-12-06T18:31:55+00:00", "scores": {"v1": 0.2024}}
+{"item_id": "d15d3b36e862fd4b", "window": "v1", "slot": "random", "position": 175, "shown_at": "2026-12-06T18:31:55+00:00", "scores": {"v1": 0.1168}}
+{"item_id": "033ce00fc15558fd", "window": "v1", "slot": "v1", "position": 176, "shown_at": "2026-12-06T18:31:55+00:00", "scores": {"v1": 0.2012}}
+{"item_id": "bedc2c92ca503d96", "window": "v1", "slot": "v1", "position": 177, "shown_at": "2026-12-06T18:32:08+00:00", "scores": {"v1": 0.2}}
+{"item_id": "f374c8c9a5527017", "window": "v1", "slot": "v1", "position": 122, "shown_at": "2026-12-06T18:40:32+00:00", "scores": {"v1": 0.2276}}
+{"item_id": "117652aaebe9157f", "window": "v1", "slot": "random", "position": 125, "shown_at": "2026-12-06T18:40:32+00:00", "scores": {"v1": 0.1292}}
+{"item_id": "fb13779481b87ae8", "window": "v1", "slot": "v1", "position": 128, "shown_at": "2026-12-06T18:40:32+00:00", "scores": {"v1": 0.2216}}
+{"item_id": "c098e0140d555bb2", "window": "v1", "slot": "v1", "position": 130, "shown_at": "2026-12-06T18:40:32+00:00", "scores": {"v1": 0.2212}}
+{"item_id": "7b98f1c600d64e28", "window": "v1", "slot": "v1", "position": 131, "shown_at": "2026-12-06T18:40:32+00:00", "scores": {"v1": 0.2208}}
+{"item_id": "1fd7ed7ec216a890", "window": "v1", "slot": "v1", "position": 133, "shown_at": "2026-12-06T18:40:32+00:00", "scores": {"v1": 0.2176}}
+{"item_id": "5dc18bbf7e987d9a", "window": "v1", "slot": "random", "position": 135, "shown_at": "2026-12-06T18:40:32+00:00", "scores": {"v1": 0.1176}}
+{"item_id": "e2a11d5223b895e0", "window": "v1", "slot": "random", "position": 5, "shown_at": "2026-12-06T18:40:40+00:00", "scores": {"v1": 0.156}}
+{"item_id": "dbd92eda855a80eb", "window": "v1", "slot": "random", "position": 15, "shown_at": "2026-12-06T18:40:40+00:00", "scores": {"v1": 0.0456}}
+{"item_id": "d104e329f961015e", "window": "v1", "slot": "random", "position": 35, "shown_at": "2026-12-06T23:15:23+00:00", "scores": {"v1": 0.0688}}
+{"item_id": "e2dbdefed56572e3", "window": "v1", "slot": "v1", "position": 37, "shown_at": "2026-12-06T23:15:23+00:00", "scores": {"v1": 0.4596}}
+{"item_id": "4e0a1f6bc7f798df", "window": "v1", "slot": "v1", "position": 43, "shown_at": "2026-12-06T23:15:23+00:00", "scores": {"v1": 0.4028}}
+{"item_id": "b3cc83297543e184", "window": "v1", "slot": "random", "position": 45, "shown_at": "2026-12-06T23:15:23+00:00", "scores": {"v1": 0.0396}}
+{"item_id": "721197ad95bef696", "window": "v1", "slot": "v1", "position": 61, "shown_at": "2026-12-06T23:15:23+00:00", "scores": {"v1": 0.3476}}
+{"item_id": "dc5db40b06a4b736", "window": "v1", "slot": "random", "position": 65, "shown_at": "2026-12-06T23:15:23+00:00", "scores": {"v1": 0.104}}
+{"item_id": "4f391feec83b94de", "window": "v1", "slot": "random", "position": 75, "shown_at": "2026-12-06T23:15:24+00:00", "scores": {"v1": 0.0716}}
+{"item_id": "aa7943be02cf8ebc", "window": "v1", "slot": "v1", "position": 76, "shown_at": "2026-12-06T23:15:24+00:00", "scores": {"v1": 0.316}}
+{"item_id": "9e1e49ba3f8ae8c0", "window": "v1", "slot": "v1", "position": 81, "shown_at": "2026-12-06T23:15:24+00:00", "scores": {"v1": 0.3}}
+{"item_id": "d90b3ea1b4dab976", "window": "v1", "slot": "v1", "position": 83, "shown_at": "2026-12-06T23:15:24+00:00", "scores": {"v1": 0.298}}
+{"item_id": "b10a60b031d66b2b", "window": "v1", "slot": "random", "position": 85, "shown_at": "2026-12-06T23:15:24+00:00", "scores": {"v1": 0.0684}}
+{"item_id": "b0c31db2ee449216", "window": "v1", "slot": "v1", "position": 89, "shown_at": "2026-12-06T23:15:24+00:00", "scores": {"v1": 0.2848}}
+{"item_id": "1420694efe378f65", "window": "v1", "slot": "random", "position": 95, "shown_at": "2026-12-06T23:15:24+00:00", "scores": {"v1": 0.0536}}
+{"item_id": "7f4e1cacd7294bb4", "window": "v1", "slot": "v1", "position": 96, "shown_at": "2026-12-06T23:15:24+00:00", "scores": {"v1": 0.2748}}
+{"item_id": "57de9907daedcfd8", "window": "v1", "slot": "random", "position": 105, "shown_at": "2026-12-06T23:15:24+00:00", "scores": {"v1": 0.076}}
+{"item_id": "d213939f5ce16c78", "window": "v1", "slot": "random", "position": 115, "shown_at": "2026-12-06T23:15:25+00:00", "scores": {"v1": 0.1188}}
+{"item_id": "550f4c12d0400bf7", "window": "v1", "slot": "v1", "position": 144, "shown_at": "2026-12-08T22:31:13+00:00", "scores": {"v1": 0.2092}}
+{"item_id": "3dc86ded93df5796", "window": "v1", "slot": "random", "position": 145, "shown_at": "2026-12-08T22:31:13+00:00", "scores": {"v1": 0.038}}
+{"item_id": "991d19fe20c17a43", "window": "v1", "slot": "random", "position": 155, "shown_at": "2026-12-08T22:32:16+00:00", "scores": {"v1": 0.0464}}
+{"item_id": "c99098d106cb0b0c", "window": "v1", "slot": "v1", "position": 157, "shown_at": "2026-12-08T22:32:16+00:00", "scores": {"v1": 0.2}}
+{"item_id": "8458e3586e024196", "window": "v1", "slot": "v1", "position": 158, "shown_at": "2026-12-08T22:32:16+00:00", "scores": {"v1": 0.1972}}
+{"item_id": "261bc39095d0e670", "window": "v1", "slot": "v1", "position": 159, "shown_at": "2026-12-08T22:32:16+00:00", "scores": {"v1": 0.1968}}
+{"item_id": "6321593727021544", "window": "v1", "slot": "v1", "position": 160, "shown_at": "2026-12-08T22:32:16+00:00", "scores": {"v1": 0.1956}}
+{"item_id": "6b9cced764185453", "window": "v1", "slot": "v1", "position": 161, "shown_at": "2026-12-08T22:32:16+00:00", "scores": {"v1": 0.1948}}
+{"item_id": "099965025b647ab2", "window": "v1", "slot": "v1", "position": 163, "shown_at": "2026-12-08T22:32:16+00:00", "scores": {"v1": 0.194}}
+{"item_id": "6589436873e2422d", "window": "v1", "slot": "v1", "position": 164, "shown_at": "2026-12-08T22:32:16+00:00", "scores": {"v1": 0.1928}}
+{"item_id": "a3712889b88ff3eb", "window": "v1", "slot": "random", "position": 165, "shown_at": "2026-12-08T22:32:16+00:00", "scores": {"v1": 0.1236}}
+{"item_id": "cc93a93bea0b9799", "window": "v1", "slot": "v1", "position": 166, "shown_at": "2026-12-08T22:32:16+00:00", "scores": {"v1": 0.1924}}
+{"item_id": "099e75dffda2bc31", "window": "v1", "slot": "v1", "position": 167, "shown_at": "2026-12-08T22:32:16+00:00", "scores": {"v1": 0.1912}}
+{"item_id": "3e65537002143c5e", "window": "v1", "slot": "v1", "position": 168, "shown_at": "2026-12-08T22:32:16+00:00", "scores": {"v1": 0.1908}}
+{"item_id": "c2cf3f5728fdf5cb", "window": "v1", "slot": "v1", "position": 169, "shown_at": "2026-12-08T22:32:16+00:00", "scores": {"v1": 0.1904}}
+{"item_id": "7307425574614a3c", "window": "v1", "slot": "v1", "position": 170, "shown_at": "2026-12-08T22:32:16+00:00", "scores": {"v1": 0.19}}
+{"item_id": "ccff98609472e203", "window": "v1", "slot": "v1", "position": 171, "shown_at": "2026-12-08T22:32:16+00:00", "scores": {"v1": 0.19}}
+{"item_id": "8b0a62cac29bef1c", "window": "v1", "slot": "v1", "position": 172, "shown_at": "2026-12-08T22:32:31+00:00", "scores": {"v1": 0.1888}}
+{"item_id": "7ec981b0e5750202", "window": "v1", "slot": "v1", "position": 173, "shown_at": "2026-12-08T22:32:34+00:00", "scores": {"v1": 0.1884}}
+{"item_id": "8dce7fe41f4d36ee", "window": "v1", "slot": "v1", "position": 174, "shown_at": "2026-12-08T22:32:57+00:00", "scores": {"v1": 0.1864}}
+{"item_id": "7fe235136e913797", "window": "v1", "slot": "random", "position": 175, "shown_at": "2026-12-08T22:33:03+00:00", "scores": {"v1": 0.1092}}
+{"item_id": "fe95c8babb83662b", "window": "v1", "slot": "v1", "position": 176, "shown_at": "2026-12-08T22:33:33+00:00", "scores": {"v1": 0.1864}}
+{"item_id": "da85ab5dd42b5395", "window": "v1", "slot": "v1", "position": 177, "shown_at": "2026-12-08T22:33:42+00:00", "scores": {"v1": 0.186}}
+{"item_id": "c7e043e2f4e1ca4b", "window": "v1", "slot": "v1", "position": 178, "shown_at": "2026-12-08T22:33:45+00:00", "scores": {"v1": 0.1848}}
+{"item_id": "959faac9470c77bc", "window": "v1", "slot": "v1", "position": 179, "shown_at": "2026-12-08T22:33:45+00:00", "scores": {"v1": 0.1844}}
+{"item_id": "4076159078e198b0", "window": "v1", "slot": "v1", "position": 180, "shown_at": "2026-12-08T22:33:45+00:00", "scores": {"v1": 0.184}}
+{"item_id": "5bd1befd09e03063", "window": "v1", "slot": "v1", "position": 181, "shown_at": "2026-12-08T22:33:45+00:00", "scores": {"v1": 0.184}}
+{"item_id": "77a17d6066d4452f", "window": "v1", "slot": "v1", "position": 182, "shown_at": "2026-12-08T22:33:45+00:00", "scores": {"v1": 0.1836}}
+{"item_id": "cdc81891f2e92289", "window": "v1", "slot": "v1", "position": 183, "shown_at": "2026-12-08T22:33:45+00:00", "scores": {"v1": 0.1836}}
+{"item_id": "cb268dfcb2ffdabc", "window": "v1", "slot": "v1", "position": 184, "shown_at": "2026-12-08T22:33:45+00:00", "scores": {"v1": 0.1832}}
+{"item_id": "84a80190ae40db92", "window": "v1", "slot": "random", "position": 185, "shown_at": "2026-12-08T22:33:45+00:00", "scores": {"v1": 0.118}}
+{"item_id": "6aee06f69de56d4d", "window": "v1", "slot": "v1", "position": 186, "shown_at": "2026-12-08T22:33:45+00:00", "scores": {"v1": 0.182}}
+{"item_id": "4e5b0ab8db391ab5", "window": "v1", "slot": "v1", "position": 187, "shown_at": "2026-12-08T22:33:45+00:00", "scores": {"v1": 0.1816}}
+{"item_id": "e24ccd5b7322ef46", "window": "v1", "slot": "v1", "position": 188, "shown_at": "2026-12-08T22:33:45+00:00", "scores": {"v1": 0.1816}}
+{"item_id": "4dc8b2d6e9b5812b", "window": "v1", "slot": "v1", "position": 189, "shown_at": "2026-12-08T22:33:45+00:00", "scores": {"v1": 0.1812}}
+{"item_id": "47b41b3f07ffdbbe", "window": "v1", "slot": "v1", "position": 190, "shown_at": "2026-12-08T22:33:45+00:00", "scores": {"v1": 0.1808}}
+{"item_id": "e4232de21e2d0c1d", "window": "v1", "slot": "v1", "position": 191, "shown_at": "2026-12-08T22:33:45+00:00", "scores": {"v1": 0.1796}}
+{"item_id": "e56c665e52631ed1", "window": "v1", "slot": "v1", "position": 192, "shown_at": "2026-12-08T22:33:45+00:00", "scores": {"v1": 0.1784}}
+{"item_id": "39b6251630793cf9", "window": "v1", "slot": "v1", "position": 193, "shown_at": "2026-12-08T22:33:45+00:00", "scores": {"v1": 0.178}}
+{"item_id": "c83a5fdfdaf9f649", "window": "v1", "slot": "v1", "position": 194, "shown_at": "2026-12-08T22:33:45+00:00", "scores": {"v1": 0.1776}}
+{"item_id": "88304bb36d73f6ee", "window": "v1", "slot": "random", "position": 195, "shown_at": "2026-12-08T22:33:45+00:00", "scores": {"v1": 0.118}}
+{"item_id": "498504fc90eca581", "window": "v1", "slot": "v1", "position": 196, "shown_at": "2026-12-08T22:33:45+00:00", "scores": {"v1": 0.1764}}
+{"item_id": "d202e1b7f1bc198e", "window": "v1", "slot": "v1", "position": 197, "shown_at": "2026-12-08T22:33:45+00:00", "scores": {"v1": 0.1764}}
+{"item_id": "83907d367c3e4197", "window": "v1", "slot": "v1", "position": 198, "shown_at": "2026-12-08T22:34:00+00:00", "scores": {"v1": 0.1752}}
+{"item_id": "a1dea0ba22e691c5", "window": "v1", "slot": "v1", "position": 199, "shown_at": "2026-12-08T22:34:07+00:00", "scores": {"v1": 0.1748}}
+{"item_id": "ba5ed72b4b46fc70", "window": "v1", "slot": "v1", "position": 200, "shown_at": "2026-12-08T22:34:14+00:00", "scores": {"v1": 0.1744}}
+{"item_id": "f1a2186b1d0d2fd2", "window": "v1", "slot": "v1", "position": 201, "shown_at": "2026-12-08T22:34:22+00:00", "scores": {"v1": 0.174}}
+{"item_id": "d38376c665e50dd5", "window": "v1", "slot": "v1", "position": 202, "shown_at": "2026-12-08T22:35:04+00:00", "scores": {"v1": 0.1732}}
+{"item_id": "984a66c81729abca", "window": "v1", "slot": "v1", "position": 203, "shown_at": "2026-12-08T22:52:54+00:00", "scores": {"v1": 0.1724}}
+{"item_id": "ac4c66e2c57f05ea", "window": "v1", "slot": "v1", "position": 204, "shown_at": "2026-12-08T22:52:54+00:00", "scores": {"v1": 0.1724}}
+{"item_id": "b9b71af57ab63d06", "window": "v1", "slot": "random", "position": 205, "shown_at": "2026-12-08T22:52:54+00:00", "scores": {"v1": 0.0892}}
+{"item_id": "565c07703feffd63", "window": "v1", "slot": "v1", "position": 206, "shown_at": "2026-12-08T22:52:54+00:00", "scores": {"v1": 0.1712}}
+{"item_id": "89a1394b12e9cea9", "window": "v1", "slot": "v1", "position": 207, "shown_at": "2026-12-08T22:52:54+00:00", "scores": {"v1": 0.1704}}
+{"item_id": "5ad6d1e9f524400b", "window": "v1", "slot": "v1", "position": 208, "shown_at": "2026-12-08T22:52:54+00:00", "scores": {"v1": 0.17}}
+{"item_id": "a63ef0b8d1be23b8", "window": "v1", "slot": "v1", "position": 209, "shown_at": "2026-12-08T22:52:54+00:00", "scores": {"v1": 0.17}}
+{"item_id": "4cb875fa8c036c79", "window": "v1", "slot": "v1", "position": 210, "shown_at": "2026-12-08T22:52:54+00:00", "scores": {"v1": 0.1696}}
+{"item_id": "281bdc3274f4594a", "window": "v1", "slot": "v1", "position": 211, "shown_at": "2026-12-08T22:52:54+00:00", "scores": {"v1": 0.1672}}
+{"item_id": "104416015efd4d23", "window": "v1", "slot": "v1", "position": 212, "shown_at": "2026-12-08T22:52:54+00:00", "scores": {"v1": 0.1664}}
+{"item_id": "05775e6feb310a75", "window": "v1", "slot": "v1", "position": 213, "shown_at": "2026-12-08T22:52:54+00:00", "scores": {"v1": 0.166}}
+{"item_id": "6b582af3d961d600", "window": "v1", "slot": "v1", "position": 214, "shown_at": "2026-12-08T22:52:54+00:00", "scores": {"v1": 0.166}}
+{"item_id": "847e57078659c7a5", "window": "v1", "slot": "random", "position": 215, "shown_at": "2026-12-08T22:52:54+00:00", "scores": {"v1": 0.0648}}
+{"item_id": "7dc5e6c6714507e5", "window": "v1", "slot": "v1", "position": 216, "shown_at": "2026-12-08T22:52:54+00:00", "scores": {"v1": 0.166}}
+{"item_id": "2370844bf58e44ee", "window": "v1", "slot": "v1", "position": 217, "shown_at": "2026-12-08T22:52:54+00:00", "scores": {"v1": 0.1656}}
+{"item_id": "2565e298a29f089b", "window": "v1", "slot": "v1", "position": 218, "shown_at": "2026-12-08T22:53:18+00:00", "scores": {"v1": 0.1656}}
+{"item_id": "c36bfbd73537ddf5", "window": "v1", "slot": "v1", "position": 219, "shown_at": "2026-12-08T22:53:32+00:00", "scores": {"v1": 0.1656}}
+{"item_id": "cfb04f15663e6754", "window": "v1", "slot": "v1", "position": 220, "shown_at": "2026-12-08T22:53:39+00:00", "scores": {"v1": 0.1656}}
+{"item_id": "a435f3dde9cf1dba", "window": "v1", "slot": "v1", "position": 221, "shown_at": "2026-12-08T22:53:49+00:00", "scores": {"v1": 0.1644}}
+{"item_id": "ebd7b35a5708bc22", "window": "v1", "slot": "v1", "position": 222, "shown_at": "2026-12-08T22:53:54+00:00", "scores": {"v1": 0.1644}}
+{"item_id": "4b9270dc8c9bff27", "window": "v1", "slot": "v1", "position": 223, "shown_at": "2026-12-08T22:54:45+00:00", "scores": {"v1": 0.164}}
+{"item_id": "1ce9cdb3b2ef73b6", "window": "v1", "slot": "v1", "position": 224, "shown_at": "2026-12-08T22:54:45+00:00", "scores": {"v1": 0.1636}}
+{"item_id": "828ecc5683df6161", "window": "v1", "slot": "random", "position": 225, "shown_at": "2026-12-08T22:54:45+00:00", "scores": {"v1": 0.0236}}
+{"item_id": "0555fe371fbd1060", "window": "v1", "slot": "v1", "position": 226, "shown_at": "2026-12-08T22:54:45+00:00", "scores": {"v1": 0.1632}}
+{"item_id": "b5f025ab4cac2fcd", "window": "v1", "slot": "v1", "position": 227, "shown_at": "2026-12-08T22:54:45+00:00", "scores": {"v1": 0.1632}}
+{"item_id": "66f80a5651ccbd38", "window": "v1", "slot": "v1", "position": 228, "shown_at": "2026-12-08T22:54:45+00:00", "scores": {"v1": 0.1628}}
+{"item_id": "adb841c43384609e", "window": "v1", "slot": "v1", "position": 229, "shown_at": "2026-12-08T22:54:45+00:00", "scores": {"v1": 0.1628}}
+{"item_id": "9fe7589ef6550863", "window": "v1", "slot": "v1", "position": 230, "shown_at": "2026-12-08T22:54:45+00:00", "scores": {"v1": 0.1624}}
+{"item_id": "ef9424ed817adb68", "window": "v1", "slot": "v1", "position": 231, "shown_at": "2026-12-08T22:54:45+00:00", "scores": {"v1": 0.1624}}
+{"item_id": "ed36a6f663ddfbb0", "window": "v1", "slot": "v1", "position": 232, "shown_at": "2026-12-08T22:54:45+00:00", "scores": {"v1": 0.162}}
+{"item_id": "6fa7635fcc09f017", "window": "v1", "slot": "v1", "position": 233, "shown_at": "2026-12-08T22:54:45+00:00", "scores": {"v1": 0.1608}}
+{"item_id": "afab279c679706d2", "window": "v1", "slot": "v1", "position": 234, "shown_at": "2026-12-08T22:54:45+00:00", "scores": {"v1": 0.1608}}
+{"item_id": "098e4479d8947766", "window": "v1", "slot": "random", "position": 235, "shown_at": "2026-12-08T22:54:45+00:00", "scores": {"v1": 0.1268}}
+{"item_id": "8d518ba2d0324481", "window": "v1", "slot": "v1", "position": 236, "shown_at": "2026-12-08T22:54:45+00:00", "scores": {"v1": 0.1596}}
+{"item_id": "1d54924e8008063b", "window": "v1", "slot": "v1", "position": 237, "shown_at": "2026-12-08T22:54:45+00:00", "scores": {"v1": 0.1592}}
+{"item_id": "2bdc66af2d73cd64", "window": "v1", "slot": "v1", "position": 238, "shown_at": "2026-12-08T22:54:45+00:00", "scores": {"v1": 0.1588}}
+{"item_id": "a3210e7c2c341bfe", "window": "v1", "slot": "v1", "position": 239, "shown_at": "2026-12-08T22:54:45+00:00", "scores": {"v1": 0.1584}}
+{"item_id": "db2b0e383de411df", "window": "v1", "slot": "v1", "position": 240, "shown_at": "2026-12-08T22:54:45+00:00", "scores": {"v1": 0.1584}}
+{"item_id": "42aa8f9ab0cd0bf6", "window": "v1", "slot": "v1", "position": 241, "shown_at": "2026-12-08T22:54:45+00:00", "scores": {"v1": 0.158}}
+{"item_id": "9dc8db905faf3725", "window": "v1", "slot": "v1", "position": 242, "shown_at": "2026-12-08T22:54:45+00:00", "scores": {"v1": 0.1576}}
+{"item_id": "4dee91f09ef9aea6", "window": "v1", "slot": "v1", "position": 243, "shown_at": "2026-12-08T22:55:04+00:00", "scores": {"v1": 0.1564}}
+{"item_id": "1b8dbf6ac6c4612a", "window": "v1", "slot": "random", "position": 245, "shown_at": "2026-12-08T22:55:51+00:00", "scores": {"v1": 0.0788}}
+{"item_id": "1ee2a51d5218b31f", "window": "v1", "slot": "v1", "position": 246, "shown_at": "2026-12-08T22:55:51+00:00", "scores": {"v1": 0.154}}
+{"item_id": "ce2287be5e6c9fd1", "window": "v1", "slot": "v1", "position": 247, "shown_at": "2026-12-08T22:55:51+00:00", "scores": {"v1": 0.1512}}
+{"item_id": "20ad31561130d066", "window": "v1", "slot": "v1", "position": 248, "shown_at": "2026-12-08T22:55:51+00:00", "scores": {"v1": 0.1508}}
+{"item_id": "f24b496fa75d8537", "window": "v1", "slot": "v1", "position": 249, "shown_at": "2026-12-08T22:55:51+00:00", "scores": {"v1": 0.1504}}
+{"item_id": "0505087e8c1fccfd", "window": "v1", "slot": "v1", "position": 250, "shown_at": "2026-12-08T22:55:51+00:00", "scores": {"v1": 0.15}}
+{"item_id": "2f13771013b3b2cb", "window": "v1", "slot": "v1", "position": 251, "shown_at": "2026-12-08T22:55:51+00:00", "scores": {"v1": 0.15}}
+{"item_id": "5ebb310fbe207441", "window": "v1", "slot": "v1", "position": 252, "shown_at": "2026-12-08T22:55:51+00:00", "scores": {"v1": 0.1492}}
+{"item_id": "8147035f4f9ed120", "window": "v1", "slot": "v1", "position": 253, "shown_at": "2026-12-08T22:55:51+00:00", "scores": {"v1": 0.1492}}
+{"item_id": "c8eef3eb0d002339", "window": "v1", "slot": "v1", "position": 254, "shown_at": "2026-12-08T22:55:51+00:00", "scores": {"v1": 0.1492}}
+{"item_id": "4a15987631af85d0", "window": "v1", "slot": "random", "position": 255, "shown_at": "2026-12-08T22:55:51+00:00", "scores": {"v1": 0.0364}}
+{"item_id": "ade1d493719a56e3", "window": "v1", "slot": "v1", "position": 257, "shown_at": "2026-12-08T22:55:51+00:00", "scores": {"v1": 0.1476}}
+{"item_id": "7f69cf413fcd59ce", "window": "v1", "slot": "v1", "position": 258, "shown_at": "2026-12-08T22:55:51+00:00", "scores": {"v1": 0.1472}}
+{"item_id": "b447751b47d773a6", "window": "v1", "slot": "v1", "position": 259, "shown_at": "2026-12-08T22:55:51+00:00", "scores": {"v1": 0.1464}}
+{"item_id": "5fbd28603429ec70", "window": "v1", "slot": "v1", "position": 260, "shown_at": "2026-12-08T22:55:51+00:00", "scores": {"v1": 0.146}}
+{"item_id": "fda86318264d02e6", "window": "v1", "slot": "v1", "position": 261, "shown_at": "2026-12-08T22:55:51+00:00", "scores": {"v1": 0.1456}}
+{"item_id": "2c710e1743f3ccdc", "window": "v1", "slot": "v1", "position": 262, "shown_at": "2026-12-08T22:55:51+00:00", "scores": {"v1": 0.1448}}
+{"item_id": "b01d2803f3fc7861", "window": "v1", "slot": "v1", "position": 263, "shown_at": "2026-12-08T22:55:51+00:00", "scores": {"v1": 0.1448}}
+{"item_id": "1ad26a49f34e2642", "window": "v1", "slot": "v1", "position": 264, "shown_at": "2026-12-08T22:55:51+00:00", "scores": {"v1": 0.1444}}
+{"item_id": "ac695bc43b1690eb", "window": "v1", "slot": "random", "position": 265, "shown_at": "2026-12-08T22:56:03+00:00", "scores": {"v1": 0.0904}}
+{"item_id": "c928eaedf3c131bd", "window": "v1", "slot": "v1", "position": 266, "shown_at": "2026-12-08T22:56:17+00:00", "scores": {"v1": 0.1432}}
+{"item_id": "b16dab6a97fb3a1f", "window": "v1", "slot": "v1", "position": 267, "shown_at": "2026-12-08T22:56:21+00:00", "scores": {"v1": 0.1424}}
+{"item_id": "f5b04e8b611811b6", "window": "v1", "slot": "v1", "position": 268, "shown_at": "2026-12-08T22:56:36+00:00", "scores": {"v1": 0.1424}}
+{"item_id": "5ffd305fde876acd", "window": "v1", "slot": "v1", "position": 269, "shown_at": "2026-12-08T22:56:40+00:00", "scores": {"v1": 0.1416}}
+{"item_id": "70a66e08cc643454", "window": "v1", "slot": "v1", "position": 270, "shown_at": "2026-12-08T22:56:54+00:00", "scores": {"v1": 0.1416}}
+{"item_id": "01bbd9f7655a261a", "window": "v1", "slot": "v1", "position": 271, "shown_at": "2026-12-08T22:56:54+00:00", "scores": {"v1": 0.1412}}
+{"item_id": "650adfef360907d5", "window": "v1", "slot": "v1", "position": 272, "shown_at": "2026-12-08T22:56:54+00:00", "scores": {"v1": 0.1408}}
+{"item_id": "71dd855249c28b2c", "window": "v1", "slot": "v1", "position": 273, "shown_at": "2026-12-08T22:56:54+00:00", "scores": {"v1": 0.1408}}
+{"item_id": "4859e9be44bf4d41", "window": "v1", "slot": "v1", "position": 274, "shown_at": "2026-12-08T22:56:54+00:00", "scores": {"v1": 0.1404}}
+{"item_id": "1b8150a7829b853d", "window": "v1", "slot": "random", "position": 275, "shown_at": "2026-12-08T22:56:54+00:00", "scores": {"v1": 0.0732}}
+{"item_id": "48f77c7f1bb0ee45", "window": "v1", "slot": "v1", "position": 277, "shown_at": "2026-12-08T22:56:54+00:00", "scores": {"v1": 0.1388}}
+{"item_id": "cfe723001de48982", "window": "v1", "slot": "v1", "position": 278, "shown_at": "2026-12-08T22:56:54+00:00", "scores": {"v1": 0.1384}}
+{"item_id": "22c816b1f6c7aad1", "window": "v1", "slot": "v1", "position": 279, "shown_at": "2026-12-08T22:56:54+00:00", "scores": {"v1": 0.1372}}
+{"item_id": "ae9b56a8251ac9fd", "window": "v1", "slot": "v1", "position": 280, "shown_at": "2026-12-08T22:56:54+00:00", "scores": {"v1": 0.1368}}
+{"item_id": "adf2b8351cf17f13", "window": "v1", "slot": "v1", "position": 281, "shown_at": "2026-12-08T22:56:54+00:00", "scores": {"v1": 0.1364}}
+{"item_id": "fbdad5ec869db4a0", "window": "v1", "slot": "v1", "position": 282, "shown_at": "2026-12-08T22:56:54+00:00", "scores": {"v1": 0.1356}}
+{"item_id": "eb8cf2d90af026ff", "window": "v1", "slot": "v1", "position": 283, "shown_at": "2026-12-08T22:56:54+00:00", "scores": {"v1": 0.1352}}
+{"item_id": "a5de43753f61bb47", "window": "v1", "slot": "v1", "position": 284, "shown_at": "2026-12-08T22:56:54+00:00", "scores": {"v1": 0.1344}}
+{"item_id": "ed30b147aa845c30", "window": "v1", "slot": "random", "position": 285, "shown_at": "2026-12-08T22:56:54+00:00", "scores": {"v1": 0.0608}}
+{"item_id": "c78cbf10cf993230", "window": "v1", "slot": "v1", "position": 286, "shown_at": "2026-12-08T22:56:54+00:00", "scores": {"v1": 0.1344}}
+{"item_id": "aa8eccfd23554db4", "window": "v1", "slot": "v1", "position": 287, "shown_at": "2026-12-08T22:56:54+00:00", "scores": {"v1": 0.1332}}
+{"item_id": "ef454fcd7f0bb596", "window": "v1", "slot": "v1", "position": 288, "shown_at": "2026-12-08T22:56:54+00:00", "scores": {"v1": 0.1332}}
+{"item_id": "fd296aa11f3e655e", "window": "v1", "slot": "v1", "position": 289, "shown_at": "2026-12-08T22:56:54+00:00", "scores": {"v1": 0.1332}}
+{"item_id": "3745599977b3c983", "window": "v1", "slot": "v1", "position": 290, "shown_at": "2026-12-08T22:57:15+00:00", "scores": {"v1": 0.1328}}
+{"item_id": "be62462784667799", "window": "v1", "slot": "v1", "position": 291, "shown_at": "2026-12-08T22:57:41+00:00", "scores": {"v1": 0.1328}}
+{"item_id": "e96229e71e200df6", "window": "v1", "slot": "v1", "position": 292, "shown_at": "2026-12-08T22:57:41+00:00", "scores": {"v1": 0.1328}}
+{"item_id": "1cd3576da173e7dd", "window": "v1", "slot": "v1", "position": 293, "shown_at": "2026-12-08T22:57:41+00:00", "scores": {"v1": 0.1324}}
+{"item_id": "ace4a64fea9e0e98", "window": "v1", "slot": "v1", "position": 294, "shown_at": "2026-12-08T22:57:41+00:00", "scores": {"v1": 0.1324}}
+{"item_id": "335835d9b6ed15fd", "window": "v1", "slot": "random", "position": 295, "shown_at": "2026-12-08T22:57:41+00:00", "scores": {"v1": 0.1064}}
+{"item_id": "33056fdec972c667", "window": "v1", "slot": "v1", "position": 296, "shown_at": "2026-12-08T22:57:41+00:00", "scores": {"v1": 0.132}}
+{"item_id": "e6d2752ed68f2d5e", "window": "v1", "slot": "v1", "position": 297, "shown_at": "2026-12-08T22:57:41+00:00", "scores": {"v1": 0.132}}
+{"item_id": "0b9e8cb84f21f2c6", "window": "v1", "slot": "v1", "position": 298, "shown_at": "2026-12-08T22:57:41+00:00", "scores": {"v1": 0.1316}}
+{"item_id": "4db627d2103dcbd0", "window": "v1", "slot": "v1", "position": 299, "shown_at": "2026-12-08T22:57:41+00:00", "scores": {"v1": 0.1304}}
+{"item_id": "8e73b443ab9a7aba", "window": "v1", "slot": "v1", "position": 300, "shown_at": "2026-12-08T22:57:41+00:00", "scores": {"v1": 0.13}}
+{"item_id": "173922e83b0e4a23", "window": "v1", "slot": "v1", "position": 301, "shown_at": "2026-12-08T22:57:41+00:00", "scores": {"v1": 0.1296}}
+{"item_id": "a4fc7269f468a05a", "window": "v1", "slot": "v1", "position": 302, "shown_at": "2026-12-08T22:57:41+00:00", "scores": {"v1": 0.1296}}
+{"item_id": "b92a97d14cf75652", "window": "v1", "slot": "v1", "position": 303, "shown_at": "2026-12-08T22:57:41+00:00", "scores": {"v1": 0.1292}}
+{"item_id": "5d8467beb82a51d0", "window": "v1", "slot": "v1", "position": 304, "shown_at": "2026-12-08T22:57:41+00:00", "scores": {"v1": 0.1284}}
+{"item_id": "8baa6808d4c25374", "window": "v1", "slot": "random", "position": 305, "shown_at": "2026-12-08T22:57:41+00:00", "scores": {"v1": 0.056}}
+{"item_id": "69ee079a6f261ca5", "window": "v1", "slot": "v1", "position": 306, "shown_at": "2026-12-08T22:57:41+00:00", "scores": {"v1": 0.1272}}
+{"item_id": "0d0d82c0e5e7d770", "window": "v1", "slot": "v1", "position": 307, "shown_at": "2026-12-08T22:57:41+00:00", "scores": {"v1": 0.1264}}
+{"item_id": "9a398acfa1e7daf8", "window": "v1", "slot": "v1", "position": 308, "shown_at": "2026-12-08T22:57:41+00:00", "scores": {"v1": 0.1264}}
+{"item_id": "4c3fffd295004cf8", "window": "v1", "slot": "v1", "position": 310, "shown_at": "2026-12-08T22:57:41+00:00", "scores": {"v1": 0.126}}
+{"item_id": "89e79765b995ae41", "window": "v1", "slot": "v1", "position": 311, "shown_at": "2026-12-08T22:58:09+00:00", "scores": {"v1": 0.126}}
+{"item_id": "8e3ee32022dbcfe4", "window": "v1", "slot": "v1", "position": 312, "shown_at": "2026-12-08T22:58:09+00:00", "scores": {"v1": 0.126}}
+{"item_id": "c2c26305b4dbaf73", "window": "v1", "slot": "v1", "position": 313, "shown_at": "2026-12-08T22:58:09+00:00", "scores": {"v1": 0.126}}
+{"item_id": "365b79647a09b18c", "window": "v1", "slot": "v1", "position": 314, "shown_at": "2026-12-08T22:58:09+00:00", "scores": {"v1": 0.1256}}
+{"item_id": "9b46eac3bf2ab8a9", "window": "v1", "slot": "random", "position": 315, "shown_at": "2026-12-08T22:58:09+00:00", "scores": {"v1": 0.0324}}
+{"item_id": "cd5a21dc4d6f5301", "window": "v1", "slot": "v1", "position": 316, "shown_at": "2026-12-08T22:58:09+00:00", "scores": {"v1": 0.1256}}
+{"item_id": "6140c0c6d0e82e40", "window": "v1", "slot": "v1", "position": 317, "shown_at": "2026-12-08T22:58:09+00:00", "scores": {"v1": 0.1252}}
+{"item_id": "687fb4a53b433acd", "window": "v1", "slot": "v1", "position": 318, "shown_at": "2026-12-08T22:58:09+00:00", "scores": {"v1": 0.1248}}
+{"item_id": "04d5883f6bc1ac8c", "window": "v1", "slot": "v1", "position": 319, "shown_at": "2026-12-08T22:58:09+00:00", "scores": {"v1": 0.1244}}
+{"item_id": "8f8f6c91d5e9bb95", "window": "v1", "slot": "v1", "position": 320, "shown_at": "2026-12-08T22:58:09+00:00", "scores": {"v1": 0.1244}}
+{"item_id": "b185b14bf0ac6c7f", "window": "v1", "slot": "v1", "position": 321, "shown_at": "2026-12-08T22:58:09+00:00", "scores": {"v1": 0.1244}}
+{"item_id": "4f39fedecdb48915", "window": "v1", "slot": "v1", "position": 322, "shown_at": "2026-12-08T22:58:09+00:00", "scores": {"v1": 0.1236}}
+{"item_id": "93d184617fac9325", "window": "v1", "slot": "v1", "position": 323, "shown_at": "2026-12-08T22:58:09+00:00", "scores": {"v1": 0.1236}}
+{"item_id": "4a2e47593504bf01", "window": "v1", "slot": "v1", "position": 324, "shown_at": "2026-12-08T22:58:09+00:00", "scores": {"v1": 0.1228}}
+{"item_id": "ca7e5a3d779196ea", "window": "v1", "slot": "random", "position": 325, "shown_at": "2026-12-08T22:58:09+00:00", "scores": {"v1": 0.066}}
+{"item_id": "6dcce353b353187b", "window": "v1", "slot": "v1", "position": 326, "shown_at": "2026-12-08T22:58:09+00:00", "scores": {"v1": 0.1224}}
+{"item_id": "ae6280b88e6fe124", "window": "v1", "slot": "v1", "position": 327, "shown_at": "2026-12-08T22:58:09+00:00", "scores": {"v1": 0.12}}
+{"item_id": "411169d8caf5cab4", "window": "v1", "slot": "v1", "position": 328, "shown_at": "2026-12-08T22:58:09+00:00", "scores": {"v1": 0.1196}}
+{"item_id": "29451cfad35c65c6", "window": "v1", "slot": "v1", "position": 329, "shown_at": "2026-12-08T22:58:09+00:00", "scores": {"v1": 0.1192}}
+{"item_id": "4f90e136a868d68d", "window": "v1", "slot": "v1", "position": 330, "shown_at": "2026-12-08T22:58:09+00:00", "scores": {"v1": 0.1188}}
+{"item_id": "69fd6741b66bcdbd", "window": "v1", "slot": "v1", "position": 331, "shown_at": "2026-12-08T22:58:58+00:00", "scores": {"v1": 0.1188}}
+{"item_id": "647d4e1902d8cf8b", "window": "v1", "slot": "v1", "position": 332, "shown_at": "2026-12-08T22:59:18+00:00", "scores": {"v1": 0.1184}}
+{"item_id": "229ed9429211bc3a", "window": "v1", "slot": "v1", "position": 333, "shown_at": "2026-12-08T22:59:45+00:00", "scores": {"v1": 0.118}}
+{"item_id": "51e1b96c5aac92d6", "window": "v1", "slot": "v1", "position": 334, "shown_at": "2026-12-08T22:59:45+00:00", "scores": {"v1": 0.118}}
+{"item_id": "b1993e093916b4c3", "window": "v1", "slot": "random", "position": 335, "shown_at": "2026-12-08T22:59:45+00:00", "scores": {"v1": 0.05}}
+{"item_id": "9781c1c98826b93d", "window": "v1", "slot": "v1", "position": 336, "shown_at": "2026-12-08T22:59:45+00:00", "scores": {"v1": 0.1176}}
+{"item_id": "99c05ac91d09505e", "window": "v1", "slot": "v1", "position": 337, "shown_at": "2026-12-08T22:59:45+00:00", "scores": {"v1": 0.1176}}
+{"item_id": "a252dce5191089c4", "window": "v1", "slot": "v1", "position": 338, "shown_at": "2026-12-08T22:59:45+00:00", "scores": {"v1": 0.1176}}
+{"item_id": "2f6fc4279f541fa8", "window": "v1", "slot": "v1", "position": 339, "shown_at": "2026-12-08T22:59:45+00:00", "scores": {"v1": 0.1172}}
+{"item_id": "b7f4b41e01a09f7f", "window": "v1", "slot": "v1", "position": 340, "shown_at": "2026-12-08T22:59:45+00:00", "scores": {"v1": 0.1168}}
+{"item_id": "dc9e22cde47e64bd", "window": "v1", "slot": "v1", "position": 342, "shown_at": "2026-12-08T22:59:45+00:00", "scores": {"v1": 0.1168}}
+{"item_id": "acb6d39b9e355f8d", "window": "v1", "slot": "v1", "position": 343, "shown_at": "2026-12-08T22:59:45+00:00", "scores": {"v1": 0.1156}}
+{"item_id": "c4d68600c4fc8339", "window": "v1", "slot": "v1", "position": 344, "shown_at": "2026-12-08T22:59:45+00:00", "scores": {"v1": 0.1156}}
+{"item_id": "ad172eca14c2c924", "window": "v1", "slot": "random", "position": 345, "shown_at": "2026-12-08T22:59:45+00:00", "scores": {"v1": 0.0268}}
+{"item_id": "2768642e679fae28", "window": "v1", "slot": "v1", "position": 346, "shown_at": "2026-12-08T22:59:45+00:00", "scores": {"v1": 0.1148}}
+{"item_id": "55656706d43f8cd5", "window": "v1", "slot": "v1", "position": 347, "shown_at": "2026-12-08T22:59:45+00:00", "scores": {"v1": 0.1148}}
+{"item_id": "7a4f41d2d9777f60", "window": "v1", "slot": "v1", "position": 348, "shown_at": "2026-12-08T22:59:45+00:00", "scores": {"v1": 0.1148}}
+{"item_id": "58a93ff709bff1a7", "window": "v1", "slot": "v1", "position": 349, "shown_at": "2026-12-08T22:59:45+00:00", "scores": {"v1": 0.1144}}
+{"item_id": "120e68b6ea922dbe", "window": "v1", "slot": "v1", "position": 350, "shown_at": "2026-12-08T22:59:45+00:00", "scores": {"v1": 0.1136}}
+{"item_id": "eea6338f57c755b2", "window": "v1", "slot": "v1", "position": 351, "shown_at": "2026-12-08T22:59:45+00:00", "scores": {"v1": 0.1132}}
+{"item_id": "44bf76c98863b6e2", "window": "v1", "slot": "v1", "position": 352, "shown_at": "2026-12-08T22:59:45+00:00", "scores": {"v1": 0.1128}}
+{"item_id": "ab63a45293a32e40", "window": "v1", "slot": "v1", "position": 353, "shown_at": "2026-12-08T23:01:24+00:00", "scores": {"v1": 0.1128}}
+{"item_id": "c22e25ad6f0f88ca", "window": "v1", "slot": "v1", "position": 354, "shown_at": "2026-12-08T23:02:09+00:00", "scores": {"v1": 0.1124}}
+{"item_id": "ed36a6f663ddfbb0", "window": "v2", "slot": "v2", "position": 1, "shown_at": "2026-12-09T04:29:10+00:00", "scores": {"v2": 0.642367, "v1": 0.162}}
+{"item_id": "ed05f77fc7f4b57a", "window": "v2", "slot": "v1", "position": 2, "shown_at": "2026-12-09T04:29:10+00:00", "scores": {"v2": 0.260647, "v1": 0.2172}}
+{"item_id": "ce2287be5e6c9fd1", "window": "v2", "slot": "v2", "position": 3, "shown_at": "2026-12-09T04:29:10+00:00", "scores": {"v2": 0.635563, "v1": 0.1512}}
+{"item_id": "47b612ee39c780eb", "window": "v2", "slot": "v1", "position": 4, "shown_at": "2026-12-09T04:29:10+00:00", "scores": {"v2": 0.129547, "v1": 0.216}}
+{"item_id": "cd517c11c6c7ce2d", "window": "v2", "slot": "random", "position": 5, "shown_at": "2026-12-09T04:29:10+00:00", "scores": {"v2": 0.25359, "v1": 0.2028}}
+{"item_id": "01048bd8d003bebf", "window": "v2", "slot": "v2", "position": 6, "shown_at": "2026-12-09T04:29:10+00:00", "scores": {"v2": 0.609945, "v1": 0.1116}}
+{"item_id": "10a15bd10f4f9324", "window": "v2", "slot": "v1", "position": 7, "shown_at": "2026-12-09T04:29:10+00:00", "scores": {"v2": 0.272461, "v1": 0.2152}}
+{"item_id": "365b79647a09b18c", "window": "v2", "slot": "v2", "position": 8, "shown_at": "2026-12-09T04:29:10+00:00", "scores": {"v2": 0.601266, "v1": 0.1256}}
+{"item_id": "c13dbcaa2d0ed210", "window": "v2", "slot": "v1", "position": 9, "shown_at": "2026-12-09T04:29:10+00:00", "scores": {"v2": 0.429043, "v1": 0.2152}}
+{"item_id": "ae6280b88e6fe124", "window": "v2", "slot": "v2", "position": 10, "shown_at": "2026-12-09T04:29:10+00:00", "scores": {"v2": 0.584753, "v1": 0.12}}
+{"item_id": "c6bbd1e18e0da2d4", "window": "v2", "slot": "v1", "position": 11, "shown_at": "2026-12-09T04:29:10+00:00", "scores": {"v2": 0.256609, "v1": 0.2136}}
+{"item_id": "90e2876551028159", "window": "v2", "slot": "v1", "position": 12, "shown_at": "2026-12-09T04:29:10+00:00", "scores": {"v2": 0.348558, "v1": 0.2132}}
+{"item_id": "7806906205dfe674", "window": "v2", "slot": "v2", "position": 13, "shown_at": "2026-12-09T04:29:10+00:00", "scores": {"v2": 0.554556, "v1": 0.0916}}
+{"item_id": "691843abbb9b76b0", "window": "v2", "slot": "v2", "position": 14, "shown_at": "2026-12-09T04:29:10+00:00", "scores": {"v2": 0.488895, "v1": 0.054}}
+{"item_id": "aef97fcfc20bc7d4", "window": "v2", "slot": "random", "position": 15, "shown_at": "2026-12-09T04:29:10+00:00", "scores": {"v2": 0.130659, "v1": 0.076}}
+{"item_id": "16bd9e0b63326ac4", "window": "v2", "slot": "v1", "position": 16, "shown_at": "2026-12-09T04:29:10+00:00", "scores": {"v2": 0.190283, "v1": 0.2128}}
+{"item_id": "48f77c7f1bb0ee45", "window": "v2", "slot": "v2", "position": 17, "shown_at": "2026-12-09T04:29:10+00:00", "scores": {"v2": 0.485153, "v1": 0.1388}}
+{"item_id": "550f4c12d0400bf7", "window": "v2", "slot": "v1", "position": 18, "shown_at": "2026-12-09T04:29:10+00:00", "scores": {"v2": 0.290549, "v1": 0.2092}}
+{"item_id": "f1a2186b1d0d2fd2", "window": "v2", "slot": "v2", "position": 19, "shown_at": "2026-12-09T04:29:10+00:00", "scores": {"v2": 0.461531, "v1": 0.174}}
+{"item_id": "a65997361acd0e0f", "window": "v2", "slot": "v1", "position": 20, "shown_at": "2026-12-09T04:29:10+00:00", "scores": {"v2": 0.309674, "v1": 0.2084}}
+{"item_id": "5a617c9373f6446e", "window": "v2", "slot": "v1", "position": 21, "shown_at": "2026-12-09T05:04:52+00:00", "scores": {"v2": 0.199043, "v1": 0.2068}}
+{"item_id": "ba5ed72b4b46fc70", "window": "v2", "slot": "v2", "position": 22, "shown_at": "2026-12-09T05:04:52+00:00", "scores": {"v2": 0.448762, "v1": 0.1744}}
+{"item_id": "a1f1ba25014fd4f5", "window": "v2", "slot": "v1", "position": 23, "shown_at": "2026-12-09T05:04:52+00:00", "scores": {"v2": 0.324517, "v1": 0.2068}}
+{"item_id": "01bbd9f7655a261a", "window": "v2", "slot": "v2", "position": 24, "shown_at": "2026-12-09T05:04:52+00:00", "scores": {"v2": 0.446984, "v1": 0.1412}}
+{"item_id": "bcbb0cd871af2fbc", "window": "v2", "slot": "random", "position": 25, "shown_at": "2026-12-09T05:04:52+00:00", "scores": {"v2": 0.085797, "v1": 0.0224}}
+{"item_id": "2ff13c7bc1061fa6", "window": "v2", "slot": "v1", "position": 26, "shown_at": "2026-12-09T05:04:52+00:00", "scores": {"v2": 0.280889, "v1": 0.206}}
+{"item_id": "29451cfad35c65c6", "window": "v2", "slot": "v2", "position": 27, "shown_at": "2026-12-09T05:04:52+00:00", "scores": {"v2": 0.441998, "v1": 0.1192}}
+{"item_id": "4f74d0be62886077", "window": "v2", "slot": "v2", "position": 28, "shown_at": "2026-12-09T05:04:52+00:00", "scores": {"v2": 0.436504, "v1": 0.0888}}
+{"item_id": "1376e1fabf130375", "window": "v2", "slot": "v1", "position": 29, "shown_at": "2026-12-09T05:04:52+00:00", "scores": {"v2": 0.411762, "v1": 0.2024}}
+{"item_id": "89e79765b995ae41", "window": "v2", "slot": "v2", "position": 30, "shown_at": "2026-12-09T05:04:52+00:00", "scores": {"v2": 0.436365, "v1": 0.126}}
+{"item_id": "f4593de4cbe6a932", "window": "v2", "slot": "v1", "position": 31, "shown_at": "2026-12-09T05:04:52+00:00", "scores": {"v2": 0.147478, "v1": 0.2024}}
+{"item_id": "650adfef360907d5", "window": "v2", "slot": "v2", "position": 32, "shown_at": "2026-12-09T05:04:52+00:00", "scores": {"v2": 0.432746, "v1": 0.1408}}
+{"item_id": "0d0d82c0e5e7d770", "window": "v2", "slot": "v2", "position": 33, "shown_at": "2026-12-09T05:04:52+00:00", "scores": {"v2": 0.407951, "v1": 0.1264}}
+{"item_id": "033ce00fc15558fd", "window": "v2", "slot": "v1", "position": 34, "shown_at": "2026-12-09T05:04:52+00:00", "scores": {"v2": 0.324685, "v1": 0.2012}}
+{"item_id": "b84f7a34b41cfc1d", "window": "v2", "slot": "random", "position": 35, "shown_at": "2026-12-09T05:04:52+00:00", "scores": {"v2": 0.059658, "v1": 0.026}}
+{"item_id": "6140c0c6d0e82e40", "window": "v2", "slot": "v2", "position": 36, "shown_at": "2026-12-09T05:04:52+00:00", "scores": {"v2": 0.402922, "v1": 0.1252}}
+{"item_id": "8458e3586e024196", "window": "v2", "slot": "v1", "position": 37, "shown_at": "2026-12-09T05:04:52+00:00", "scores": {"v2": 0.256529, "v1": 0.1972}}
+{"item_id": "35397ea0937cb793", "window": "v2", "slot": "v2", "position": 38, "shown_at": "2026-12-09T05:04:52+00:00", "scores": {"v2": 0.397696, "v1": 0.1032}}
+{"item_id": "6321593727021544", "window": "v2", "slot": "v1", "position": 39, "shown_at": "2026-12-09T05:04:52+00:00", "scores": {"v2": 0.216259, "v1": 0.1956}}
+{"item_id": "4687a755c8500180", "window": "v2", "slot": "v2", "position": 40, "shown_at": "2026-12-09T05:04:52+00:00", "scores": {"v2": 0.397509, "v1": 0.0476}}
+{"item_id": "6b9cced764185453", "window": "v2", "slot": "v1", "position": 41, "shown_at": "2026-12-09T05:04:53+00:00", "scores": {"v2": 0.353397, "v1": 0.1948}}
+{"item_id": "099965025b647ab2", "window": "v2", "slot": "v1", "position": 42, "shown_at": "2026-12-09T05:04:53+00:00", "scores": {"v2": 0.363174, "v1": 0.194}}
+{"item_id": "4cb875fa8c036c79", "window": "v2", "slot": "v2", "position": 43, "shown_at": "2026-12-09T05:04:53+00:00", "scores": {"v2": 0.396441, "v1": 0.1696}}
+{"item_id": "c2cf3f5728fdf5cb", "window": "v2", "slot": "v1", "position": 44, "shown_at": "2026-12-09T05:04:53+00:00", "scores": {"v2": 0.210009, "v1": 0.1904}}
+{"item_id": "7a641c18c6d14287", "window": "v2", "slot": "random", "position": 45, "shown_at": "2026-12-09T05:04:53+00:00", "scores": {"v2": 0.103019, "v1": 0.0376}}
+{"item_id": "96607df98de3d2a6", "window": "v2", "slot": "v2", "position": 46, "shown_at": "2026-12-09T05:04:53+00:00", "scores": {"v2": 0.394675, "v1": 0.0816}}
+{"item_id": "c8965f9fc3a845c3", "window": "v2", "slot": "v2", "position": 47, "shown_at": "2026-12-09T05:04:53+00:00", "scores": {"v2": 0.377387, "v1": 0.0308}}
+{"item_id": "7307425574614a3c", "window": "v2", "slot": "v1", "position": 48, "shown_at": "2026-12-09T05:04:53+00:00", "scores": {"v2": 0.21869, "v1": 0.19}}
+{"item_id": "fd296aa11f3e655e", "window": "v2", "slot": "v2", "position": 49, "shown_at": "2026-12-09T05:04:53+00:00", "scores": {"v2": 0.377044, "v1": 0.1332}}
+{"item_id": "ccff98609472e203", "window": "v2", "slot": "v1", "position": 50, "shown_at": "2026-12-09T05:04:53+00:00", "scores": {"v2": 0.233045, "v1": 0.19}}
+{"item_id": "8b0a62cac29bef1c", "window": "v2", "slot": "v1", "position": 51, "shown_at": "2026-12-09T05:04:53+00:00", "scores": {"v2": 0.207653, "v1": 0.1888}}
+{"item_id": "65cc2ec1bc29c5e3", "window": "v2", "slot": "v2", "position": 52, "shown_at": "2026-12-09T05:04:53+00:00", "scores": {"v2": 0.373697, "v1": 0.0908}}
+{"item_id": "c8eef3eb0d002339", "window": "v2", "slot": "v2", "position": 53, "shown_at": "2026-12-09T05:04:53+00:00", "scores": {"v2": 0.36563, "v1": 0.1492}}
+{"item_id": "7ec981b0e5750202", "window": "v2", "slot": "v1", "position": 54, "shown_at": "2026-12-09T05:04:53+00:00", "scores": {"v2": 0.211036, "v1": 0.1884}}
+{"item_id": "d318778c4edc4cf5", "window": "v2", "slot": "random", "position": 55, "shown_at": "2026-12-09T05:04:53+00:00", "scores": {"v2": 0.076446, "v1": 0.016}}
+{"item_id": "ef9424ed817adb68", "window": "v2", "slot": "v2", "position": 56, "shown_at": "2026-12-09T05:04:53+00:00", "scores": {"v2": 0.362057, "v1": 0.1624}}
+{"item_id": "8dce7fe41f4d36ee", "window": "v2", "slot": "v1", "position": 57, "shown_at": "2026-12-09T05:04:53+00:00", "scores": {"v2": 0.254333, "v1": 0.1864}}
+{"item_id": "d1115ee4d0f3439e", "window": "v2", "slot": "v2", "position": 58, "shown_at": "2026-12-09T05:04:53+00:00", "scores": {"v2": 0.361208, "v1": 0.1044}}
+{"item_id": "fe95c8babb83662b", "window": "v2", "slot": "v1", "position": 59, "shown_at": "2026-12-09T05:04:53+00:00", "scores": {"v2": 0.32565, "v1": 0.1864}}
+{"item_id": "1a7e56f06c329b57", "window": "v2", "slot": "v2", "position": 60, "shown_at": "2026-12-09T05:04:53+00:00", "scores": {"v2": 0.357019, "v1": 0.0972}}
+{"item_id": "da85ab5dd42b5395", "window": "v2", "slot": "v1", "position": 61, "shown_at": "2026-12-12T20:21:43+00:00", "scores": {"v2": 0.196196, "v1": 0.186}}
+{"item_id": "4076159078e198b0", "window": "v2", "slot": "v1", "position": 62, "shown_at": "2026-12-12T20:21:57+00:00", "scores": {"v2": 0.222722, "v1": 0.184}}
+{"item_id": "cb268dfcb2ffdabc", "window": "v2", "slot": "v2", "position": 63, "shown_at": "2026-12-12T20:22:12+00:00", "scores": {"v2": 0.352093, "v1": 0.1832}}
+{"item_id": "281bdc3274f4594a", "window": "v2", "slot": "v2", "position": 64, "shown_at": "2026-12-12T20:22:15+00:00", "scores": {"v2": 0.347586, "v1": 0.1672}}
+{"item_id": "721fcd7168e0c345", "window": "v2", "slot": "random", "position": 65, "shown_at": "2026-12-12T20:22:21+00:00", "scores": {"v2": 0.200347, "v1": 0.1108}}
+{"item_id": "5bd1befd09e03063", "window": "v2", "slot": "v1", "position": 66, "shown_at": "2026-12-12T20:22:51+00:00", "scores": {"v2": 0.25466, "v1": 0.184}}
+{"item_id": "b7397a4524e3ac84", "window": "v2", "slot": "v2", "position": 67, "shown_at": "2026-12-12T20:23:07+00:00", "scores": {"v2": 0.343683, "v1": 0.1056}}
+{"item_id": "cdc81891f2e92289", "window": "v2", "slot": "v1", "position": 68, "shown_at": "2026-12-12T20:23:12+00:00", "scores": {"v2": 0.249046, "v1": 0.1836}}
+{"item_id": "e24ccd5b7322ef46", "window": "v2", "slot": "v1", "position": 69, "shown_at": "2026-12-12T20:23:22+00:00", "scores": {"v2": 0.225661, "v1": 0.1816}}
+{"item_id": "2565e298a29f089b", "window": "v2", "slot": "v2", "position": 70, "shown_at": "2026-12-12T20:23:41+00:00", "scores": {"v2": 0.343074, "v1": 0.1656}}
+{"item_id": "2f13771013b3b2cb", "window": "v2", "slot": "v2", "position": 71, "shown_at": "2026-12-12T20:23:45+00:00", "scores": {"v2": 0.339547, "v1": 0.15}}
+{"item_id": "e4232de21e2d0c1d", "window": "v2", "slot": "v1", "position": 72, "shown_at": "2026-12-12T20:24:02+00:00", "scores": {"v2": 0.281801, "v1": 0.1796}}
+{"item_id": "4f39fedecdb48915", "window": "v2", "slot": "v2", "position": 73, "shown_at": "2026-12-12T20:24:24+00:00", "scores": {"v2": 0.33495, "v1": 0.1236}}
+{"item_id": "c83a5fdfdaf9f649", "window": "v2", "slot": "v1", "position": 74, "shown_at": "2026-12-12T20:24:41+00:00", "scores": {"v2": 0.132573, "v1": 0.1776}}
+{"item_id": "a5de43753f61bb47", "window": "v2", "slot": "random", "position": 75, "shown_at": "2026-12-12T20:24:43+00:00", "scores": {"v2": 0.126109, "v1": 0.1344}}
+{"item_id": "d202e1b7f1bc198e", "window": "v2", "slot": "v1", "position": 76, "shown_at": "2026-12-12T20:24:47+00:00", "scores": {"v2": 0.263905, "v1": 0.1764}}
+{"item_id": "8d518ba2d0324481", "window": "v2", "slot": "v2", "position": 77, "shown_at": "2026-12-12T20:25:13+00:00", "scores": {"v2": 0.329257, "v1": 0.1596}}
+{"item_id": "e418792cde4c0d4b", "window": "v2", "slot": "v2", "position": 78, "shown_at": "2026-12-12T20:25:28+00:00", "scores": {"v2": 0.328285, "v1": 0.1088}}
+{"item_id": "83907d367c3e4197", "window": "v2", "slot": "v1", "position": 79, "shown_at": "2026-12-12T20:25:47+00:00", "scores": {"v2": 0.324953, "v1": 0.1752}}
+{"item_id": "a1dea0ba22e691c5", "window": "v2", "slot": "v1", "position": 80, "shown_at": "2026-12-12T20:26:01+00:00", "scores": {"v2": 0.265898, "v1": 0.1748}}
+{"item_id": "d15d3b36e862fd4b", "window": "v2", "slot": "v2", "position": 81, "shown_at": "2026-12-12T20:26:13+00:00", "scores": {"v2": 0.322177, "v1": 0.1168}}
+{"item_id": "984a66c81729abca", "window": "v2", "slot": "v1", "position": 82, "shown_at": "2026-12-12T20:26:25+00:00", "scores": {"v2": 0.153778, "v1": 0.1724}}
+{"item_id": "6cf8b869c530c267", "window": "v2", "slot": "v2", "position": 83, "shown_at": "2026-12-12T20:26:34+00:00", "scores": {"v2": 0.321154, "v1": 0.1548}}
+{"item_id": "ac4c66e2c57f05ea", "window": "v2", "slot": "v1", "position": 84, "shown_at": "2026-12-12T20:26:45+00:00", "scores": {"v2": 0.294304, "v1": 0.1724}}
+{"item_id": "e6d2752ed68f2d5e", "window": "v2", "slot": "random", "position": 85, "shown_at": "2026-12-12T20:27:26+00:00", "scores": {"v2": 0.291199, "v1": 0.132}}

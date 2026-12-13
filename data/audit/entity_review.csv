@@ -1,0 +1,121 @@
+id,kind,type,entity,other,items,other_items,affected_items,suggestion,action,note
+1,type_conflict,organization/product,Airbnb,,9,,4,"type:organization (organization 5, product 4)",type,
+2,type_conflict,location/organization,Amazon,,38,,5,"type:organization (location 5, organization 33)",keep,location items are likely the Amazon rainforest; a different entity
+3,type_conflict,organization/product,American Trends Panel,,22,,10,"type:organization (organization 12, product 10)",type:product,survey panel run by Pew Research Center; not an organization itself
+4,type_conflict,organization/product,Apollo,,6,,2,"type:product (organization 2, product 4)",keep,"ambiguous name (Apollo program, Apollo Global, Apollo GraphQL); check items"
+5,type_conflict,organization/product,arXiv,,28,,11,"type:product (organization 11, product 17)",type,
+6,type_conflict,organization/product,Asana,,6,,2,"type:organization (organization 4, product 2)",type,
+7,type_conflict,organization/product,AWS,,23,,5,"type:organization (organization 18, product 5)",type,
+8,type_conflict,organization/product,Axios,,9,,2,"type:organization (organization 7, product 2)",keep,product items may be the axios JavaScript library
+9,type_conflict,organization/product,Azure,,12,,3,"type:product (organization 3, product 9)",type,
+10,type_conflict,organization/product,BBC Verify,,5,,2,"type:organization (organization 3, product 2)",type,
+11,type_conflict,organization/product,C2PA,,10,,3,"type:product (organization 3, product 7)",type,
+12,type_conflict,location/organization/person,Calif,,6,,2,"type:organization (location 1, organization 4, person 1)",merge:California:location,abbreviation of California; should also be merged into California
+13,type_conflict,location/organization,Cambridge,,16,,2,"type:location (location 14, organization 2)",type,organization items may be University of Cambridge
+14,type_conflict,organization/product,Canva,,5,,2,"type:product (organization 2, product 3)",type,
+15,type_conflict,organization/product,Clay,,8,,3,"type:organization (organization 5, product 3)",type,
+16,type_conflict,organization/product,Cop31,,11,,5,"type:organization (organization 6, product 5)",type,UN climate conference (an event); use an event type if you have one
+17,type_conflict,organization/product,Cursor,,21,,3,"type:product (organization 3, product 18)",type,
+18,type_conflict,organization/product,Datadog,,6,,2,"type:organization (organization 4, product 2)",type,
+19,type_conflict,organization/product,DeepSeek,,19,,8,"type:organization (organization 11, product 8)",type,
+20,type_conflict,organization/product,DoorDash,,7,,2,"type:organization (organization 5, product 2)",type,
+21,type_conflict,location/organization,Downing Street,,9,,4,"type:location (location 5, organization 4)",type:organization,stands for the UK PM's office; organization to match White House and Pentagon
+22,type_conflict,location/organization,European Union,,85,,34,"type:organization (location 34, organization 51)",type,
+23,type_conflict,organization/product,Facebook,,39,,4,"type:product (organization 4, product 35)",type,
+24,type_conflict,organization/product,Figma,,8,,3,"type:product (organization 3, product 5)",type,
+25,type_conflict,organization/product,FTSE 100,,7,,2,"type:product (organization 2, product 5)",type,
+26,type_conflict,organization/product,GitHub,,89,,28,"type:product (organization 28, product 61)",type,
+27,type_conflict,organization/product,Google,,125,,2,"type:organization (organization 123, product 2)",type,
+28,type_conflict,organization/product,Google Cloud,,28,,10,"type:organization (organization 18, product 10)",type,
+29,type_conflict,person/product,Hera,,6,,2,"type:product (person 2, product 4)",keep,person vs product; likely different entities
+30,type_conflict,organization/product,HubSpot,,10,,2,"type:product (organization 2, product 8)",type,
+31,type_conflict,organization/product,Hugging Face,,174,,2,"type:organization (organization 172, product 2)",type,
+32,type_conflict,location/organization/product,Japanese,,6,,3,"type:location (location 3, organization 1, product 2)",merge:Japan:location,adjective/language rather than a place; consider merging into Japan
+33,type_conflict,location/product,Jupiter,,6,,3,"type:location (location 3, product 3)",keep,planet vs JUPITER supercomputer; different entities
+34,type_conflict,location/product,Korean,,5,,2,"type:location (location 3, product 2)",merge:Korea:location,adjective/language rather than a place; consider merging into Korea
+35,type_conflict,organization/product,LangChain,,5,,2,"type:product (organization 2, product 3)",type,
+36,type_conflict,organization/product,LinkedIn,,14,,2,"type:product (organization 2, product 12)",type,
+37,type_conflict,organization/product,MAGA Inc.,,5,,2,"type:organization (organization 3, product 2)",type,
+38,type_conflict,organization/product,Medicare,,13,,5,"type:product (organization 5, product 8)",type,
+39,type_conflict,location/organization,Meta,,59,,2,"type:organization (location 2, organization 57)",type,
+40,type_conflict,organization/product,Microsoft Azure,,8,,4,"type:organization (organization 4, product 4)",merge:Azure:product,product to match Azure; consider merging into Azure
+41,type_conflict,organization/product,MIT,,8,,3,"type:organization (organization 5, product 3)",type,
+42,type_conflict,organization/product,NASDAQ,,15,,3,"type:organization (organization 12, product 3)",keep,exchange (organization) vs Nasdaq index (product); both can be right
+43,type_conflict,organization/product,Nature,,150,,61,"type:organization (organization 89, product 61)",type,journal; organization like news outlets (BBC) and the other journals
+44,type_conflict,organization/product,Netflix,,9,,4,"type:organization (organization 5, product 4)",type,
+45,type_conflict,organization/product,Notion,,10,,5,"type:organization (organization 5, product 5)",type,
+46,type_conflict,organization/product,OpenAI,,606,,2,"type:organization (organization 604, product 2)",type,
+47,type_conflict,organization/product,OpenAI Academy,,24,,8,"type:product (organization 8, product 16)",type,
+48,type_conflict,organization/product,OpenRouter,,10,,3,"type:organization (organization 7, product 3)",type,
+49,type_conflict,organization/product,Oracle Cloud Infrastructure,,5,,2,"type:product (organization 2, product 3)",type,
+50,type_conflict,location/organization,Pentagon,,9,,2,"type:organization (location 2, organization 7)",type,
+51,type_conflict,organization/product,Pipecat,,7,,3,"type:organization (organization 4, product 3)",type:product,open-source voice agent framework
+52,type_conflict,organization/product,Proceedings of the National Academy of Sciences,,12,,4,"type:product (organization 4, product 8)",type:organization,journal; organization to match Nature and Science
+53,type_conflict,organization/product,Qwen,,20,,3,"type:product (organization 3, product 17)",type,
+54,type_conflict,organization/product,S&P 500,,11,,2,"type:product (organization 2, product 9)",type,
+55,type_conflict,organization/product,Salesforce,,11,,5,"type:organization (organization 6, product 5)",type,
+56,type_conflict,organization/product,Science,,26,,8,"type:product (organization 8, product 18)",type:organization,journal; organization to match Nature and PNAS
+57,type_conflict,organization/product,Shutterstock,,12,,2,"type:organization (organization 10, product 2)",type,
+58,type_conflict,organization/product,Snowflake,,7,,3,"type:product (organization 3, product 4)",type,
+59,type_conflict,location/organization,Soviet Union,,12,,2,"type:location (location 10, organization 2)",type,
+60,type_conflict,organization/product,Spotify,,11,,5,"type:product (organization 5, product 6)",type,
+61,type_conflict,organization/product,Stack Overflow,,8,,4,"type:organization (organization 4, product 4)",type:product,"the website; product to match GitHub, YouTube and LinkedIn"
+62,type_conflict,organization/product,Substack,,17,,2,"type:product (organization 2, product 15)",type,
+63,type_conflict,organization/product,The Pragmatic Engineer,,10,,5,"type:organization (organization 5, product 5)",type,newsletter; organization like other publications
+64,type_conflict,organization/product,Twitter,,8,,2,"type:product (organization 2, product 6)",type,
+65,type_conflict,organization/product,Uber,,14,,2,"type:organization (organization 12, product 2)",type,
+66,type_conflict,organization/product,Unsloth,,17,,7,"type:organization (organization 10, product 7)",type,
+67,type_conflict,location/organization,White House,,56,,22,"type:organization (location 22, organization 34)",type,
+68,type_conflict,organization/product,X,,86,,2,"type:product (organization 2, product 84)",type,
+69,type_conflict,organization/product,YouTube,,41,,3,"type:product (organization 3, product 38)",type,
+70,type_conflict,organization/product,Zenodo,,11,,4,"type:product (organization 4, product 7)",type,
+71,near_duplicate,location,Asia-Pacific,Asia Pacific,10,3,3,merge 'Asia Pacific' into 'Asia-Pacific',merge,
+72,near_duplicate,location,Democratic Republic of the Congo,Democratic Republic of Congo,15,7,7,merge 'Democratic Republic of Congo' into 'Democratic Republic of the Congo',merge,
+73,near_duplicate,location,Germany,German,103,4,4,merge 'German' into 'Germany',merge,
+74,near_duplicate,location,Southeast Asia,South East Asia,17,2,2,merge 'South East Asia' into 'Southeast Asia',merge,
+75,near_duplicate,organization,Conservative,Conservatives,6,2,2,merge 'Conservatives' into 'Conservative',merge,
+76,near_duplicate,organization,Hugging Face,HuggingFace,172,3,3,merge 'HuggingFace' into 'Hugging Face',merge,
+77,near_duplicate,organization,Republicans,Republican,3,3,3,merge 'Republican' into 'Republicans',merge,
+78,near_duplicate,person,George H W Bush,George W Bush,1,7,7,merge 'George W Bush' into 'George H W Bush',keep,different people (father and son)
+79,near_duplicate,person,Howard G. Buffett,Howard Buffett,1,3,3,merge 'Howard Buffett' into 'Howard G. Buffett',keep,Howard Buffett may be Warren Buffett's father or grandson; check items
+80,near_duplicate,person,John F Kennedy,John Kennedy,3,8,8,merge 'John Kennedy' into 'John F Kennedy',keep,John Kennedy is likely Sen. John N. Kennedy rather than JFK; check items
+81,near_duplicate,person,John N. Kennedy,John Kennedy,1,8,8,merge 'John Kennedy' into 'John N. Kennedy',keep,probably right but the 8 items may mix JFK and the senator; check before merging
+82,near_duplicate,person,Pedro Sánchez,Pedro Sanchez,5,2,2,merge 'Pedro Sanchez' into 'Pedro Sánchez',merge,
+83,near_duplicate,person,Volodymyr Zelenskyy,Volodymyr Zelensky,5,4,4,merge 'Volodymyr Zelensky' into 'Volodymyr Zelenskyy',merge,
+84,near_duplicate,product,datasette-charts,Datasette Charts,8,3,3,merge 'Datasette Charts' into 'datasette-charts',merge,
+85,near_duplicate,product,DeepSeek R1,DeepSeek-R1,5,4,4,merge 'DeepSeek-R1' into 'DeepSeek R1',merge,
+86,near_duplicate,product,GLM 5.2,GLM-5.2,4,4,4,merge 'GLM-5.2' into 'GLM 5.2',merge,
+87,near_duplicate,product,gpt-oss-120b,GPT-OSS 120B,12,3,3,merge 'GPT-OSS 120B' into 'gpt-oss-120b',merge,
+88,near_duplicate,product,Hugging Face Hub,huggingface_hub,28,12,12,merge 'huggingface_hub' into 'Hugging Face Hub',keep,huggingface_hub is the Python client library; not the Hub site
+89,near_duplicate,product,Inkling 2 Mini,Inkling-2-Mini,4,3,3,merge 'Inkling-2-Mini' into 'Inkling 2 Mini',merge,
+90,near_duplicate,product,Kimi K3,Kimi-K3,6,4,4,merge 'Kimi-K3' into 'Kimi K3',merge,
+91,near_duplicate,product,LM Studio,LMStudio,6,3,3,merge 'LMStudio' into 'LM Studio',merge,
+92,near_duplicate,product,mlx-lm,mlx-vlm,4,3,3,merge 'mlx-vlm' into 'mlx-lm',keep,different packages (text vs vision models)
+93,near_duplicate,product,NVIDIA GB200,NVIDIA B200,5,3,3,merge 'NVIDIA B200' into 'NVIDIA GB200',keep,different products (B200 GPU vs GB200 superchip)
+94,near_duplicate,product,NVIDIA CUDA-X,NVIDIA CUDA-Q,8,2,2,merge 'NVIDIA CUDA-Q' into 'NVIDIA CUDA-X',keep,different platforms (CUDA-Q is for quantum computing)
+95,near_duplicate,product,OpenCode,Open Code,20,2,2,merge 'Open Code' into 'OpenCode',merge,
+96,near_duplicate,product,OpenAI API,OpenAI APIs,30,2,2,merge 'OpenAI APIs' into 'OpenAI API',merge,
+97,near_duplicate,product,Qwen3.8-27B,Qwen 3.8 27B,10,3,3,merge 'Qwen 3.8 27B' into 'Qwen3.8-27B',merge,
+98,near_duplicate,product,Qwen3.8-27B,Qwen3.8 27B,10,2,2,merge 'Qwen3.8 27B' into 'Qwen3.8-27B',merge,
+99,near_duplicate,product,Sentence Transformers,sentence-transformers,8,3,3,merge 'sentence-transformers' into 'Sentence Transformers',merge,
+100,near_duplicate,product,transformers,transformers.js,50,6,6,merge 'transformers.js' into 'transformers',keep,different libraries (Python vs JavaScript)
+101,high_degree,location,United States,,729,,,check: one entity? (27.0% of items),keep,
+102,high_degree,organization,OpenAI,,604,,,check: one entity? (22.3% of items),keep,
+103,high_degree,product,ChatGPT,,314,,,check: one entity? (11.6% of items),keep,
+104,high_degree,product,Codex,,280,,,check: one entity? (10.4% of items),keep,"may mix OpenAI's 2021 Codex model, the current Codex coding agent and unrelated uses of 'codex'; spot-check"
+105,high_degree,location,United Kingdom,,254,,,check: one entity? (9.4% of items),keep,
+106,high_degree,location,China,,202,,,check: one entity? (7.5% of items),keep,
+107,high_degree,person,Donald Trump,,192,,,check: one entity? (7.1% of items),keep,
+108,high_degree,organization,Hugging Face,,172,,,check: one entity? (6.4% of items),keep,
+109,high_degree,organization,NVIDIA,,166,,,check: one entity? (6.1% of items),keep,
+110,high_degree,location,California,,126,,,check: one entity? (4.7% of items),keep,Calif (row 12) should be merged into this
+111,high_degree,location,Europe,,124,,,check: one entity? (4.6% of items),keep,
+112,high_degree,organization,Google,,123,,,check: one entity? (4.5% of items),keep,
+113,high_degree,organization,BBC,,111,,,check: one entity? (4.1% of items),keep,
+114,high_degree,location,France,,103,,,check: one entity? (3.8% of items),keep,
+115,high_degree,location,Germany,,103,,,check: one entity? (3.8% of items),keep,
+116,high_degree,location,Australia,,96,,,check: one entity? (3.6% of items),keep,
+117,high_degree,organization,Anthropic,,93,,,check: one entity? (3.4% of items),keep,
+118,high_degree,location,Japan,,92,,,check: one entity? (3.4% of items),keep,
+119,high_degree,location,India,,91,,,check: one entity? (3.4% of items),keep,
+120,high_degree,location,Iran,,91,,,check: one entity? (3.4% of items),keep,

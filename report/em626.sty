@@ -1,0 +1,163 @@
+%
+% em626.sty: two-column report style for the EM 626 course report.
+%
+% Adapted from the AAAI 2027 author kit (aaai2027.sty). Kept: page layout, fonts, title block,
+% abstract, section headings, lists, font sizes and the natbib setup. Removed: the anonymous
+% submission mode, the copyright notice and its output-routine patches, the package bans and the
+% reproducibility-checklist hook. Changed: authors always shown, the title block takes its natural
+% height, and pages are numbered.
+%
+\NeedsTeXFormat{LaTeX2e}%
+\ProvidesPackage{em626}[2026/12/12 EM 626 report style]%
+
+%
+% FONTS: Times-like text (newtxtext), Helvetica sans, Courier typewriter.
+\RequirePackage[T1]{fontenc}
+\RequirePackage{newtxtext}
+\RequirePackage{helvet}
+\RequirePackage{courier}
+\RequirePackage{placeins} % \FloatBarrier before the references
+\RequirePackage{xcolor}
+
+%
+% PAGE LAYOUT: US letter, two columns.
+\setlength\topmargin{-0.25in} \setlength\oddsidemargin{-0.25in}
+\setlength\textheight{9.0in} \setlength\textwidth{7.0in}
+\setlength\columnsep{0.375in}
+\setlength\headheight{0pt}  \setlength\headsep{0pt}
+\pagestyle{plain}
+\flushbottom \twocolumn \sloppy
+\pdfpagewidth=8.5in
+\pdfpageheight=11in
+
+%
+% TITLE: \title, \author and \affiliations, then \maketitle.
+\def\em@affiliations{}
+\long\gdef\affiliations#1{\def\em@affiliations{#1}}%
+\def\maketitle{%
+  \par%
+  \begingroup % keeps the footnote style local to the title
+    \def\thefootnote{\fnsymbol{footnote}}%
+    \twocolumn[\@maketitle]%
+    \@thanks%
+  \endgroup%
+  \thispagestyle{plain}%
+  \setcounter{footnote}{0}%
+  \let\maketitle\relax%
+  \let\@maketitle\relax%
+  \gdef\@thanks{}%
+  \gdef\@author{}%
+  \gdef\@title{}%
+  \let\thanks\relax%
+}%
+\def\@maketitle{%
+  \vbox{%
+    \hsize\textwidth%
+    \linewidth\hsize%
+    \vskip 0.25in%
+    \centering%
+    {\LARGE\bf \@title \par}%
+    \vskip 0.12in%
+    {\Large\bf \@author \par}%
+    \vskip 0.3em%
+    {\normalsize \em@affiliations \par}%
+    \vskip 0.25in%
+  }%
+}%
+%
+\renewenvironment{abstract}{%
+  \centerline{\bf Abstract}%
+  \vspace{0.5ex}%
+  \setlength{\leftmargini}{10pt}%
+  \begin{quote}%
+    \small%
+}{%
+  \par%
+  \end{quote}%
+  \vskip 1ex%
+}%
+\newenvironment{links}{%
+  \newcommand{\link}[2]{\par\textbf{##1} --- \url{##2}}%
+  \setlength{\hangindent}{10pt}%
+  \setlength{\parskip}{2pt}%
+  \begin{flushleft}%
+}{%
+  \end{flushleft}%
+  \vskip 1ex%
+}%
+%
+% SECTIONS with less space
+\def\section{\@startsection {section}{1}{\z@}{-2.0ex plus -0.5ex minus -.2ex}{3pt plus 2pt minus 1pt}{\Large\bf\centering}}
+\def\subsection{\@startsection{subsection}{2}{\z@}{-2.0ex plus -0.5ex minus -.2ex}{3pt plus 2pt minus 1pt}{\large\bf\raggedright}}
+\def\subsubsection{\@startsection{subparagraph}{3}{\z@}{-6pt plus -2pt minus -1pt}{-1em}{\normalsize\bf}}
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}{-6pt plus -2pt minus -1pt}{-1em}{\normalsize\bf}}%
+\setcounter{secnumdepth}{0}
+%
+% FOOTNOTES
+\footnotesep 6.65pt %
+\skip\footins 9pt plus 4pt minus 2pt
+\def\footnoterule{\kern-3pt \hrule width 5pc \kern 2.6pt }
+\setcounter{footnote}{0}
+%
+% LISTS AND PARAGRAPHS
+\parindent 10pt
+\topsep 4pt plus 1pt minus 2pt
+\partopsep 1pt plus 0.5pt minus 0.5pt
+\itemsep 0.5pt plus 1pt minus 0.5pt
+\parsep 2pt plus 1pt minus 0.5pt
+\leftmargin 10pt \leftmargini 13pt \leftmarginii 10pt \leftmarginiii 5pt \leftmarginiv 5pt \leftmarginv 5pt \leftmarginvi 5pt
+\labelwidth\leftmargini\advance\labelwidth-\labelsep \labelsep 5pt
+\def\@listi{\leftmargin\leftmargini}
+\def\@listii{\leftmargin\leftmarginii
+\labelwidth\leftmarginii\advance\labelwidth-\labelsep
+\topsep 2pt plus 1pt minus 0.5pt
+\parsep 1pt plus 0.5pt minus 0.5pt
+\itemsep \parsep}
+\def\@listiii{\leftmargin\leftmarginiii
+\labelwidth\leftmarginiii\advance\labelwidth-\labelsep
+\topsep 1pt plus 0.5pt minus 0.5pt
+\parsep \z@
+\partopsep 0.5pt plus 0pt minus 0.5pt
+\itemsep \topsep}
+\def\@listiv{\leftmargin\leftmarginiv
+\labelwidth\leftmarginiv\advance\labelwidth-\labelsep}
+\def\@listv{\leftmargin\leftmarginv
+\labelwidth\leftmarginv\advance\labelwidth-\labelsep}
+\def\@listvi{\leftmargin\leftmarginvi
+\labelwidth\leftmarginvi\advance\labelwidth-\labelsep}
+\abovedisplayskip 7pt plus2pt minus5pt%
+\belowdisplayskip \abovedisplayskip
+\abovedisplayshortskip 0pt plus3pt%
+\belowdisplayshortskip 4pt plus3pt minus3pt%
+%
+% FONT SIZES: less leading than the article defaults (narrow columns).
+\def\normalsize{\@setfontsize\normalsize\@xpt{11}}   % 10 point on 11
+\def\small{\@setfontsize\small\@ixpt{10}}    % 9 point on 10
+\def\footnotesize{\@setfontsize\footnotesize\@ixpt{10}}  % 9 point on 10
+\def\scriptsize{\@setfontsize\scriptsize\@viipt{10}}  % 7 point on 8
+\def\tiny{\@setfontsize\tiny\@vipt{7}}    % 6 point on 7
+\def\large{\@setfontsize\large\@xipt{12}}    % 11 point on 12
+\def\Large{\@setfontsize\Large\@xiipt{14}}    % 12 point on 14
+\def\LARGE{\@setfontsize\LARGE\@xivpt{16}}    % 14 point on 16
+\def\huge{\@setfontsize\huge\@xviipt{20}}    % 17 point on 20
+\def\Huge{\@setfontsize\Huge\@xxpt{23}}    % 20 point on 23
+%
+% REFERENCES: floats are placed before the reference list; natbib in author-year style.
+\AtBeginDocument{%
+  \AtBeginDocument{%
+    % Registered during \begin{document}, so it runs after every other package's hook.
+    \let\em@orig@bibliography\bibliography%
+    \renewcommand{\bibliography}[1]{\FloatBarrier\em@orig@bibliography{#1}}%
+  }%
+  \@ifpackageloaded{natbib}%
+    {%
+      \let\cite\citep
+      \let\shortcite\citeyearpar
+      \setcitestyle{aysep={}}
+      \setlength\bibhang{0pt}
+      \bibliographystyle{em626}
+    }{}%
+}
+%
+% Skip the article class's empty-list check when the bibliography environment closes.
+\let\endthebibliography=\endlist

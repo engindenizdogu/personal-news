@@ -1,0 +1,370 @@
+{
+  "model": "transformer",
+  "params": {
+    "layers": 2,
+    "epochs": 300,
+    "patience": 30,
+    "weight_decay": 0.0005,
+    "heads": 4,
+    "edge_dim": 16,
+    "attn_dropout": 0.1,
+    "hidden": 64,
+    "dropout": 0.5,
+    "lr": 0.01
+  },
+  "seeds": [
+    626,
+    627,
+    628,
+    629,
+    630
+  ],
+  "example_seed": 626,
+  "checks": [
+    {
+      "seed": 626,
+      "max_score_diff": 4.993994832036205e-07,
+      "best_epoch": 49
+    },
+    {
+      "seed": 627,
+      "max_score_diff": 4.998964015394186e-07,
+      "best_epoch": 67
+    },
+    {
+      "seed": 628,
+      "max_score_diff": 4.992942810311263e-07,
+      "best_epoch": 57
+    },
+    {
+      "seed": 629,
+      "max_score_diff": 4.995856645327877e-07,
+      "best_epoch": 72
+    },
+    {
+      "seed": 630,
+      "max_score_diff": 4.998550414692104e-07,
+      "best_epoch": 53
+    }
+  ],
+  "summary": [
+    {
+      "layer": 1,
+      "attention": {
+        "source": [
+          0.15588178850075865,
+          0.09482595882650662
+        ],
+        "entity": [
+          0.28516641075180454,
+          0.09920024751730763
+        ],
+        "topic": [
+          0.18078534078712646,
+          0.02902456745703075
+        ],
+        "similar item": [
+          0.3781664682900185,
+          0.023427799716820085
+        ]
+      },
+      "edge_share": {
+        "source": 0.07596516306483464,
+        "entity": 0.42259295796067464,
+        "topic": 0.1303916768612637,
+        "similar item": 0.3710502021132271
+      }
+    },
+    {
+      "layer": 2,
+      "attention": {
+        "source": [
+          0.3941844158225839,
+          0.09492874543488193
+        ],
+        "entity": [
+          0.11536858828462804,
+          0.028446950292340376
+        ],
+        "topic": [
+          0.12850315104538362,
+          0.025670197106307163
+        ],
+        "similar item": [
+          0.36194385432984916,
+          0.08282513294690631
+        ]
+      },
+      "edge_share": {
+        "source": 0.07596516306483464,
+        "entity": 0.42259295796067464,
+        "topic": 0.1303916768612637,
+        "similar item": 0.3710502021132271
+      }
+    }
+  ],
+  "examples": [
+    {
+      "case": "hit",
+      "item_id": "45603e93199d184e",
+      "title": "For decades, scientists may have misunderstood how brain cells work",
+      "source": "sciencedaily",
+      "score": 0.9998646974563599,
+      "threshold": 0.028675146400928497,
+      "reader": 1,
+      "persona": 1,
+      "type_shares": {
+        "source": 0.007086712867021561,
+        "entity": 0.0035180968698114157,
+        "topic": 0.5555585622787476,
+        "similar item": 0.4338366687297821
+      },
+      "top": [
+        {
+          "type": "topic",
+          "name": "psychology_behavior",
+          "weight": 0.418495774269104,
+          "uniform": 0.045454545454545456
+        },
+        {
+          "type": "similar item",
+          "name": "Stanford scientists discover 3 hidden brain types behind ADHD and anxiety",
+          "weight": 0.1387704610824585,
+          "uniform": 0.045454545454545456
+        },
+        {
+          "type": "topic",
+          "name": "life_sciences",
+          "weight": 0.13706275820732117,
+          "uniform": 0.045454545454545456
+        },
+        {
+          "type": "similar item",
+          "name": "Mice slept 70% less after scientists switched off these brain cells",
+          "weight": 0.07938174903392792,
+          "uniform": 0.045454545454545456
+        },
+        {
+          "type": "similar item",
+          "name": "The energy of thought",
+          "weight": 0.0741218701004982,
+          "uniform": 0.045454545454545456
+        },
+        {
+          "type": "similar item",
+          "name": "Why are we conscious? Nature investigates the theories",
+          "weight": 0.06790311634540558,
+          "uniform": 0.045454545454545456
+        }
+      ]
+    },
+    {
+      "case": "hit",
+      "item_id": "608475b166cb82a6",
+      "title": "The energy of thought",
+      "source": "aeon",
+      "score": 0.9997584223747253,
+      "threshold": 0.028675146400928497,
+      "reader": 1,
+      "persona": 1,
+      "type_shares": {
+        "source": 0.008999618701636791,
+        "entity": 0.0022500597406178713,
+        "topic": 0.622466504573822,
+        "similar item": 0.3662838637828827
+      },
+      "top": [
+        {
+          "type": "topic",
+          "name": "psychology_behavior",
+          "weight": 0.3435935974121094,
+          "uniform": 0.07692307692307693
+        },
+        {
+          "type": "topic",
+          "name": "philosophy_ethics",
+          "weight": 0.15652287006378174,
+          "uniform": 0.07692307692307693
+        },
+        {
+          "type": "similar item",
+          "name": "For decades, scientists may have misunderstood how brain cells work",
+          "weight": 0.1314876526594162,
+          "uniform": 0.07692307692307693
+        },
+        {
+          "type": "topic",
+          "name": "life_sciences",
+          "weight": 0.12234999239444733,
+          "uniform": 0.07692307692307693
+        },
+        {
+          "type": "similar item",
+          "name": "Why are we conscious? Nature investigates the theories",
+          "weight": 0.09993302822113037,
+          "uniform": 0.07692307692307693
+        },
+        {
+          "type": "similar item",
+          "name": "Mindreading: Understanding Others’ Thoughts and Feelings",
+          "weight": 0.049346406012773514,
+          "uniform": 0.07692307692307693
+        }
+      ]
+    },
+    {
+      "case": "miss",
+      "item_id": "4434ab2f5232e57b",
+      "title": "What happened to King Harold's children after the battle of Hastings?",
+      "source": "historyextra",
+      "score": 8.39548874864704e-07,
+      "threshold": 0.028675146400928497,
+      "reader": 1,
+      "persona": 0,
+      "type_shares": {
+        "source": 0.9917474985122681,
+        "entity": 0.0053674099035561085,
+        "topic": 0.0028851255774497986,
+        "similar item": 0.0
+      },
+      "top": [
+        {
+          "type": "source",
+          "name": "HistoryExtra",
+          "weight": 0.9917474389076233,
+          "uniform": 0.25
+        },
+        {
+          "type": "entity",
+          "name": "England",
+          "weight": 0.005367409437894821,
+          "uniform": 0.25
+        },
+        {
+          "type": "topic",
+          "name": "history",
+          "weight": 0.0017518613021820784,
+          "uniform": 0.25
+        },
+        {
+          "type": "topic",
+          "name": "world_affairs",
+          "weight": 0.0011332640424370766,
+          "uniform": 0.25
+        }
+      ]
+    },
+    {
+      "case": "false alarm",
+      "item_id": "0191a8cf5007a7e3",
+      "title": "The Gemini app is now available on lower-memory Android devices.",
+      "source": "google_ai",
+      "score": 0.9997074007987976,
+      "threshold": 0.028675146400928497,
+      "reader": 0,
+      "persona": 1,
+      "type_shares": {
+        "source": 0.014671220444142818,
+        "entity": 0.007734234444797039,
+        "topic": 0.5046430826187134,
+        "similar item": 0.4729514420032501
+      },
+      "top": [
+        {
+          "type": "topic",
+          "name": "ai_products",
+          "weight": 0.4005790948867798,
+          "uniform": 0.05555555555555555
+        },
+        {
+          "type": "topic",
+          "name": "consumer_tech",
+          "weight": 0.10406400263309479,
+          "uniform": 0.05555555555555555
+        },
+        {
+          "type": "similar item",
+          "name": "Gemini Intelligence: New features, on more devices",
+          "weight": 0.09691724181175232,
+          "uniform": 0.05555555555555555
+        },
+        {
+          "type": "similar item",
+          "name": "Introducing Gemini 3.7 Flash",
+          "weight": 0.09457052499055862,
+          "uniform": 0.05555555555555555
+        },
+        {
+          "type": "similar item",
+          "name": "Android’s DIY widgets are a bit of vibe-coding fun",
+          "weight": 0.07314953953027725,
+          "uniform": 0.05555555555555555
+        },
+        {
+          "type": "similar item",
+          "name": "Gemini 3.1 Pro: A smarter model for your most complex tasks",
+          "weight": 0.07242877036333084,
+          "uniform": 0.05555555555555555
+        }
+      ]
+    },
+    {
+      "case": "isolated",
+      "item_id": "2f4a40c0bad2e866",
+      "title": "This dietary supplement may have an unexpected benefit for the brain",
+      "source": "sciencedaily",
+      "score": 0.9960609078407288,
+      "threshold": 0.028675146400928497,
+      "reader": 0,
+      "persona": 1,
+      "type_shares": {
+        "source": 0.023398123681545258,
+        "entity": 0.0,
+        "topic": 0.514849066734314,
+        "similar item": 0.46175283193588257
+      },
+      "top": [
+        {
+          "type": "topic",
+          "name": "psychology_behavior",
+          "weight": 0.27579814195632935,
+          "uniform": 0.06666666666666667
+        },
+        {
+          "type": "topic",
+          "name": "life_sciences",
+          "weight": 0.15422514081001282,
+          "uniform": 0.06666666666666667
+        },
+        {
+          "type": "similar item",
+          "name": "New nose drops restore youthful memory and fight Alzheimer’s in aging mice",
+          "weight": 0.11976216733455658,
+          "uniform": 0.06666666666666667
+        },
+        {
+          "type": "topic",
+          "name": "health_medicine",
+          "weight": 0.08482576161623001,
+          "uniform": 0.06666666666666667
+        },
+        {
+          "type": "similar item",
+          "name": "Scientists discover a surprising link between weak bones and faster brain aging",
+          "weight": 0.06501246988773346,
+          "uniform": 0.06666666666666667
+        },
+        {
+          "type": "similar item",
+          "name": "Common sleep and anxiety drugs could be harming aging brains",
+          "weight": 0.06371051073074341,
+          "uniform": 0.06666666666666667
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "version": "results_v1",
+    "run_git_commit": "e6e79ce"
+  }
+}
