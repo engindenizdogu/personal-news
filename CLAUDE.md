@@ -14,7 +14,7 @@ Right now the repo hosts the **EM 626 course project**, a course-sized version t
 
 ## Layout
 ```
-docs/          product design notes and research scripts
+docs/          DEVELOPMENT.md (every command, stage by stage); README screenshots in docs/images/; product design notes and research scripts
 config/        feeds, topics, enrich, decisions, split, rating, audit, embed, graph settings; exclusion list
 src/pnews/     collect, enrich, embed, graph, split, models/, train, evaluate, digest
 app/           rating form and feed app (Streamlit)
@@ -48,12 +48,12 @@ tests/         pytest tests
 - `uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace notebooks/graph_stats.ipynb`: rerun the graph statistics notebook (centrality, homophily, chi-square tests) on the current data; its last cell writes the main tables to `report/tables/graph_<version>_analysis.md` (shown on the dashboard's Graph page)
 - `uv run python report/make_figures.py`: the report's three figures from saved results (nothing retrained): `report/figures/results_v1_prauc.pdf/.png` (test PR-AUC per model, against the reader and the persona), `report/figures/feed_versions.pdf/.png` (liked share of shown items per feed round, a window in the code, and slot) and `report/figures/feed_graph.pdf/.png` (the feed app's Graph tab in its default view, drawn for print from `data/feed/graph.json`; skipped without it); the report is `report/main.tex` (Overleaf, pdfLaTeX; style `em626.sty`/`em626.bst`, Figure 1 in `report/figures/pipeline.tex`)
 
-More commands go here as they're built. Keep this list and the README in sync (see the rule below).
+More commands go here as they're built. Keep this list and `docs/DEVELOPMENT.md` in sync (see the rule below).
 
 ## Rules for this project
 - **Don't assume.** When something is unclear or ambiguous (a requirement, a design choice, what the user meant), point it out and ask before acting on a guess.
 - **Runtime prompts live in `prompts/`** as versioned files (e.g. `enrich_v1.md`), never inline in code. Store the prompt version and model with every cached output.
-- **Keep the README current.** When a command is added or its options, inputs or outputs change, update `README.md` ("Running the pipeline", in pipeline order) in the same change, and the Commands list above.
+- **Keep the docs current.** When a command is added or its options, inputs or outputs change, update `docs/DEVELOPMENT.md` ("Working stage by stage", in pipeline order) in the same change, and the Commands list above. `README.md` is for readers new to the project (what it is, screenshots, results, glossary, the `run_all.py` tutorial): update it when those change, in first person, with plain words.
 - **Reproducibility.** Every random process takes a seed from config. LLM outputs are cached by input hash and reused, never regenerated silently.
 - **LLM output is validated by code before use:** JSON schema, closed lists (topics, post types), entities must appear in the input text. Feed content is untrusted data, never instructions.
 - **No label leakage.** Ratings never feed into item features. Tune only on the validation split; the test split is scored once per final run.
